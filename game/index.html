@@ -53,19 +53,56 @@ const TIDE = (() => {
     return (p < 0.5 ? 'FLOOD · sea rising' : 'EBB · sea falling'); }
 
   /* ---- landmarks: 6 temples (own silhouette + own tide window) + 4 named places ---- */
+  /* Each temple is its own hall, not a reskin: steps, braziers, banner
+     colour, altar form and the verb of repayment differ, and
+     templeInterior() reads this profile so the room the player stands
+     in is the room the sim priced. */
   const TEMPLES = [
-    { id:0, name:'Bell Temple of the First Toll', short:'BELL TEMPLE', kind:'bell',    x:2950, y:820,  win:[0.04,0.22], relic:'The Tolling Name' },
-    { id:1, name:'Dome of Low Water',             short:'LOW-WATER DOME', kind:'dome', x:880,  y:760,  win:[0.20,0.38], relic:'Her Wedding Ring' },
-    { id:2, name:'Twin Pillars of the Crossing',  short:'TWIN PILLARS', kind:'pillars',x:2050, y:560,  win:[0.36,0.54], relic:'The Unsent Letter' },
-    { id:3, name:'Arch of Returning',             short:'RETURNING ARCH', kind:'arch', x:3480, y:2180, win:[0.52,0.70], relic:"The Child's Wooden Horse" },
-    { id:4, name:'Stepped Temple of Debts',       short:'STEPPED TEMPLE', kind:'stepped',x:760,y:2380, win:[0.68,0.86], relic:'The Captain\u2019s Log, Last Page' },
-    { id:5, name:'Spire of the Seventh Dawn',     short:'DAWN SPIRE', kind:'spire',    x:2180, y:3480, win:[0.84,0.99], relic:'His Own True Name' },
+    { id:0, name:'Bell Temple of the First Toll', short:'BELL TEMPLE', kind:'bell',    x:2950, y:820,  win:[0.04,0.22], relic:'The Tolling Name',
+      hall:'the Bell Chamber', steps:5, braziers:4, banner:'#7a4a2e', altar:'bronze bell-cradle', verb:'ring the name back into the bell' },
+    { id:1, name:'Dome of Low Water',             short:'LOW-WATER DOME', kind:'dome', x:880,  y:760,  win:[0.20,0.38], relic:'Her Wedding Ring',
+      hall:'the Drowned Dome', steps:3, braziers:6, banner:'#3e5a66', altar:'shell basin', verb:'let the basin take the ring at low water' },
+    { id:2, name:'Twin Pillars of the Crossing',  short:'TWIN PILLARS', kind:'pillars',x:2050, y:560,  win:[0.36,0.54], relic:'The Unsent Letter',
+      hall:'the Crossing Court', steps:9, braziers:2, banner:'#5c5a7a', altar:'letter slot between pillars', verb:'post the letter through the crossing slot' },
+    { id:3, name:'Arch of Returning',             short:'RETURNING ARCH', kind:'arch', x:3480, y:2180, win:[0.52,0.70], relic:"The Child's Wooden Horse",
+      hall:'the Returning Arch', steps:4, braziers:5, banner:'#6e3a3a', altar:'toy shelf under the arch', verb:'set the horse where small hands left it' },
+    { id:4, name:'Stepped Temple of Debts',       short:'STEPPED TEMPLE', kind:'stepped',x:760,y:2380, win:[0.68,0.86], relic:'The Captain\u2019s Log, Last Page',
+      hall:'the Ledger Steps', steps:12, braziers:8, banner:'#4a5a34', altar:'ledger stone', verb:'close the log on the ledger stone' },
+    { id:5, name:'Spire of the Seventh Dawn',     short:'DAWN SPIRE', kind:'spire',    x:2180, y:3480, win:[0.84,0.99], relic:'His Own True Name',
+      hall:'the Seventh Dawn Hall', steps:7, braziers:6, banner:'#8a2f2f', altar:'dawn altar', verb:'speak the true name into first light' },
   ];
+  /* The four named places are playable, not labels: each holds a ghost
+     echo (a clue priced in attention), a one-time salvage/interaction,
+     and a quest the chart can point at. Rewards are real sim goods —
+     oil, chart reveal, Warden scent broken — never score confetti. */
   const PLACES = [
-    { name:'The Great Wreck', short:'GREAT WRECK', kind:'wreck', x:1520, y:1520 },
-    { name:'Dead Lighthouse', short:'DEAD LIGHTHOUSE', kind:'lighthouse', x:3420, y:480 },
-    { name:'Abandoned Fishing Village', short:'FISHING VILLAGE', kind:'village', x:1180, y:3180 },
-    { name:'Soul-Swallowing Rock', short:'SOUL ROCK', kind:'soulrock', x:2980, y:2980 },
+    { name:'The Great Wreck', short:'GREAT WRECK', kind:'wreck', x:1520, y:1520,
+      echo:'the wreck bell still counts the crew that never answered',
+      task:'Salvage lamp-oil from the Great Wreck hold', reward:{oil:14}, verb:'pry the hold hatch at low water' },
+    { name:'Dead Lighthouse', short:'DEAD LIGHTHOUSE', kind:'lighthouse', x:3420, y:480,
+      echo:'the keeper trimmed a lamp for ships that stopped coming in 1879',
+      task:'Climb the Dead Lighthouse and read the old chart', reward:{reveal:2}, verb:'read the keeper chart in the lamp room' },
+    { name:'Abandoned Fishing Village', short:'FISHING VILLAGE', kind:'village', x:1180, y:3180,
+      echo:'nets still dry for a catch the village will never haul',
+      task:'Hear the village echo and take the harbour oil', reward:{oil:10}, verb:'listen at the jetty, take the harbour oil' },
+    { name:'Soul-Swallowing Rock', short:'SOUL ROCK', kind:'soulrock', x:2980, y:2980,
+      echo:'the rock breathes names in and does not breathe them out',
+      task:'Face Soul Rock and let it swallow your scent', reward:{scent:1}, verb:'douse the lantern in the rock breath' },
+  ];
+  /* Ghost echoes at every landmark: the dead who owed before him.
+     Hearing one (F near the place) marks it in state, writes the clue
+     to the toast/ledger trail and completes that landmark quest. */
+  const ECHOES = [
+    { where:'BELL TEMPLE', who:'the bell-ringer', line:'I tolled for him once. The sea is still counting.' },
+    { where:'LOW-WATER DOME', who:'the bride', line:'The ring fits the basin better than it ever fit me.' },
+    { where:'TWIN PILLARS', who:'the letter-writer', line:'Forty-seven years unsent. Post it through the stones.' },
+    { where:'RETURNING ARCH', who:'the child', line:'The horse knows the way home. I only borrowed it.' },
+    { where:'STEPPED TEMPLE', who:'the purser', line:'Every debt climbs these steps. Few climb back down.' },
+    { where:'DAWN SPIRE', who:'the captain himself, younger', line:'Say it at dawn and the tide has to listen.' },
+    { where:'GREAT WRECK', who:'the wreck cook', line:'Oil in the hold, captain. Mind the ribs on your way down.' },
+    { where:'DEAD LIGHTHOUSE', who:'the keeper', line:'My chart still shows the channels. The light is your problem.' },
+    { where:'FISHING VILLAGE', who:'the net-mender', line:'Harbour oil by the jetty. We kept it lit for no one.' },
+    { where:'SOUL ROCK', who:'no one, breathing', line:'It swallows scent as gladly as souls. Use that.' },
   ];
   const LANDMARKS = TEMPLES.concat(PLACES);
   function gateOpen(temple, t){ const p = tidePhase(t); return p >= temple.win[0] && p <= temple.win[1]; }
@@ -174,19 +211,30 @@ const TIDE = (() => {
       oil:Math.round((waitSec*OIL_RATE_OFF+waitWalk*OIL_RATE_ON)*10)/10,
       formula:'wait '+Math.round(waitSec)+'s + '+Math.round(d)+'m sprint' };
     // WADE: now, through whatever depth the tide has left; deeper = slower, lantern burns bright
-    const wadeSpeed = midDepth>FOOT_MAX_DEPTH ? SPEED.wade*0.55 : midDepth>0.25 ? SPEED.wade : SPEED.foot;
+    const wadeWx = weatherAt(t, st.night||1);
+    const wadeSpeed = (midDepth>FOOT_MAX_DEPTH ? SPEED.wade*0.55 : midDepth>0.25 ? SPEED.wade : SPEED.foot)
+      * (1 - wadeWx.rain*0.18); // storm rain makes bare stone treacherous
     const wadeSec = d/wadeSpeed;
     const wade = { key:'wade', label:'WADE THE REEF NOW', verb:midDepth>FOOT_MAX_DEPTH?'chest-deep — the sea pulls at the coat':'ankle-deep over bare stone',
       sec:wadeSec, dawn:Math.round(wadeSec*DAWN_MIN_PER_SEC),
       oil:Math.round(wadeSec*OIL_RATE_ON*1.6*10)/10,
       formula:Math.round(d)+'m at '+Math.round(wadeSpeed)+'m/s, '+(midDepth>0.05?'depth '+midDepth.toFixed(1)+'m':'dry stone') };
-    // SAIL: around by deep water; shallow tide forces a longer detour, draft permitting
+    // SAIL: around by deep water; shallow tide forces a longer detour, and
+    // the tidal current + weather on THIS leg move the price — a flood
+    // setting you home is cheaper than an ebb against a storm squall.
+    // currentAt/weatherAt are defined below; forkOptions only runs after
+    // the module is built, so the same law prices and pushes the hull.
     const detour = w < -0.6 ? 1.62 : w < 0.4 ? 1.38 : 1.18;
-    const sailSec = (st.mounted?0:9) + d*detour/SPEED.sail;
+    const cur = currentAt((st.x+tx)/2,(st.y+ty)/2,t);
+    const along = d>1 ? (cur.vx*(tx-st.x)+cur.vy*(ty-st.y))/d : 0; // m/s helping (+) or hindering (-)
+    const wx = weatherAt(t, st.night||1);
+    const effSpeed = Math.max(70, SPEED.sail + along*1.6 - wx.rain*26 - wx.fog*10);
+    const sailSec = (st.mounted?0:9) + d*detour/effSpeed;
     const sail = { key:'sail', label:'SAIL THE LONG CHANNEL', verb:st.mounted?'already aboard — sheets to the wind':'row out, hoist, run the channel',
       sec:sailSec, dawn:Math.round(sailSec*DAWN_MIN_PER_SEC),
       oil:Math.round(sailSec*OIL_RATE_ON*0.7*10)/10,
-      formula:Math.round(d)+'m x'+detour.toFixed(2)+' detour at '+SPEED.sail+'m/s' };
+      formula:Math.round(d)+'m x'+detour.toFixed(2)+' at '+Math.round(effSpeed)+'m/s, '+
+        cur.name.replace(' current','')+' '+(along>=0?'+':'')+Math.round(along)+', '+wx.name };
     return [wait,wade,sail];
   }
 
@@ -224,6 +272,7 @@ const TIDE = (() => {
       dir:1, moving:false, lantern:true, oil:82, carrying:-1, returned:0,
       relics: RELIC_SPOTS.map((s,i)=>({id:i,x:s.x,y:s.y,elev:s.elev,state:'lost'})), // lost|carried|returned
       ledger:[], steals:0, codexOwned:new Set(), visited:new Set(),
+      echoes:new Set(), salvaged:new Set(), // ghost echoes heard + place rewards taken, once each
       interior:-1, // temple id while standing inside its hall, -1 = open sea
       warden:{x:2620,y:1900,wp:0,stealCd:0,draining:false,chasing:false,
         state:'patrol', scent:0, transitions:0, lastState:'patrol',
@@ -422,11 +471,60 @@ const TIDE = (() => {
       where:'ruin', dawn:0, oil:0 });
     for (const e of CODEX) tasks.push({ kind:'codex', name:'Collect '+e.name,
       where:e.kind, dawn:-e.dawn, oil:-e.oil });
-    for (const L of LANDMARKS) tasks.push({ kind:'chart', name:'Chart '+L.name,
-      where:L.short, dawn:0, oil:0 });
+    for (const L of LANDMARKS) tasks.push({ kind:'chart', name:(L.task||('Hear the echo at '+L.name)),
+      where:L.short, dawn:0, oil:(L.reward&&L.reward.oil)||0, x:L.x, y:L.y });
     for (let n=1;n<=7;n++) tasks.push({ kind:'night', name:'Survive night '+n+' of 7 before dawn',
       where:'the whole sea', dawn:-360, oil:0 });
     return tasks; // 6 + 6 + 54 + 10 + 7 = 83
+  }
+  /* Quest chain: the 83 enumerated tasks with live status read from
+     state — returned/carried relics, codex owned, landmarks charted,
+     echoes heard, places salvaged, nights survived. The chart and
+     objective read nextQuest(), so the world always points at real
+     unfinished work, nearest first. */
+  function questChain(st){
+    const tasks = buildTasks().map((t,i)=>{
+      let done=false, active=false;
+      if (t.kind==='return'){ const r=st.relics[TEMPLES.findIndex(T=>T.short===t.where)];
+        done = !!r && r.state==='returned'; active = !!r && r.state==='carried'; }
+      else if (t.kind==='retrieve'){ const idx=i-6; const r=st.relics[idx];
+        done = !!r && r.state!=='lost'; active = !!r && r.state==='lost' && relicExposed(r,st.time); }
+      else if (t.kind==='codex'){ done = st.codexOwned.has(i-12); }
+      else if (t.kind==='chart'){ done = st.visited.has(t.where) || (st.echoes&&st.echoes.has(t.where)); }
+      else if (t.kind==='night'){ done = st.night > (i-76); active = st.night === (i-76); }
+      return Object.assign({}, t, { id:i, done, active,
+        dist:(t.x!==undefined)?Math.round(dist(st.x,st.y,t.x,t.y)):null });
+    });
+    const open = tasks.filter(t=>!t.done);
+    const next = open.filter(t=>t.dist!==null).sort((a,b)=>a.dist-b.dist)[0] || open[0] || null;
+    return { tasks, done:tasks.filter(t=>t.done).length, total:tasks.length, next };
+  }
+  function echoAt(st, radius){
+    let best=null, bd=radius||300;
+    for (const L of LANDMARKS){ const d=dist(st.x,st.y,L.x,L.y);
+      if (d<bd){ bd=d; best=L; } }
+    if (!best) return null;
+    const echo = ECHOES.find(e=>e.where===best.short);
+    return { place:best, echo, dist:Math.round(bd),
+      heard: !!(st.echoes && st.echoes.has(best.short)) };
+  }
+  /* Hearing an echo / working a place: once per landmark, reward is a
+     real sim good, ledger keeps the trail. Returns the toast line. */
+  function hearEcho(st){
+    const hit = echoAt(st, 320); if (!hit) return null;
+    const L = hit.place;
+    st.visited.add(L.short);
+    if (hit.heard) return L.short+' — '+(hit.echo?hit.echo.who+': “'+hit.echo.line+'”':'the tide, only');
+    st.echoes.add(L.short);
+    let reward='';
+    if (L.reward && !st.salvaged.has(L.short)){
+      st.salvaged.add(L.short);
+      if (L.reward.oil){ st.oil=Math.min(OIL_MAX, st.oil+L.reward.oil); reward=' · +'+L.reward.oil+' oil'; }
+      if (L.reward.reveal){ st.revealed=Math.min(6,(st.revealed||1)+L.reward.reveal); reward=' · chart widened'; }
+      if (L.reward.scent){ st.warden.scent=0; st.warden.blind=8; st.warden.chasing=false; reward=' · Warden scent swallowed'; }
+      st.ledger.push({label:(L.verb||'worked '+L.short), dawn:0, oil:L.reward.oil||0});
+    }
+    return L.short+' — '+(hit.echo?hit.echo.who+': “'+hit.echo.line+'”':'')+reward;
   }
 
   /* ---- MODULE codex: validator + the effects the entries really grant ---- */
@@ -540,8 +638,9 @@ const TIDE = (() => {
     const dawn = clamp((st.nightT/NIGHT_SEC-0.45)/0.55,0,1); // light shaft grows toward dawn
     return { temple:T, kind:T.kind, gateOpen:gw.open,
       gateClosesIn:gw.closesIn, gateOpensIn:gw.opensIn, windowSec:gw.windowSec,
-      steps:7, braziers:6,
-      braziersLit:clamp(Math.round(st.oil/100*6),0,6), // your oil is the hall's light
+      hall:T.hall, altar:T.altar, verb:T.verb, banner:T.banner,
+      steps:T.steps, braziers:T.braziers,
+      braziersLit:clamp(Math.round(st.oil/100*T.braziers),0,T.braziers), // your oil is the hall's light
       dawnLight:Math.round(dawn*100)/100,
       offeringReady:st.carrying===T.id,
       alreadyPaid:st.relics[T.id].state==='returned',
@@ -636,6 +735,7 @@ const TIDE = (() => {
       oil:st.oil, carrying:st.carrying, returned:st.returned, steals:st.steals,
       interior:st.interior,
       relics:st.relics, ledger:st.ledger, codex:[...st.codexOwned], visited:[...st.visited],
+      echoes:[...(st.echoes||[])], salvaged:[...(st.salvaged||[])], revealed:st.revealed,
       warden:{ x:st.warden.x, y:st.warden.y, wp:st.warden.wp, stealCd:st.warden.stealCd,
         lastStolen:st.warden.lastStolen, scentPeak:st.warden.scentPeak,
         barredNights:st.warden.barredNights } };
@@ -658,6 +758,8 @@ const TIDE = (() => {
     if (o.warden) Object.assign(st.warden, o.warden);
     if (!auditLedger(st.ledger).ok) throw new Error('save ledger corrupt');
     st.codexOwned = new Set(o.codex); st.visited = new Set(o.visited); st.mode = 'play';
+    st.echoes = new Set(o.echoes||[]); st.salvaged = new Set(o.salvaged||[]);
+    if (o.revealed) st.revealed = o.revealed;
     return st;
   }
 
@@ -666,7 +768,7 @@ const TIDE = (() => {
     tidePhase,waterLevel,tideName,gateOpen,secondsToGate,depthAt,canFoot,canBoat,relicExposed,
     forkOptions,ledgerTotals,grade,claimed,newState,objective,moveActor,stepWarden,wardenState,applyFork,
     tideForecast,nextExtreme,safeWindowAt,gateWindow,planVoyage,
-    routePrice,routeMatrix,routeStats,buildTasks,validateCodex,codexEffects,
+    routePrice,routeMatrix,routeStats,buildTasks,questChain,echoAt,hearEcho,ECHOES,validateCodex,codexEffects,
     gradeBreakdown,auditLedger,endingFor,epitaphWall,templeInterior,
     wardenMemory,forecastVoyage,currentAt,weatherAt,discovery,serialize,deserialize };
 })();
@@ -795,8 +897,8 @@ const RAMP={
      umber sand — land must stay darker and greener than the sky glow
      so the ghost/temple focal (bright warm) wins the frame; the old
      pale drySand bleached shot 3 into a beige field at dawn */
-  deep:[3,24,48], mid:[6,52,84], shallow:[14,104,112], foamSea:[58,164,152],
-  wetSand:[96,80,52], drySand:[138,114,76], grassLo:[58,104,62], grassHi:[34,78,50],
+  deep:[4,22,42], mid:[8,44,68], shallow:[16,72,82], foamSea:[44,108,104],
+  wetSand:[88,74,52], drySand:[124,104,72], grassLo:[50,88,56], grassHi:[32,68,46],
   rock:[88,94,98], peak:[132,140,138], stormDeep:[3,18,40], dawnSand:[196,152,92],
 };
 function terrainRGB(e,w,x,y,dawn){
@@ -814,11 +916,13 @@ function terrainRGB(e,w,x,y,dawn){
   } else {                                       // bared land: height ramp + living patches
     const sand=mix3(RAMP.wetSand,dawn>0.35?[148,120,80]:RAMP.drySand,smooth01(-0.1,0.75,ee));
     let grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
-    grass=mix3(grass,[86,132,64],smooth01(0.46,0.74,n2)*0.78);      // wet meadow, saturated, not beige
-    grass=mix3(grass,[24,58,40],smooth01(0.55,0.85,1-n2)*0.72);     // damp hollows stay dark green
-    grass=mix3(grass,[96,104,58],smooth01(0.74,0.95,fbm(x*0.35+77,y*0.35+41))*0.36); // dry scrub, sparse
-    grass=mix3(grass,[46,92,72],smooth01(0.5,0.82,fbm(x*0.18+913,y*0.18+517))*0.58);  // reed beds
-    grass=mix3(grass,[70,120,84],smooth01(0.6,0.88,fbm(x*0.42+517,y*0.42+913))*0.5);  // moss banks
+    /* muted sea-meadow: patch contrast kept LOW — high-contrast saturated
+       patches at this scale read as confetti, not land (parent eye, 25/12) */
+    grass=mix3(grass,[66,104,60],smooth01(0.46,0.78,n2)*0.34);
+    grass=mix3(grass,[30,60,44],smooth01(0.55,0.88,1-n2)*0.38);
+    grass=mix3(grass,[84,96,58],smooth01(0.74,0.97,fbm(x*0.35+77,y*0.35+41))*0.20);
+    grass=mix3(grass,[44,80,66],smooth01(0.5,0.86,fbm(x*0.18+913,y*0.18+517))*0.30);
+    grass=mix3(grass,[58,98,74],smooth01(0.6,0.92,fbm(x*0.42+517,y*0.42+913))*0.26);
     const rock=mix3(RAMP.rock,RAMP.peak,smooth01(3.2,5.2,ee));
     /* meadow claims almost everything above the waterline: sand survives
        only as a damp rim at the shore, never a bleach field behind the
@@ -854,7 +958,7 @@ function terrainRGB(e,w,x,y,dawn){
   if(w>1){ r*=0.60; gg*=0.74; b=b*0.94+14; } // storm ink, but sea/land forms stay readable — gloom is not a black wash
   /* low tide at deep night: cold ink-teal, clearly a different place
      from the dawn meadow (shot1 vs shot3 must not read as one scene) */
-  else if(w<-1.1&&dawn<0.3){ r=r*0.80; gg=gg*1.10+12; b=b*1.20+18; } // bared reef cold-bright, never neon cyan
+  else if(w<-1.1&&dawn<0.3){ r=r*0.86; gg=gg*1.02+4; b=b*1.08+8; } // bared reef cold sea-grey, never neon cyan
   else if(dawn>0.55){ r=r*1.13+11; gg=gg*1.05+4; b*=0.76; }            // golden dawn meadow, green intact
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
@@ -862,7 +966,7 @@ let terrainCache={key:'',cv:null};
 function drawTerrain(){
   const w=S.waterLevel(st.time);
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.5)/0.5,0,1);
-  const TW=512,TH=320,TOP=168;
+  const TW=384,TH=240,TOP=168; // upscaled smooth: painterly, 44% cheaper per rebuild
   const key=[Math.round(cam.x/26),Math.round(cam.y/26),Math.round(cam.zoom*40),
              Math.round(w*22),Math.round(dawn*8),VW,VH].join(':');
   if(terrainCache.key!==key){
@@ -919,20 +1023,38 @@ function drawTerrain(){
   // and large, sampled in world space; dense confetti read as noise, not land
   ctx.lineCap='round';
   const step=108;
+  const curC=S.currentAt(cam.x,cam.y,st.time);              // one current vector per frame
+  /* swell runs near-horizontal across the frame, veering with the set —
+     the raw current vector can point at the camera and read as rain */
+  const curAng=clamp(Math.atan2(curC.vy*0.62,Math.abs(curC.vx)+30),-0.34,0.34)*(curC.vx<0?-1:1)*0.6;
   for(let gy=Math.floor(y0/step)*step;gy<y1;gy+=step)
   for(let gx=Math.floor(x0/step)*step;gx<x1;gx+=step){
     const jx=gx+hash2(gx,gy)*step, jy=gy+hash2(gy,gx)*step;
     const e=S.world.elevation(jx,jy), d=w-e;
     const [sx,sy]=w2s(jx,jy); if(sy<TOP+8) continue;
     const h1=hash2(gx*3,gy*7), len=30+h1*58, ang=(hash2(gy*3,gx)-0.5)*0.5;
-    if(d>0.45){ // swell stroke, brighter where the moon path falls
+    if(d>0.45){ // swell packets, not a chevron grid: most cells stay empty,
+      // the rest carry 2-3 offset arcs aligned to the tidal current, with
+      // length/phase/alpha all hashed — water, not wallpaper (25/12)
+      if(h1<0.42) continue;
       const moon=Math.max(0,1-Math.abs(sx-VW*0.72)/(VW*0.30));
-      ctx.strokeStyle='rgba(178,226,234,'+(0.045+0.13*moon+0.05*h1+(w>1?0.05:0))+')';
-      ctx.lineWidth=2+h1*2.6;
-      ctx.beginPath(); ctx.moveTo(sx,sy);
-      ctx.quadraticCurveTo(sx+len/2,sy-3.4-h1*3,sx+len,sy+Math.sin(ang)*4); ctx.stroke();
-      if(h1>0.82){ ctx.strokeStyle='rgba(240,250,246,0.5)'; ctx.lineWidth=1.6;
-        ctx.beginPath(); ctx.moveTo(sx+len*0.3,sy-2); ctx.lineTo(sx+len*0.3+9,sy-2); ctx.stroke(); }
+      const ca=curAng+(hash2(gx,gy*3)-0.5)*0.35;          // local veer around the set
+      const wl=len*(0.7+h1*0.9), drift=Math.sin(animT*0.7+jx*0.008+jy*0.011)*5;
+      for(let k2=0;k2<3;k2++){
+        if(k2&&hash2(gx+k2*13,gy-k2*7)<0.45) continue;
+        const ox=Math.cos(ca+Math.PI/2)*k2*7+drift, oy=Math.sin(ca+Math.PI/2)*k2*4.4;
+        const a2=ca+(hash2(gx-k2,gy+k2)-0.5)*0.55;
+        ctx.strokeStyle='rgba(170,216,224,'+(0.03+0.10*moon+0.035*h1+(w>1?0.04:0)-k2*0.012)+')';
+        ctx.lineWidth=1.6+h1*2.2-k2*0.4;
+        ctx.beginPath();
+        ctx.moveTo(sx+ox-Math.cos(a2)*wl/2,sy+oy-Math.sin(a2)*wl/4);
+        ctx.quadraticCurveTo(sx+ox,sy+oy-2.6-h1*3.4,
+          sx+ox+Math.cos(a2)*wl/2,sy+oy+Math.sin(a2)*wl/4);
+        ctx.stroke();
+      }
+      if(h1>0.88){ ctx.strokeStyle='rgba(238,248,244,0.42)'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(sx+wl*0.18,sy-2);
+        ctx.quadraticCurveTo(sx+wl*0.3,sy-4,sx+wl*0.42,sy-2); ctx.stroke(); }
     } else if(Math.abs(d)<0.30){ // breaking foam on reef and shore
       ctx.strokeStyle='rgba(242,252,248,'+(0.34+0.3*Math.sin(animT*1.8+jx*0.04+jy*0.03))+')';
       ctx.lineWidth=2.2;
@@ -1310,8 +1432,10 @@ function drawTemple(T,x,y,scale){
     const swing=Math.sin(animT*0.9)*0.05; ctx.save(); ctx.translate(0,-240); ctx.rotate(swing);
     ctx.fillStyle='#3a2c1c'; ctx.fillRect(-30,-4,60,9);            // headstock beam
     const bg=ctx.createLinearGradient(-32,0,32,0);
-    bg.addColorStop(0,'#6d9484'); bg.addColorStop(0.38,'#476c5e');
-    bg.addColorStop(0.72,'#2a463e'); bg.addColorStop(1,'#182c26');
+    /* weathered bronze: brown-black body, verdigris only as worn patches
+       in the recesses, warm rim where the moon strikes the shoulder */
+    bg.addColorStop(0,'#4c4438'); bg.addColorStop(0.34,'#5e5240');
+    bg.addColorStop(0.62,'#38342a'); bg.addColorStop(1,'#1e201c');
     ctx.fillStyle=bg; ctx.beginPath();
     ctx.moveTo(-12,4); ctx.quadraticCurveTo(-24,26,-30,52);
     ctx.quadraticCurveTo(-34,64,-38,70); ctx.lineTo(38,70);
@@ -1325,8 +1449,11 @@ function drawTemple(T,x,y,scale){
       ctx.moveTo(rx*0.55,8); ctx.quadraticCurveTo(rx*1.15,38,rx*1.5,66); ctx.stroke(); }
     ctx.fillStyle='rgba(226,240,230,0.55)';
     for(let i=0;i<9;i++) ctx.fillRect(-24+i*6,44+(i%2)*3,3.4,5);   // worn inscription band
-    for(let i=0;i<14;i++){ ctx.fillStyle='rgba(20,36,32,'+(0.2+hash2(i,7)*0.3)+')'; // verdigris pitting
-      ctx.beginPath(); ctx.arc(-26+hash2(i,11)*52,12+hash2(i,13)*52,1.6+hash2(i,17)*2.4,0,7); ctx.fill(); }
+    for(let i=0;i<22;i++){ ctx.fillStyle='rgba(96,150,132,'+(0.16+hash2(i,7)*0.30)+')'; // verdigris bloom in recesses
+      ctx.beginPath(); ctx.ellipse(-26+hash2(i,11)*52,12+hash2(i,13)*52,
+        2.4+hash2(i,17)*4.6,1.6+hash2(i,19)*2.6,hash2(i,23)*3,0,7); ctx.fill(); }
+    for(let i=0;i<10;i++){ ctx.fillStyle='rgba(216,178,116,'+(0.20+hash2(i,29)*0.3)+')'; // polished bronze wear
+      ctx.beginPath(); ctx.ellipse(6+hash2(i,31)*22,16+hash2(i,37)*44,2+hash2(i,41)*3,1.2+hash2(i,43)*2,0.6,0,7); ctx.fill(); }
     ctx.strokeStyle='rgba(232,250,240,0.7)'; ctx.lineWidth=2.6;    // moon rim down the shoulder
     ctx.beginPath(); ctx.moveTo(14,8); ctx.quadraticCurveTo(26,30,32,58); ctx.stroke();
     ctx.fillStyle='#16241f'; ctx.fillRect(-40,68,80,8);            // sound bow
@@ -1389,8 +1516,27 @@ function drawTemple(T,x,y,scale){
       ctx.fillRect(dx-19,-262,38,262); ctx.fillRect(dx-26,-282,52,22); ctx.fillRect(dx-26,-16,52,16);
       ctx.strokeStyle='rgba(35,34,30,0.6)'; ctx.lineWidth=1.4;
       for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(dx+i*11,-262); ctx.lineTo(dx+i*11,-16); ctx.stroke(); }
+      ctx.strokeStyle='rgba(28,27,24,0.65)';                       // drum seams: stacked stone, not one trunk
+      for(let yy=-238;yy<-24;yy+=36){ ctx.beginPath(); ctx.moveTo(dx-19,yy); ctx.lineTo(dx+19,yy); ctx.stroke();
+        ctx.strokeStyle='rgba(214,220,204,0.35)'; ctx.beginPath();
+        ctx.moveTo(dx-19,yy+2.4); ctx.lineTo(dx+19,yy+2.4); ctx.stroke();
+        ctx.strokeStyle='rgba(28,27,24,0.65)'; }
+      ctx.strokeStyle='rgba(20,20,18,0.8)'; ctx.lineWidth=2;       // lightning crack down the shaft
+      ctx.beginPath(); let cx3=dx+(dx<0?6:-8); ctx.moveTo(cx3,-256);
+      for(let k2=0;k2<6;k2++){ cx3+=(hash2(k2,dx)-0.5)*13; ctx.lineTo(cx3,-256+(k2+1)*40); } ctx.stroke();
+      for(let i=0;i<9;i++){                                        // salt vine + moss in the flutes
+        ctx.strokeStyle='rgba(74,116,80,'+(0.4+hash2(i,dx+2)*0.4)+')'; ctx.lineWidth=2.2;
+        const vx=dx-15+hash2(i,dx+4)*30, vy=-30-hash2(i,dx+6)*190;
+        ctx.beginPath(); ctx.moveTo(vx,vy);
+        ctx.quadraticCurveTo(vx+7,vy-16,vx-3,vy-34-hash2(i,dx+8)*26); ctx.stroke();
+        ctx.fillStyle='rgba(96,140,92,0.75)'; ctx.beginPath();
+        ctx.ellipse(vx+3,vy-18,4.6,2.6,0.7,0,7); ctx.fill(); }
       hatch(dx-19,-262,38,262,26,'#2c2b26',0.38,33+dx); }
-    ctx.fillStyle=body; ctx.fillRect(-92,-306,184,26); hatch(-92,-306,184,26,18,'#2c2b26',0.4,34);
+    ctx.fillStyle=body; ctx.fillRect(-92,-306,74,26);              // entablature BROKEN in the middle:
+    ctx.fillRect(26,-306,66,26);                                   // the crossing lost its lintel to the sea
+    ctx.beginPath(); ctx.moveTo(-18,-306); ctx.lineTo(-6,-282); ctx.lineTo(-18,-280); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(26,-306); ctx.lineTo(14,-284); ctx.lineTo(26,-280); ctx.closePath(); ctx.fill();
+    hatch(-92,-306,184,26,18,'#2c2b26',0.4,34);
     ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(0,-319,9,0,7); ctx.fill();
     // hanging tide-chain between the pillars, sagging to the gate
     ctx.strokeStyle='rgba(190,200,195,0.8)'; ctx.lineWidth=2.4; ctx.setLineDash([5,4]);
@@ -1604,6 +1750,28 @@ function drawBoat(x,y,w,dir,opts){
   ctx.fillStyle=sg; ctx.beginPath();
   ctx.moveTo(4,-234); ctx.quadraticCurveTo(66+belly,-160,86,-52);
   ctx.quadraticCurveTo(44,-66,6,-58); ctx.closePath(); ctx.fill();
+  { /* sail cloth volume: belly shadow toward the mast, lit leech, vertical
+       seams and salt streaks clipped inside the canvas — never a flat slab */
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(4,-234); ctx.quadraticCurveTo(66+belly,-160,86,-52);
+    ctx.quadraticCurveTo(44,-66,6,-58); ctx.closePath(); ctx.clip();
+    const sh=ctx.createLinearGradient(0,0,96,0);
+    sh.addColorStop(0,opts.warden?'rgba(0,0,0,0.55)':'rgba(96,72,40,0.42)');
+    sh.addColorStop(0.55,'rgba(0,0,0,0)');
+    sh.addColorStop(1,opts.warden?'rgba(150,120,220,0.20)':'rgba(255,232,190,0.34)');
+    ctx.fillStyle=sh; ctx.fillRect(0,-240,110,200);
+    ctx.strokeStyle=opts.warden?'rgba(140,110,200,0.28)':'rgba(128,100,62,0.5)';
+    ctx.lineWidth=1.6;
+    for(let i=1;i<5;i++){ ctx.beginPath();                    // vertical cloth seams
+      ctx.moveTo(4+i*15,-232+i*8);
+      ctx.quadraticCurveTo(30+i*13+belly*0.5,-150,26+i*14,-56); ctx.stroke(); }
+    for(let i=0;i<14;i++){ const sx3=10+hash2(i,71)*72;      // salt + rain streaks down the cloth
+      ctx.strokeStyle=opts.warden?'rgba(170,150,220,'+(0.10+hash2(i,73)*0.16)+')'
+        :'rgba(120,96,60,'+(0.14+hash2(i,73)*0.2)+')';
+      ctx.lineWidth=1.4+hash2(i,79)*1.8; ctx.beginPath();
+      ctx.moveTo(sx3,-226+hash2(i,83)*60);
+      ctx.quadraticCurveTo(sx3+5,-160,sx3+2,-64-hash2(i,89)*30); ctx.stroke(); }
+    ctx.restore(); }
   ctx.strokeStyle=opts.warden?'rgba(186,156,255,0.85)':'rgba(255,226,170,0.8)';
   ctx.lineWidth=3; ctx.beginPath();                    // leech rim: moon on the Warden, lantern on ours
   ctx.moveTo(4,-234); ctx.quadraticCurveTo(66+belly,-160,86,-52); ctx.stroke();
@@ -1649,6 +1817,30 @@ function drawBoat(x,y,w,dir,opts){
     ctx.moveTo(-62,-160); ctx.lineTo(-46,-136); ctx.lineTo(-70,-138); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(160,140,210,0.35)'; ctx.lineWidth=1.8;
     ctx.beginPath(); ctx.moveTo(-92,-216); ctx.lineTo(2,-238); ctx.moveTo(-92,-216); ctx.lineTo(-126,-88); ctx.stroke();
+    /* the Warden himself: a tall drowned captain silhouette at the stern
+       wheel, and the ghost lantern that eats light instead of giving it —
+       violet, cold, swinging against the ship's roll */
+    ctx.fillStyle='#07060c'; ctx.beginPath();                 // coat + shoulders
+    ctx.moveTo(-108,-84); ctx.quadraticCurveTo(-112,-122,-100,-136);
+    ctx.quadraticCurveTo(-88,-124,-86,-84); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(-97,-144,9,0,7); ctx.fill();     // head in shadow
+    ctx.beginPath();                                          // low tricorn, cocked
+    ctx.moveTo(-114,-150); ctx.quadraticCurveTo(-97,-160,-80,-149);
+    ctx.quadraticCurveTo(-97,-144,-114,-150); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(177,140,255,0.75)'; ctx.lineWidth=2; // violet rim, no face
+    ctx.beginPath(); ctx.moveTo(-88,-136); ctx.quadraticCurveTo(-84,-112,-86,-88); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-97,-144,9,-0.9,0.9); ctx.stroke();
+    const glx=-124+Math.sin(animT*1.7)*4, gly=-104;           // ghost lantern on the stern rail
+    const gg=ctx.createRadialGradient(glx,gly,2,glx,gly,44);
+    gg.addColorStop(0,'rgba(196,160,255,0.85)'); gg.addColorStop(0.4,'rgba(140,100,230,0.34)');
+    gg.addColorStop(1,'rgba(120,80,220,0)');
+    ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(glx,gly,44,0,7); ctx.fill();
+    ctx.strokeStyle='#0a0812'; ctx.lineWidth=2.4;
+    ctx.strokeRect(glx-7,gly-11,14,22);
+    ctx.fillStyle='#e6d8ff'; ctx.beginPath();
+    ctx.ellipse(glx,gly,3.4,6.4+Math.sin(animT*9)*1.2,0.14*Math.sin(animT*7),0,7); ctx.fill();
+    ctx.strokeStyle='rgba(10,8,18,0.9)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(glx,gly-11); ctx.lineTo(-118,-126); ctx.stroke(); // chain to the rail
   } else {
     ctx.fillStyle='rgba(146,90,60,0.75)'; ctx.fillRect(38,-132,26,22); // patch
     ctx.strokeStyle='rgba(90,60,36,0.8)'; ctx.setLineDash([4,3]); ctx.strokeRect(38,-132,26,22); ctx.setLineDash([]);
@@ -2074,11 +2266,13 @@ function drawGhost(x,y,h,opts){
      root mass sits behind the strands so the jaw reads as hair volume,
      not strings on a pale face, even at thumbnail distance. */
   ctx.fillStyle='rgba(14,34,46,0.88)'; ctx.beginPath();
+  /* SHORT salt beard ending at the throat — a sea-captain's beard, never
+     the long wizard waterfall to the sternum (user eye, 25/12) */
   ctx.moveTo(-15*u,-196*u);
-  ctx.quadraticCurveTo(-17*u,-172*u,-9*u,-156*u);
-  ctx.quadraticCurveTo(-4*u,-148*u,0,-158*u);          // fork notch at the sternum
-  ctx.quadraticCurveTo(5*u,-147*u,10*u,-157*u);
-  ctx.quadraticCurveTo(16*u,-174*u,15*u,-196*u);
+  ctx.quadraticCurveTo(-16*u,-180*u,-9*u,-171*u);
+  ctx.quadraticCurveTo(-4*u,-166*u,0,-172*u);
+  ctx.quadraticCurveTo(5*u,-165*u,10*u,-171*u);
+  ctx.quadraticCurveTo(16*u,-182*u,15*u,-196*u);
   ctx.quadraticCurveTo(0,-188*u,-15*u,-196*u); ctx.closePath(); ctx.fill();
   for(let layer=0;layer<3;layer++){
     /* strand values deepened for saturation: ink-teal roots, slate mid,
@@ -2087,7 +2281,7 @@ function drawGhost(x,y,h,opts){
     for(let i=0;i<13;i++){
       if(layer===2&&i%2===0) continue;                 // pale tips are sparse, gaps show coat
       const bx=(-13+i*2.2+(layer-1)*1.1)*u, by=(-190+Math.abs(i-6)*1.5)*u;
-      const bl=(24+hash2(i,layer*7+3)*22-Math.abs(i-6)*2.6)*u;
+      const bl=(12+hash2(i,layer*7+3)*11-Math.abs(i-6)*1.3)*u; // throat-length, salt-stiff
       const fork=(i<6?-1:1)*(2+hash2(i,layer+9)*5)*u;  // strands part around the waistcoat
       ctx.lineWidth=(3.9-layer*1.1)*u;
       ctx.beginPath(); ctx.moveTo(bx,by);
@@ -2101,14 +2295,14 @@ function drawGhost(x,y,h,opts){
      never a flat white/dark slab at any distance */
   for(let i=0;i<7;i++){
     const bx=(2+i*1.9)*u, by=(-188+Math.abs(i-3)*1.2)*u;
-    const bl=(26+hash2(i,307)*20)*u;
+    const bl=(13+hash2(i,307)*10)*u;
     ctx.strokeStyle='rgba(255,196,116,'+(0.34+hash2(i,311)*0.3)+')';
     ctx.lineWidth=1.5*u; ctx.beginPath(); ctx.moveTo(bx,by);
     ctx.quadraticCurveTo(bx+3*u,by+bl*0.55,bx+(4+hash2(i,313)*5)*u,by+bl); ctx.stroke();
   }
   /* cold moon pass on the far strands, opposite temperature */
   for(let i=0;i<5;i++){
-    const bx=(-12+i*2.1)*u, by=(-187+i)*u, bl=(22+hash2(i,317)*16)*u;
+    const bx=(-12+i*2.1)*u, by=(-187+i)*u, bl=(11+hash2(i,317)*9)*u;
     ctx.strokeStyle='rgba(178,228,232,'+(0.30+hash2(i,319)*0.25)+')';
     ctx.lineWidth=1.3*u; ctx.beginPath(); ctx.moveTo(bx,by);
     ctx.quadraticCurveTo(bx-2.4*u,by+bl*0.55,bx-(3+hash2(i,321)*4)*u,by+bl); ctx.stroke();
@@ -2124,31 +2318,31 @@ function drawGhost(x,y,h,opts){
   /* captain's tricorn: brim cocked up at the sides, gold braid, cockade */
   const hatG=ctx.createLinearGradient(-26*u,-246*u,26*u,-218*u);
   hatG.addColorStop(0,'#3d4c52'); hatG.addColorStop(0.55,'#26343a'); hatG.addColorStop(1,'#141f24');
-  ctx.fillStyle=hatG; ctx.beginPath();                            // tall dented crown, worn at a rake
-  ctx.moveTo(-20*u,-224*u); ctx.quadraticCurveTo(-23*u,-248*u,-8*u,-254*u);
-  ctx.quadraticCurveTo(2*u,-249*u,10*u,-253*u);                  // crown crease
-  ctx.quadraticCurveTo(22*u,-250*u,22*u,-236*u); ctx.quadraticCurveTo(22*u,-229*u,20*u,-224*u);
+  ctx.fillStyle=hatG; ctx.beginPath();                            // LOW cocked tricorn crown — a tall crown reads wizard
+  ctx.moveTo(-21*u,-224*u); ctx.quadraticCurveTo(-24*u,-238*u,-9*u,-241*u);
+  ctx.quadraticCurveTo(2*u,-237*u,11*u,-240*u);                  // shallow crown crease
+  ctx.quadraticCurveTo(23*u,-238*u,22*u,-231*u); ctx.quadraticCurveTo(22*u,-227*u,20*u,-224*u);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(190,226,232,0.16)'; ctx.lineWidth=3.2*u; // one soft felt sheen, no pinstripes
-  ctx.beginPath(); ctx.moveTo(-13*u,-248*u);
-  ctx.quadraticCurveTo(-6*u,-242*u,-4*u,-233*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-14*u,-237*u);
+  ctx.quadraticCurveTo(-7*u,-233*u,-5*u,-228*u); ctx.stroke();
   ctx.fillStyle='rgba(6,16,26,0.45)'; ctx.beginPath();           // crown crease shadow
-  ctx.ellipse(1*u,-250*u,9*u,3.4*u,-0.08,0,7); ctx.fill();
+  ctx.ellipse(1*u,-238*u,9*u,2.8*u,-0.08,0,7); ctx.fill();
   ctx.fillStyle='#8a6a34'; ctx.beginPath();                       // tarnished band, following the rake
   ctx.moveTo(-21*u,-231*u); ctx.quadraticCurveTo(0,-227*u,21*u,-230*u);
   ctx.lineTo(21*u,-224*u); ctx.quadraticCurveTo(0,-221*u,-21*u,-225*u); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#1d2b30'; ctx.beginPath();                        // brim cocked high aft, low over the brow
-  ctx.moveTo(-42*u,-238*u); ctx.quadraticCurveTo(-26*u,-219*u,-2*u,-220.5*u);
-  ctx.quadraticCurveTo(24*u,-219*u,40*u,-230*u);
-  ctx.quadraticCurveTo(27*u,-224*u,12*u,-225*u); ctx.lineTo(-14*u,-225*u);
-  ctx.quadraticCurveTo(-32*u,-225*u,-42*u,-238*u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#1d2b30'; ctx.beginPath();                        // brim cocked up both sides: tricorn, not wizard cone
+  ctx.moveTo(-46*u,-234*u); ctx.quadraticCurveTo(-28*u,-217*u,-2*u,-219*u);
+  ctx.quadraticCurveTo(26*u,-217*u,44*u,-228*u);
+  ctx.quadraticCurveTo(28*u,-222*u,12*u,-224*u); ctx.lineTo(-14*u,-224*u);
+  ctx.quadraticCurveTo(-34*u,-223*u,-46*u,-234*u); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(201,164,92,0.95)'; ctx.lineWidth=2*u;     // braid along the brim edge
-  ctx.beginPath(); ctx.moveTo(-42*u,-238*u); ctx.quadraticCurveTo(-26*u,-219*u,-2*u,-220.5*u);
-  ctx.quadraticCurveTo(24*u,-219*u,40*u,-230*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-46*u,-234*u); ctx.quadraticCurveTo(-28*u,-217*u,-2*u,-219*u);
+  ctx.quadraticCurveTo(26*u,-217*u,44*u,-228*u); ctx.stroke();
   ctx.strokeStyle='rgba(205,240,244,0.65)'; ctx.lineWidth=1.8*u;  // moon rim on the crown
-  ctx.beginPath(); ctx.moveTo(-20*u,-230*u); ctx.quadraticCurveTo(-23*u,-248*u,-8*u,-254*u); ctx.stroke();
-  ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(19*u,-236*u,3.6*u,0,7); ctx.fill(); // cockade
-  ctx.fillStyle='#7c4a3a'; ctx.beginPath(); ctx.arc(19*u,-236*u,1.7*u,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-21*u,-228*u); ctx.quadraticCurveTo(-24*u,-238*u,-9*u,-241*u); ctx.stroke();
+  ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(20*u,-231*u,3.6*u,0,7); ctx.fill(); // cockade
+  ctx.fillStyle='#7c4a3a'; ctx.beginPath(); ctx.arc(20*u,-231*u,1.7*u,0,7); ctx.fill();
   ctx.restore(); // end portrait group: arms/coat keep body scale
 
   /* ---- lantern arm: bent, cuffed, fingers wrapped round the handle ---- */
@@ -2387,6 +2581,34 @@ function drawFocalGrade(){
 function drawRoute(){
   const ob=S.objective(st); const [x1,y1]=w2s(st.x,st.y), [x2,y2]=w2s(ob.x,ob.y);
   const mx=(x1+x2)/2+(y2-y1)*0.14, my=(y1+y2)/2-Math.abs(x2-x1)*0.1-26;
+  /* the causeway is a built road in the world, not only a dotted line:
+     worn stepping stones + tide-marker posts with small lamps follow the
+     route curve where the reef is bared, so the fork's three prices are
+     three visible ways across real ground */
+  if(!st.mounted && S.waterLevel(st.time)<0.2){
+    for(let i=1;i<14;i++){ const tt=i/14;
+      const qx=lerp(lerp(x1,mx,tt),lerp(mx,x2,tt),tt);
+      const qy=lerp(lerp(y1-4,my,tt),lerp(my,y2-8,tt),tt);
+      if(qy<176||qy>VH-176) continue;
+      const sw=10+hash2(i,503)*9, jx2=(hash2(i,511)-0.5)*16, jy2=(hash2(i,513)-0.5)*7;
+      ctx.fillStyle='rgba(104,110,102,0.92)'; ctx.beginPath();
+      ctx.ellipse(qx+jx2,qy+5+jy2,sw,sw*0.34,hash2(i,509)*0.5-0.25,0,7); ctx.fill();
+      ctx.fillStyle='rgba(172,180,168,0.62)'; ctx.beginPath();
+      ctx.ellipse(qx+jx2-2,qy+2+jy2,sw*0.7,sw*0.2,-0.12,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(30,44,46,0.55)'; ctx.lineWidth=1.6; ctx.beginPath();
+      ctx.ellipse(qx+jx2,qy+5+jy2,sw,sw*0.34,0,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+      if(i%4===0){ // tide-marker post + lamp, alternating sides of the stones
+        const side=i%6===0?1:-1, px2=qx+side*(sw+9), py2=qy+3;
+        ctx.strokeStyle='#2c2114'; ctx.lineWidth=4; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(px2,py2+8); ctx.lineTo(px2+side*2,py2-30); ctx.stroke();
+        const lg=ctx.createRadialGradient(px2+side*2,py2-36,1,px2+side*2,py2-36,24);
+        lg.addColorStop(0,'rgba(255,214,140,0.85)'); lg.addColorStop(1,'rgba(255,190,96,0)');
+        ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(px2+side*2,py2-36,24,0,7); ctx.fill();
+        ctx.fillStyle='#241a10'; ctx.fillRect(px2+side*2-5,py2-43,10,14);
+        ctx.fillStyle='#ffd98a'; ctx.fillRect(px2+side*2-3,py2-40,6,8);
+      }
+    }
+  }
   ctx.save();
   ctx.strokeStyle='rgba(255,214,130,0.28)'; ctx.lineWidth=7; ctx.setLineDash([2,15]); ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x1,y1-6); ctx.quadraticCurveTo(mx,my,x2,y2-10); ctx.stroke();
@@ -2510,7 +2732,7 @@ function drawTempleInterior(){
   // carved lintel name over the arch
   ctx.fillStyle='rgba(30,17,7,0.82)'; rr(ax-150,58,300,34,6); ctx.fill();
   ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.6; rr(ax-150,58,300,34,6); ctx.stroke();
-  text(T.name.toUpperCase(),ax,81,16,'#ffd682','center','700');
+  text((I.hall+' · '+I.altar).toUpperCase(),ax,81,13,'#ffd682','center','700');
   // light shaft raking from the arch across the steps to the captain
   const shaft=ctx.createLinearGradient(ax,300,240,760);
   shaft.addColorStop(0,'rgba(255,220,150,'+(0.20+0.14*I.dawnLight)+')');
@@ -2540,7 +2762,7 @@ function drawTempleInterior(){
     wrap(e.relic,tx+14,ty+48,130,13.5,'#ffe2a0',16);
     ctx.strokeStyle='rgba(20,10,4,0.65)'; ctx.lineWidth=1.3;    // hairline crack in the stone
     ctx.beginPath(); ctx.moveTo(tx+118,ty+38); ctx.lineTo(tx+108,ty+56); ctx.lineTo(tx+116,ty+72); ctx.stroke();
-    text('the sea keeps it now',tx+14,ty+77,10.5,'rgba(216,196,160,0.85)','left','500','system-ui,sans-serif'); });
+    text(e.line.length>34?e.line.slice(0,34)+'…':e.line,tx+14,ty+77,10,'rgba(216,196,160,0.9)','left','italic 500','Georgia,serif'); });
   // columns receding: near pair frames the shot, far pair guards the arch
   const column=(cx,w,top,base,lit)=>{
     const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);
@@ -2556,13 +2778,13 @@ function drawTempleInterior(){
     ctx.strokeStyle='rgba(255,206,130,0.75)'; ctx.lineWidth=2.6;          // warm rim toward the arch
     ctx.beginPath(); ctx.moveTo(cx+(lit?w/2:-w/2),top); ctx.lineTo(cx+(lit?w/2:-w/2),base); ctx.stroke(); };
   column(486,54,150,612,true); column(812,54,150,612,false);
-  // crimson-and-gold banners hanging from the far columns
+  // hall banners in THIS temple's colour (profile), gold tide sigil
   for(const bx of [486,812]){ const sway=Math.sin(animT*0.9+bx)*5;
-    ctx.fillStyle='rgba(146,32,28,0.96)'; ctx.beginPath();
+    ctx.fillStyle=I.banner; ctx.globalAlpha=0.96; ctx.beginPath();
     ctx.moveTo(bx-24,196); ctx.lineTo(bx+24,196);
     ctx.quadraticCurveTo(bx+26+sway,300,bx+sway,392);
     ctx.quadraticCurveTo(bx-4+sway,352,bx-14+sway,392);
-    ctx.quadraticCurveTo(bx-26+sway,300,bx-24,196); ctx.closePath(); ctx.fill();
+    ctx.quadraticCurveTo(bx-26+sway,300,bx-24,196); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
     ctx.strokeStyle='rgba(232,178,90,0.9)'; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.moveTo(bx-24,206); ctx.lineTo(bx+24,206); ctx.stroke();
     ctx.fillStyle='#ffd682'; ctx.beginPath();                            // tide-wave sigil
@@ -2672,7 +2894,7 @@ function drawTempleInterior(){
     ctx.moveTo(cx+12,cy-15); ctx.lineTo(cx+14,cy+16);
     ctx.moveTo(cx,cy-15); ctx.lineTo(cx,cy+16); ctx.stroke(); }
   // the captain over-the-shoulder, offering the True Name to the slot
-  drawGhost(292,702,216,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false});
+  drawGhost(306,706,184,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false}); // 23% frame: altar+gate lead
   // near column silhouettes frame the POV (foreground, out of focus dark)
   column(10,38,-10,820,true); // foreground sliver only: never over the epitaph wall
   ctx.fillStyle='rgba(16,8,2,0.4)'; ctx.fillRect(0,0,6,VH);
@@ -2712,10 +2934,13 @@ function drawWorld(){
       ctx.globalAlpha=q.a; drawTemple(T,x,y,q.s); ctx.globalAlpha=1;}});
   for(const P of S.PLACES) if(inView(P.x,P.y,380))
     ents.push({y:P.y,f:()=>{const [x,y]=w2s(P.x,P.y),q=lmScale(P);
-      ctx.globalAlpha=q.a; drawPlace(P,x,y,q.s); ctx.globalAlpha=1;}});
+      // named places are world masses: wreck/village/rock read at distance
+      const boost=P.kind==='wreck'?1.34:P.kind==='village'?1.22:P.kind==='soulrock'?1.12:1;
+      ctx.globalAlpha=q.a; drawPlace(P,x,y,q.s*boost); ctx.globalAlpha=1;}});
   if(!st.mounted && inView(st.boatX,st.boatY,320))
     ents.push({y:st.boatY,f:()=>{const [x,y]=w2s(st.boatX,st.boatY);
-      drawBoat(x,y,212+cam.zoom*72,st.boatAngle>Math.PI/2||st.boatAngle<-Math.PI/2?-1:1,{lantern:st.lantern});}});
+      const bd=dist(st.x,st.y,st.boatX,st.boatY);
+      drawBoat(x,y,clamp(238-bd*0.09,128,212)+cam.zoom*40,st.boatAngle>Math.PI/2||st.boatAngle<-Math.PI/2?-1:1,{lantern:st.lantern});}});
   { const W=st.warden; if(inView(W.x,W.y,420))
     ents.push({y:W.y,f:()=>{const [x,y]=w2s(W.x,W.y);
       drawBoat(x,y,388+cam.zoom*100,W.x<st.x?1:-1,{warden:true,phase:2.2});
@@ -2735,10 +2960,10 @@ function drawWorld(){
       /* OPEN-WORLD focal law: sea/boat/sail/Warden/landmark are the focal
          masses; the captain rides small (118px = 14.8% of frame height),
          silhouette + lantern only, guiding the eye out to the world */
-      drawGhost(x-st.dir*72,y-26,118,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
+      drawGhost(x-st.dir*72,y-26,104,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
     } else {
-      // afoot: 172px = 21.5% of frame height, low in the frame, world towers
-      drawGhost(x,y,172,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
+      // afoot: 150px = 18.8% of frame height, low in the frame, world towers
+      drawGhost(x,y,150,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
     }
   }});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
@@ -2985,7 +3210,9 @@ function drawLedgerPanel(x,y,w,h,withFork){
         rr(x+14,ry,w-28,50,9); ctx.fill();
         if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2; rr(x+14,ry,w-28,50,9); ctx.stroke(); }
         text((i+1)+' '+o.label,x+26,ry+22,14.5,'#ffffff','left','800','system-ui,sans-serif');
-        text(o.formula,x+26,ry+41,12,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
+        let fml=o.formula; ctx.font='500 12px system-ui,sans-serif';
+        while(ctx.measureText(fml).width>w-158&&fml.length>8) fml=fml.slice(0,-2);
+        text(fml,x+26,ry+41,12,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
         text('−'+o.dawn+'m',x+w-26,ry+27,29,'#ffd682','right','800','system-ui,sans-serif');
         text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+45,13.5,'#ffb84d','right','800','system-ui,sans-serif');
         hitRegions.push({x:x+14,y:ry,w:w-28,h:50,fn:()=>chooseForkOpt(o)});
@@ -3137,8 +3364,10 @@ function drawChartScreen(){
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
   tileTexture(TEX.sand,0,0,VW,VH,0.20,0,0);
   text("THE TIDE CHART — what the sea has shown you",26,42,25,'#ffe2a0','left','700');
-  text('revealed by relics repaid: '+st.returned+'/6 · codex '+st.codexOwned.size+'/54 · M or ESC to return',
-    26,68,14.5,'#e8d9b0','left','600','system-ui,sans-serif');
+  { const qc=S.questChain(st);
+    text('relics '+st.returned+'/6 · codex '+st.codexOwned.size+'/54 · quests '+qc.done+'/'+qc.total+
+      ' · next: '+(qc.next?qc.next.where+(qc.next.dist?' '+qc.next.dist+'m':''):'paid'),
+      26,68,14,'#e8d9b0','left','600','system-ui,sans-serif'); }
   const mx=26,my=86,ms=548;
   panel(mx-6,my-6,ms+12,ms+12,0.96);
   ctx.save(); rr(mx,my,ms,ms,8); ctx.clip();
@@ -3282,7 +3511,7 @@ function drawChartScreen(){
     rr(x+2,y+2,cw-4,chh-4,8); ctx.stroke();
     drawCodexIcon(e,x+22,y+22,0.84,owned);
     const short=e.name.replace(' Fragment','').replace(' Offering','');
-    ctx.font='700 10.5px system-ui,sans-serif'; ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
+    ctx.font='700 11.5px system-ui,sans-serif'; ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
     const words=short.split(' '); let l1='',l2='';
     for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-50)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
     ctx.fillText(l1,x+45,y+16); if(l2)ctx.fillText(l2,x+45,y+29);
@@ -3476,6 +3705,9 @@ function interact(){
         st.ledger.push({label:'surveyed ruin — '+e.name,dawn:-e.dawn,oil:-e.oil});
         toast('CODEX — '+e.name+' ('+e.stat+')',5); sfx.pickup(); save(); return; }
       toast('This ruin has given up its fragment already',3.5); return; } }
+  // first visit to a named place: hear its ghost echo, take its reward
+  { const hit=S.echoAt(st,320);
+    if(hit&&!hit.heard&&hit.place.reward){ toast(S.hearEcho(st),7); sfx.chime(); save(); return; } }
   // village / wreck: fittings + oil
   const village=S.PLACES[2], wreck=S.PLACES[0];
   if(dist(st.x,st.y,village.x,village.y)<260||dist(st.x,st.y,wreck.x,wreck.y)<260){
@@ -3498,6 +3730,9 @@ function interact(){
     toast(T.name+' — gate '+(S.gateOpen(T,t)?'OPEN':'opens in '+Math.ceil(S.secondsToGate(T,t))+'s')+
       ' · its relic: '+T.relic,5); return;
   }
+  // ghost echo at any named place/temple: clue + one-time place reward
+  const echoLine=S.hearEcho(st);
+  if(echoLine){ toast(echoLine,7); sfx.chime(); forkCache=null; save(); return; }
   toast('Nothing here but tide. Follow the gold route.',3.5);
 }
 function toggleBoat(){
@@ -3630,11 +3865,13 @@ function stageShot(n){
   if(n==='1'){ // LOW tide: ghost on the bared reef, Bell Temple + Dead Lighthouse beyond, fork priced
     st.time=S.TIDE_PERIOD*0.93;           // water about -1.55m: reef bare, channels shut
     st.night=2; st.nightT=128; st.oil=76; st.carrying=0; st.relics[0].state='carried'; // last hour: dawn gilds the bared reef — a different place from shot2 storm ink
-    st.x=2380; st.y=1120; st.dir=1; st.boatX=1880; st.boatY=1460; st.boatAngle=-0.4;
+    st.x=2120; st.y=1160; st.dir=1; st.boatX=2620; st.boatY=1420; st.boatAngle=-0.4;
     st.warden.x=1050; st.warden.y=2700;
-    st.ledger=[{label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
+    st.visited=new Set(['GREAT WRECK']); st.echoes=new Set(['GREAT WRECK']); st.salvaged=new Set(['GREAT WRECK']);
+    st.ledger=[{label:'pry the hold hatch at low water',dawn:0,oil:14},
+               {label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
                {label:'sail the long channel',dawn:-41,oil:-5.1}];
-    cam={x:2380,y:1120,zoom:0.31,ox:455,oy:600}; // world-first wide: Twin Pillars, Bell Temple and Dead Lighthouse all tower clear of the HUD, captain 172px low
+    cam={x:2120,y:1160,zoom:0.30,ox:430,oy:512}; // world-first: Great Wreck hull/mast astern left IN scene, Bell Temple + Dead Lighthouse tower right, captain 150px low on the causeway
     toast('',0);
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
     st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
@@ -3669,6 +3906,8 @@ function stageShot(n){
     st.relics[0].state='returned'; st.relics[1].state='returned'; st.relics[4].state='returned';
     st.relics[3].state='carried';
     st.warden.x=2780; st.warden.y=2050;
+    st.visited=new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME','STEPPED TEMPLE']);
+    st.echoes=new Set(['GREAT WRECK','BELL TEMPLE']); st.salvaged=new Set(['GREAT WRECK']);
     st.codexOwned=new Set([0,1,2,3,4,5,6,7,18,19,20,21,36,37,38,39,40]);
     st.mode='map';
   }
@@ -3682,7 +3921,8 @@ else {
 }
 function frame(ts){
   const dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
-  if(SHOT) animT=7.3; else update(dt); // shot staging: frozen tide, real engine frame
+  if(SHOT){ animT=7.3; render(); return; } // shot staging: one frozen real-engine frame
+  update(dt);
   render();
   requestAnimationFrame(frame);
 }

@@ -26,9 +26,15 @@ OPEN WORLD means the WORLD is the protagonist. Measured on every shot:
    haze, temples/places towering 320-430px, sea/reef/causeway state readable.
 2. Route/fork/Warden/temple-relic: priced fork, dotted route, black Warden brig,
    altar + relic slot.
-3. Captain = guide only: shot1 afoot 172px (21.5% frame height), shot2 mounted
-   118px (14.8%), shot3 interior 216px (27%), shot4 map icon. Silhouette +
+3. Captain = guide only: shot1 afoot 150px (18.8% frame height), shot2 mounted
+   104px (13%), shot3 interior 184px (23%), shot4 map icon. Silhouette +
    lantern lead the eye OUT to route/temple; hero largest/brightest = FAIL.
+   He is a drowned sea-captain, never a wizard: low cocked tricorn (no tall
+   crown), short salt beard ending at the throat, oilskin coat, sea-boots.
+   Shot1 must show a named place IN the scene (Great Wreck hull/mast/ribs
+   astern on the causeway), not only its label; water/terrain carry no
+   repeating chevron/confetti pattern — wave packets follow current/wind,
+   terrain patches stay muted sea-grey/green, foam only on the waterline.
 4. Panels/ledger hug edges, never cover landmark/route/world focal.
 World systems that push back: tidal current (flood sets in, ebb out, hull
 drifts), weather from the same law (high water = storm/fog, low = clear ebb,

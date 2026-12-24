@@ -394,5 +394,57 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'discovery: 2 charted landmarks widen reveal by 190m', d0.revealRadius + '->' + d2.revealRadius);
 }
 
+{
+  // temple halls are distinct rooms, read from each temple profile
+  const halls = S.TEMPLES.map(T => { const s = S.newState(); s.interior = T.id; s.oil = 100;
+    return S.templeInterior(s); });
+  ok(new Set(halls.map(h => h.hall)).size === 6 && new Set(halls.map(h => h.altar)).size === 6 &&
+     new Set(halls.map(h => h.banner)).size === 6,
+    'interiors: 6 distinct halls/altars/banners, not one reskin');
+  ok(halls.every(h => h.braziersLit === h.braziers && h.steps >= 3),
+    'interiors: braziers/steps come from the temple profile');
+  // ghost echoes + place rewards: once each, real sim goods
+  const st = S.newState(); st.x = 1520; st.y = 1520; st.oil = 50;
+  const line = S.hearEcho(st);
+  ok(/GREAT WRECK/.test(line) && st.oil === 64 && st.echoes.has('GREAT WRECK') &&
+     st.visited.has('GREAT WRECK'), 'echo: wreck clue heard, +14 salvage oil, charted', line);
+  const oilAfter = st.oil; S.hearEcho(st);
+  ok(st.oil === oilAfter, 'echo: place reward is once-only, no oil farming');
+  const rock = S.newState(); rock.x = 2980; rock.y = 2980;
+  rock.warden.scent = 5; rock.warden.chasing = true; S.hearEcho(rock);
+  ok(rock.warden.scent === 0 && rock.warden.blind === 8 && !rock.warden.chasing,
+    'echo: Soul Rock swallows Warden scent (counterplay place)');
+  ok(S.ECHOES.length === 10 && new Set(S.ECHOES.map(e => e.where)).size === 10,
+    'echoes: one ghost voice per landmark, 10/10');
+  // quest chain: 83 tasks with live status + nearest next quest
+  const q0 = S.questChain(S.newState());
+  const qs = S.newState(); qs.relics[0].state = 'returned'; qs.returned = 1;
+  qs.codexOwned = new Set([0, 1, 2]); qs.visited = new Set(['GREAT WRECK']);
+  qs.echoes = new Set(['GREAT WRECK']); qs.night = 3; qs.x = 2100; qs.y = 1160;
+  const q1 = S.questChain(qs);
+  ok(q0.total === 83 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
+    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/83), next=' +
+    (q1.next && q1.next.name));
+  ok(q1.tasks.filter(t => t.kind === 'chart').every(t => t.dist !== null),
+    'quest chain: landmark quests carry real distances');
+  // fork sail price moves with current + weather on the leg
+  const calm = S.newState(); calm.time = S.TIDE_PERIOD * 0.93; calm.night = 2;
+  calm.x = 2120; calm.y = 1160;
+  const stormLeg = S.newState(); stormLeg.time = S.TIDE_PERIOD * 0.44; stormLeg.night = 6;
+  stormLeg.x = 2120; stormLeg.y = 1160;
+  const sailCalm = S.forkOptions(calm, 2950, 820)[2];
+  const sailStorm = S.forkOptions(stormLeg, 2950, 820)[2];
+  const spd = f => parseInt(f.match(/at (\d+)m\/s/)[1], 10);
+  ok(/ebb \+/.test(sailCalm.formula) && /storm squall/.test(sailStorm.formula) &&
+     spd(sailCalm.formula) - spd(sailStorm.formula) > 25,
+    'fork: sail formula prices current+weather (' + sailCalm.formula + ' | ' + sailStorm.formula + ')');
+  // echoes/salvaged survive save round-trip
+  const sv = S.newState(); sv.echoes = new Set(['GREAT WRECK']);
+  sv.salvaged = new Set(['GREAT WRECK']); sv.revealed = 3;
+  const back = S.deserialize(S.serialize(sv));
+  ok(back.echoes.has('GREAT WRECK') && back.salvaged.has('GREAT WRECK') && back.revealed === 3,
+    'save v2 round-trips echoes/salvaged/revealed');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
