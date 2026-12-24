@@ -33,6 +33,17 @@ OPEN WORLD means the WORLD is the protagonist. Measured on every shot:
 World systems that push back: tidal current (flood sets in, ebb out, hull
 drifts), weather from the same law (high water = storm/fog, low = clear ebb,
 later nights fouler), discovery (charted landmarks widen chart reveal).
+Panel law (25/12 restructure, measured from layout boxes): shot1 panels
+~22% of frame (debt 272x84 + clock 272x66 + tide 262x112 + task strip +
+fork 3x302x140 + minimap r78), world ~78% nominal; fork price stays 42px
+poster, card height 178->140. Landmarks are architecture, not toys: Bell
+Temple = battered ashlar tower, buttresses, slit windows, twin-column bell
+chamber, verdigris bell with cast ribs/inscription, slate gable; Dead
+Lighthouse = weathered masonry, rust bands, gallery, cracked lamp room.
+Captain desaturated teal-grey, scarf madder and small, lantern glow below
+temple-gate/sail brightness. Four states, four palettes: dawn bared reef /
+storm-ink high tide / warm interior dawn / parchment chart — shot-gate MAD
+min 32.5, edge density 5.6/3.5/5.8/11.4%.
 
 ## World layers
 - BG: night sky gradient, moon, far island silhouettes in haze, Dead Lighthouse
