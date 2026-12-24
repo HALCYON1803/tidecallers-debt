@@ -195,5 +195,116 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(S.OIL_RATE_ON > S.OIL_RATE_OFF * 5, 'lit lantern burns >5x the doused rate (oil is a real price)');
 }
 
+// --- outline-depth modules: forecast solver, route matrix, tasks, codex
+//     validator/effects, ledger audit, ending, warden SM, save migration ---
+{
+  const fc = S.tideForecast(tLow, 120, 10);
+  ok(fc.length === 13 && Math.max(...fc.map(f => f.level)) > 1.4,
+    'tide forecast samples a full cycle to high water');
+  const nl = S.nextExtreme(tHigh, 'low'), nh = S.nextExtreme(tLow, 'high');
+  ok(nl.inSec > 0 && nl.level < -1.5 && nh.inSec > 0 && nh.level > 1.5,
+    'nextExtreme solves trough/crest (low in ' + Math.round(nl.inSec) + 's, high in ' + Math.round(nh.inSec) + 's)');
+  const footWin = S.safeWindowAt(reefPt.x, reefPt.y, tHigh, 'foot', 120);
+  ok(!!footWin && footWin.opensIn > 0 && footWin.seconds > 10,
+    'safeWindowAt: drowned reef becomes foot-safe on the ebb (opens ' +
+    (footWin && Math.round(footWin.opensIn)) + 's, lasts ' + (footWin && Math.round(footWin.seconds)) + 's)');
+  const boatWin = S.safeWindowAt(reefPt.x, reefPt.y, tLow, 'boat', 120);
+  ok(!!boatWin && boatWin.opensIn > 0, 'safeWindowAt: bared reef floats a hull only on the flood');
+  const gw = S.gateWindow(S.TEMPLES[5], S.TIDE_PERIOD * 0.9);
+  ok(gw.open && gw.closesIn > 0 && gw.windowSec > 15,
+    'gateWindow: Dawn Spire open inside its window, closes in ' + Math.round(gw.closesIn) + 's');
+  const stP = S.newState(); stP.time = tLow;
+  const plan = S.planVoyage(stP);
+  ok(plan.legs.length === 6 && plan.totalDawnMin > 0 && plan.budgetDawnMin > 2000 && plan.feasible,
+    'planVoyage orders 6 owed legs (' + plan.totalDawnMin + ' dawn-min vs budget ' + plan.budgetDawnMin + ')');
+  ok(plan.legs.every((l, i) => i === 0 || plan.legs[i-1].dawnMin <= l.dawnMin),
+    'planVoyage legs sorted by priced urgency, gate wait included');
+}
+{
+  const rows = S.routeMatrix();
+  ok(rows.length === 1080, 'routeMatrix computes all 1,080 priced routes (got ' + rows.length + ')');
+  ok(rows.every(r => r.dawn > 0 && r.oil > 0 && ['wait','wade','sail'].includes(r.fork)),
+    'every matrix route carries a dawn-min + oil price and a fork key');
+  const phases = new Set(rows.map(r => r.phase)), modes = new Set(rows.map(r => r.mode));
+  ok(phases.size === 4 && modes.size === 2, 'matrix spans 4 tide phases x foot/boat');
+  const hits0 = S.routeStats.hits;
+  S.routePrice(S.LANDMARKS[0], S.LANDMARKS[1], 0, false);
+  ok(S.routeStats.hits > hits0, 'route pricing cache serves repeat legs (' + S.routeStats.hits + ' hits)');
+  const samePair = rows.filter(r => r.from === rows[0].from && r.to === rows[0].to && r.fork === 'wait');
+  ok(new Set(samePair.map(r => r.dawn)).size > 1,
+    'same leg re-prices across tide phases (' + samePair.map(r => r.dawn).join('/') + ')');
+}
+{
+  const tasks = S.buildTasks();
+  ok(tasks.length === 83, 'buildTasks enumerates 83 tasks');
+  const kinds = {}; for (const t of tasks) kinds[t.kind] = (kinds[t.kind] || 0) + 1;
+  ok(kinds.return === 6 && kinds.retrieve === 6 && kinds.codex === 54 && kinds.chart === 10 && kinds.night === 7,
+    'task kinds 6 returns + 6 retrievals + 54 codex + 10 chart + 7 nights');
+  ok(tasks.every(t => t.name.length > 8), 'every task is named, none is a bare count');
+  const v = S.validateCodex();
+  ok(v.ok && v.pricePairs >= 40, 'validateCodex passes (' + v.pricePairs + '/54 price pairs, ' +
+    v.distinctStats + ' stats, ' + v.iconsUsed + ' icon cells)');
+  ok(!S.validateCodex(S.CODEX.slice(0, 40)).ok, 'validateCodex rejects a truncated codex');
+  const fx = S.codexEffects(new Set(S.CODEX.map((e, i) => i)));
+  ok(fx.count === 54 && fx.lanternReachPct > 0 && fx.windowSec > 0 && fx.sailPct > 0 && fx.oilBurnPct > 0,
+    'codexEffects aggregates the printed stats (reach +' + fx.lanternReachPct + '%, window +' +
+    fx.windowSec + 's, sail +' + fx.sailPct + '%, burn -' + fx.oilBurnPct + '%)');
+  ok(S.codexEffects(new Set()).count === 0, 'codexEffects of an empty codex is zero');
+}
+{
+  const st = S.newState(); st.night = 5; st.returned = 3; st.steals = 1;
+  st.codexOwned = new Set([0,1,2,3,4,5,6,7,8]);
+  st.ledger = [{ label:'sail the long channel', dawn:-41, oil:-5.1 },
+               { label:'repaid Her Wedding Ring', dawn:30, oil:4 },
+               { label:'Warden stole The Unsent Letter', dawn:-45, oil:-6 }];
+  const bd = S.gradeBreakdown(st);
+  ok(Math.abs(bd.raw - bd.terms.reduce((a,t) => a+t.points, 0)) < 0.01 &&
+     Math.abs(bd.grade.score - Math.max(0, Math.min(100, Math.round(bd.raw)))) <= 1,
+    'gradeBreakdown terms sum to the grade (' + bd.raw + ' -> ' + bd.grade.letter + ' ' + bd.grade.score + ')');
+  const audit = S.auditLedger(st.ledger);
+  ok(audit.ok && audit.repaid === 1 && audit.thefts === 1 && audit.forks === 1 && audit.totals.dawn === -56,
+    'auditLedger classifies repaid/theft/fork and sums -56 dawn-min');
+  ok(!S.auditLedger([{ label:'x', dawn:NaN, oil:0 }]).ok, 'auditLedger rejects a NaN price');
+  const endWin = S.endingFor(Object.assign(S.newState(), { returned:6, night:4 }));
+  const endLose = S.endingFor(Object.assign(S.newState(), { returned:2, night:7, steals:2 }));
+  ok(endWin.win && endWin.epitaph.length > 20 && !endLose.win && endLose.grade.letter !== 'S',
+    'endingFor grades win/lose with epitaphs (' + endWin.grade.letter + ' vs ' + endLose.grade.letter + ')');
+}
+{
+  // warden state machine: patrol -> chase -> drain -> lost-scent -> patrol
+  const st = S.newState(); st.time = tHigh; st.x = 2050; st.y = 1650; st.lantern = true; st.oil = 90;
+  st.warden.x = 3200; st.warden.y = 1650; st.warden.stealCd = 0;
+  S.stepWarden(st, 0.1);
+  ok(st.warden.state === 'patrol', 'warden SM starts on patrol beyond lantern range');
+  st.warden.x = 2500; S.stepWarden(st, 0.1);
+  ok(st.warden.state === 'chase' && st.warden.chasing, 'warden SM chase inside 620m of a lit lantern');
+  st.warden.x = 2250; S.stepWarden(st, 0.1);
+  ok(st.warden.state === 'drain' && st.warden.draining, 'warden SM drain alongside (<300m)');
+  st.lantern = false; st.warden.x = 2600; st.x = 1550; // douse AND move: standing still in the dark is still found
+  for (let i = 0; i < 5; i++) S.stepWarden(st, 0.1);
+  ok(st.warden.state === 'lost-scent' && !st.warden.chasing,
+    'warden SM lost-scent after the lantern dies mid-chase');
+  for (let i = 0; i < 90; i++) S.stepWarden(st, 0.1);
+  ok(st.warden.state === 'patrol' && st.warden.transitions >= 4,
+    'warden SM returns to patrol (' + st.warden.transitions + ' transitions counted)');
+}
+{
+  // save v2 checksum + v1 migration + tamper rejection
+  const st = S.newState(); st.night = 3; st.nightT = 42; st.returned = 2; st.mounted = true;
+  st.codexOwned = new Set([1, 19]); st.ledger = [{ label:'wade the reef now', dawn:-32, oil:-7.3 }];
+  const json = S.serialize(st), back = S.deserialize(json);
+  ok(JSON.parse(json).v === 2 && back.night === 3 && back.nightT === 42 && back.mounted &&
+     back.codexOwned.size === 2, 'save v2 round-trips night clock, mount and codex');
+  const tampered = json.replace('"night":3', '"night":6');
+  let threw = false; try { S.deserialize(tampered); } catch (e) { threw = true; }
+  ok(threw, 'tampered save v2 fails its checksum, not half-loaded');
+  const v1 = JSON.stringify({ v:1, night:2, time:30, x:1700, y:1500, boatX:1740, boatY:1500,
+    oil:60, carrying:-1, returned:1, steals:0, relics:st.relics,
+    ledger:[{ label:'sail the long channel', dawn:-37, oil:-3.6 }], codex:[0], visited:[] });
+  const migrated = S.deserialize(v1);
+  ok(migrated.night === 2 && migrated.returned === 1 && migrated.lantern === true && migrated.mode === 'play',
+    'save v1 migrates forward with defaults');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

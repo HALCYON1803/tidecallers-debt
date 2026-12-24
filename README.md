@@ -26,10 +26,21 @@ before the seventh dawn.
 - **Codex:** 54 pictured entries (18 memory fragments + 18 offerings +
   18 boat fittings), each with its own drawn icon, oil + dawn-minute price
   and stat; scale 54×6 temples×7 nights = 2,268.
+- **Systems:** tide forecast + safe-window solver, a computed 1,080-route
+  pricing matrix with cache, 83 enumerated tasks, codex validator with live
+  aggregated effects (reach/windows/sail/burn), ledger audit + grade
+  breakdown, ending epitaphs, a five-state Warden machine
+  (patrol/chase/drain/steal/lost-scent), and checksum save v2 with v1
+  migration — every claimed count on the chart is generated, not typed.
 - **Tests:** `node test.mjs` extracts the pure simulation from
   `game/index.html` and checks tide/foot/boat/gate/relic rules, fork pricing,
-  Warden theft and counterplay, codex uniqueness, ledger sums, grade and
-  save/load (63 checks).
+  Warden theft and counterplay, codex uniqueness, ledger sums, grade,
+  forecast/route/task/codex/ledger/ending modules, the Warden state machine
+  and save migration (94 checks). `node playtest.mjs` plays the real script
+  headlessly with keyboard events: WASD/arrows/Shift, E board/ashore, Space
+  full sail, L lantern, F all six relics to the win ending, M chart, Esc
+  pause, Warden drain/steal + douse counterplay, seventh-dawn lose ending
+  and save/reload (41 checks).
 - **Build:** `main.ts` (Node 22, standard library) copies `game/` and
   `screenshots/` to `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes the
   dossier with the vendored make.fun library, unchanged.
