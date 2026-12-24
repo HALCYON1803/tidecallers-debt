@@ -472,5 +472,32 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(twOpen.open === true && twOpen.opensInSec === 0, 'tide window: open inside the temple window, zero wait');
 }
 
+// expedition ledger + temple window table: priced next actions that move with state
+{
+  const es = S.newState(); es.x = 2050; es.y = 1750; es.time = S.TIDE_PERIOD * 0.6; es.night = 4;
+  es.returned = 3; es.carrying = 3;
+  es.relics[0].state = 'returned'; es.relics[1].state = 'returned'; es.relics[4].state = 'returned';
+  es.relics[3].state = 'carried'; es.salvaged = new Set(['GREAT WRECK']); es.echoes = new Set(['GREAT WRECK']);
+  const ex = S.expeditionLedger(es);
+  ok(ex.rows.length === 3 && ex.rows[0].kind === 'return' && ex.totalDawnMin > 0 &&
+     ex.rows.every(r => r.verb.length > 8 && r.dawnMin > 0),
+    'expedition: 3 priced next actions (' + ex.rows.map(r => r.where + ' -' + r.dawnMin + 'm').join(' · ') + ')');
+  const wt = S.templeWindowTable(es);
+  ok(wt.length === 6 && wt.filter(r => r.paid).length === 3 &&
+     wt.every(r => r.windowSec > 0 && ['foot','boat','wade'].includes(r.reach) && r.dist > 0),
+    'window table: 6 temples, 3 paid, reach/window/dist on every row');
+  ok(ex.gatesOpen === wt.filter(r => !r.paid && r.open).length &&
+     (ex.nextGate === null || ex.nextGate.paid === false),
+    'expedition: gates-open count agrees with window table (' + ex.gatesOpen + ' open)');
+  const es2 = S.newState(); es2.time = S.TIDE_PERIOD * 0.93;
+  const ex2 = S.expeditionLedger(es2);
+  ok(ex2.rows.some(r => r.kind === 'echo' || r.kind === 'salvage'),
+    'expedition: fresh state prices echo/salvage rows from harbour ledger');
+  const doneSt = S.newState(); doneSt.returned = 6;
+  doneSt.relics.forEach(r => r.state = 'returned');
+  ok(S.templeWindowTable(doneSt).every(r => r.paid) && S.expeditionLedger(doneSt).gatesOpen === 0,
+    'window table: all-paid state closes every gate row');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
