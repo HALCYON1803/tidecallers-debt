@@ -446,5 +446,31 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'save v2 round-trips echoes/salvaged/revealed');
 }
 
+// harbour ledger: every place a playable row that moves with state
+{
+  const hs = S.newState(); hs.x = 2120; hs.y = 1160; hs.time = S.TIDE_PERIOD * 0.93;
+  const hb0 = S.harbourLedger(hs);
+  ok(hb0.length === 4 && hb0.every(r => r.dist > 0 && ['foot','boat','wade'].includes(r.ground) && r.next.length > 8),
+    'harbour ledger: 4 place rows with dist/ground/next verb (' + hb0.map(r => r.place + ' ' + r.dist + 'm ' + r.ground).join(' · ') + ')');
+  ok(hb0[0].dist <= hb0[3].dist, 'harbour ledger: sorted nearest-first');
+  hs.echoes = new Set(['GREAT WRECK']); hs.salvaged = new Set(['GREAT WRECK']);
+  const wreck = S.harbourLedger(hs).find(r => r.place === 'GREAT WRECK');
+  ok(wreck.heard && wreck.taken && /done/.test(wreck.next),
+    'harbour ledger: echo+salvage state moves the row to done');
+  const hs2 = S.newState(); hs2.time = S.TIDE_PERIOD * 0.44; // high tide
+  const groundsLow = S.harbourLedger(hs).map(r => r.ground).join(',');
+  const groundsHigh = S.harbourLedger(hs2).map(r => r.ground).join(',');
+  ok(groundsLow !== groundsHigh, 'harbour ledger: tide changes place ground (' + groundsLow + ' -> ' + groundsHigh + ')');
+  // tide window summary agrees with gate math
+  const tw = S.tideWindowSummary(hs);
+  ok(tw && tw.temple.length > 3 && tw.windowSec > 0 && ['foot','boat','wade'].includes(tw.reach) &&
+     tw.current.length > 3 && tw.weather.length > 3,
+    'tide window: ' + (tw && (tw.temple + ' open=' + tw.open + ' in ' + tw.opensInSec + 's window ' + tw.windowSec + 's reach ' + tw.reach)));
+  const hs3 = S.newState(); hs3.carrying = 0; hs3.relics[0].state = 'carried';
+  hs3.time = (S.TEMPLES[0].win[0] + S.TEMPLES[0].win[1]) / 2 * S.TIDE_PERIOD;
+  const twOpen = S.tideWindowSummary(hs3);
+  ok(twOpen.open === true && twOpen.opensInSec === 0, 'tide window: open inside the temple window, zero wait');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
