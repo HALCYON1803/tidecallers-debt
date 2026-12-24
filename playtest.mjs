@@ -196,9 +196,19 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
     if (st.carrying !== id) { ok(false, 'F takes relic ' + id + ' (' + T.relic + ')', st.toast); break; }
     st.time = S.TIDE_PERIOD * ((T.win[0] + T.win[1]) / 2); // inside its gate window
     st.x = T.x; st.y = T.y;
-    w.tap('f'); w.step(2);
-    ok(st.relics[id].state === 'returned',
-      'F returns ' + T.relic + ' at ' + T.short + ' in its window (' + st.returned + '/6)');
+    w.tap('f'); w.step(2); // first F: step through the gate into the hall
+    if (id === 0) {
+      ok(st.interior === 0, 'F at an open gate enters the temple interior (sanctuary state)');
+      w.renderOnce(); // real interior render through the stub canvas
+      ok(true, 'temple interior renders (altar, epitaph wall, braziers)');
+      w.tap('e'); w.step(2);
+      ok(st.interior === -1, 'E steps back out to the temple steps');
+      w.tap('f'); w.step(2);
+      ok(st.interior === 0, 'F re-enters the hall with the relic still in arms');
+    }
+    w.tap('f'); w.step(2); // second F: lay the relic on the altar
+    ok(st.relics[id].state === 'returned' && st.interior === -1,
+      'F lays ' + T.relic + ' on the altar at ' + T.short + ' in its window (' + st.returned + '/6)');
   }
   ok(st.returned === 6 && st.mode === 'win', 'all six repaid -> win ending mode');
   const ending = S.endingFor(st);

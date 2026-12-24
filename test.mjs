@@ -306,5 +306,69 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'save v1 migrates forward with defaults');
 }
 
+{
+  // temple interior: gate clock, braziers from oil, epitaph wall, sanctuary
+  const st = S.newState();
+  st.time = S.TIDE_PERIOD * 0.9; st.night = 5; st.nightT = 134; st.oil = 63;
+  st.carrying = 5; st.interior = 5;
+  st.relics[0].state = 'returned'; st.relics[1].state = 'returned'; st.relics[4].state = 'returned';
+  st.returned = 3;
+  const I = S.templeInterior(st);
+  ok(I.gateOpen && I.gateClosesIn > 0 && I.offeringReady && I.wardenBarred,
+    'interior: Dawn Spire gate open, offering ready, Warden barred (closes in ' +
+    Math.ceil(I.gateClosesIn) + 's)');
+  ok(I.braziersLit === 4 && I.steps === 7 && I.dawnLight > 0.5,
+    'interior: braziers lit from oil 63 -> 4/6, dawn shaft ' + I.dawnLight);
+  const wall = S.epitaphWall(st);
+  ok(wall.length === 6 && wall.filter(e => e.carved).length === 3 &&
+     wall[5].line.includes('still owed') && wall[1].line.length > 10,
+    'epitaph wall: 3 carved tablets, unpaid names stay blank stone');
+  st.oil = 0;
+  ok(S.templeInterior(st).braziersLit === 0, 'interior: no oil, no brazier light');
+  st.oil = 63;
+  // sanctuary: the Warden cannot chase, drain or steal indoors
+  st.lantern = true; st.x = 2180; st.y = 3480;
+  st.warden.x = 2250; st.warden.y = 3480; st.warden.stealCd = 0;
+  const oilBefore = st.oil, stealsBefore = st.steals;
+  for (let i = 0; i < 20; i++) S.stepWarden(st, 0.1);
+  ok(!st.warden.chasing && !st.warden.draining && st.oil === oilBefore &&
+     st.steals === stealsBefore && st.warden.barredNights > 0,
+    'sanctuary: Warden barred indoors — no chase/drain/steal, barred time remembered');
+  st.interior = -1; st.warden.x = 2280; st.warden.y = 3480;
+  S.stepWarden(st, 0.1);
+  ok(st.warden.chasing || st.warden.draining,
+    'sanctuary ends at the door: Warden hunts again outside');
+}
+{
+  // warden memory + voyage forecast priced against both budgets
+  const st = S.newState();
+  st.steals = 2; st.warden.lastStolen = 3; st.warden.scentPeak = 0.82;
+  st.ledger = [{ label:'Warden stole The Child\'s Wooden Horse', dawn:-45, oil:-6 },
+               { label:'Warden stole The Tolling Name', dawn:-45, oil:-6 }];
+  const wm = S.wardenMemory(st);
+  ok(wm.thefts === 2 && wm.lastStolen.includes('Wooden Horse') &&
+     wm.scentPeak === 0.82 && wm.ledgerTheftDawn === -90,
+    'warden memory: thefts, last relic taken, scent peak, ledger cost -90');
+  const fc = S.forecastVoyage(S.newState());
+  ok(fc.legs.length === 6 && fc.totalDawnMin > 0 && fc.totalOil > 0 &&
+     fc.legs.every(l => l.dawnMin > 0 && l.oil > 0 && l.fork),
+    'voyage forecast: 6 legs fork-priced = ' + fc.totalDawnMin + ' dawn-min + ' + fc.totalOil + ' oil');
+  const rich = S.newState(); rich.night = 1; rich.oil = 100;
+  const poor = S.newState(); poor.night = 7; poor.nightT = 140; poor.oil = 2;
+  ok(S.forecastVoyage(rich).budgetDawnMin > S.forecastVoyage(poor).budgetDawnMin &&
+     !S.forecastVoyage(poor).feasibleOil,
+    'voyage forecast: feasibility checks dawn AND oil budgets');
+  const done = S.newState(); done.returned = 6;
+  done.relics.forEach(r => r.state = 'returned');
+  ok(S.forecastVoyage(done).legs.length === 0 && S.forecastVoyage(done).feasible,
+    'voyage forecast: paid debt forecasts zero legs');
+  // interior survives a save round-trip
+  const sv = S.newState(); sv.interior = 5; sv.carrying = 5;
+  sv.warden.lastStolen = 2; sv.warden.scentPeak = 0.5;
+  const back = S.deserialize(S.serialize(sv));
+  ok(back.interior === 5 && back.warden.lastStolen === 2 && back.warden.scentPeak === 0.5,
+    'save v2 round-trips interior state + warden memory');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
