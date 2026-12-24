@@ -499,5 +499,23 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'window table: all-paid state closes every gate row');
 }
 
+// harbour berths: tide-priced moorings that flip with the water
+{
+  const bs = S.newState(); bs.x=2050; bs.y=1750; bs.time=S.TIDE_PERIOD*0.6;
+  const berths = S.harbourBerths(bs);
+  ok(berths.length===4 && berths.every(b=>typeof b.depth==='number' && b.feeDawnMin>=1 && b.dist>0 && b.berth.length>4),
+    'berths: 4 tide-priced moorings ('+berths.map(b=>b.place+' '+b.depth+'m '+(b.floats?'afloat':'aground')).join(' · ')+')');
+  ok(berths[0].dist<=berths[3].dist, 'berths: sorted nearest-first');
+  const bsLow=S.newState(); bsLow.time=S.TIDE_PERIOD*0.93;
+  const bsHigh=S.newState(); bsHigh.time=S.TIDE_PERIOD*0.44;
+  const afloatLow=S.harbourBerths(bsLow).filter(b=>b.floats).length;
+  const afloatHigh=S.harbourBerths(bsHigh).filter(b=>b.floats).length;
+  ok(afloatHigh>=afloatLow, 'berths: high tide floats at least as many berths ('+afloatLow+' low -> '+afloatHigh+' high)');
+  ok(berths.every(b=>b.flipSec===null || (b.flipSec>0 && b.flipSec<=S.TIDE_PERIOD)),
+    'berths: flip time inside one tide period or never');
+  const vil=berths.find(b=>b.place==='FISHING VILLAGE');
+  ok(vil && /outer harbour/.test(vil.berth), 'berths: village berths at the outer harbour quay (east isle)');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
