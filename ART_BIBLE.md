@@ -19,16 +19,20 @@ where feet may walk, where the boat may float, which relic is exposed, which of
 the six temple gates is open, what each fork costs, and how much oil/dawn the
 ghost captain has left to repay six Memory Relics in seven nights.
 
-## Focal hierarchy (open-world genre)
-1. Ghost captain (>=180px tall in shots 1-3): translucent layered sea-coat,
-   captain's hat, beard wisps, one arm raised holding the oil lantern, the other
-   clutching a glowing relic when carrying. Warm lantern vs cold sea.
-2. The tide state made visible: exposed reef causeway (low) vs drowned channel
-   + fog + black Warden ship (high) vs temple gate beam (window open).
-3. Route: dotted priced route to the named objective with distance; fork panel
-   pricing wait / wade / sail in dawn-minutes + oil.
-4. Landmarks with distinct silhouettes; minimap bottom-right; debt HUD top-left.
-Panels never cover the ghost; text padding >=12px; no clipped/overlapping text.
+## Focal hierarchy (open-world genre) — REWRITTEN 25/12, user: "Build hero bự vậy làm gì, bounty này cái nào quan trọng k biết à?"
+OPEN WORLD means the WORLD is the protagonist. Measured on every shot:
+1. World + landmark + tide-state (>=75% of frame, largest masses): archipelago
+   terrain with cliff strata/skirts, horizon + far-isle silhouettes + aerial
+   haze, temples/places towering 320-430px, sea/reef/causeway state readable.
+2. Route/fork/Warden/temple-relic: priced fork, dotted route, black Warden brig,
+   altar + relic slot.
+3. Captain = guide only: shot1 afoot 172px (21.5% frame height), shot2 mounted
+   118px (14.8%), shot3 interior 216px (27%), shot4 map icon. Silhouette +
+   lantern lead the eye OUT to route/temple; hero largest/brightest = FAIL.
+4. Panels/ledger hug edges, never cover landmark/route/world focal.
+World systems that push back: tidal current (flood sets in, ebb out, hull
+drifts), weather from the same law (high water = storm/fog, low = clear ebb,
+later nights fouler), discovery (charted landmarks widen chart reveal).
 
 ## World layers
 - BG: night sky gradient, moon, far island silhouettes in haze, Dead Lighthouse

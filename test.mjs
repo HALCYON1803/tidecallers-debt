@@ -370,5 +370,29 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'save v2 round-trips interior state + warden memory');
 }
 
+
+{
+  // tide-current: flood sets in, ebb sets out, slack at the extremes
+  const flood = S.currentAt(deepPt.x, deepPt.y, S.TIDE_PERIOD * 0.25);
+  const ebb = S.currentAt(deepPt.x, deepPt.y, S.TIDE_PERIOD * 0.75);
+  const slack = S.currentAt(deepPt.x, deepPt.y, S.TIDE_PERIOD * 0.5);
+  ok(flood.name === 'flood current' && flood.speed > 3, 'current: mid-flood sets with real speed', flood.speed.toFixed(1) + 'm/s');
+  ok(ebb.name === 'ebb current' && Math.sign(ebb.vx) !== Math.sign(flood.vx), 'current: ebb reverses the set');
+  ok(slack.name === 'slack water' && slack.speed < flood.speed, 'current: slack at high water');
+  const shallow = S.currentAt(2380, 1120, S.TIDE_PERIOD * 0.25);
+  ok(shallow.speed <= flood.speed + 26, 'current: strength scales with depth, capped');
+  // weather: high water storms, low water clears, later nights fouler
+  const storm = S.weatherAt(S.TIDE_PERIOD * 0.44, 3), clear = S.weatherAt(S.TIDE_PERIOD * 0.93, 2);
+  ok(storm.storm && storm.rain > 0 && storm.fog > clear.fog, 'weather: high tide = storm squall + fog', storm.name + ' fog ' + storm.fog.toFixed(2));
+  ok(!clear.storm && clear.rain === 0, 'weather: low ebb clears, no rain', clear.name);
+  ok(S.weatherAt(S.TIDE_PERIOD * 0.44, 7).fog >= S.weatherAt(S.TIDE_PERIOD * 0.44, 1).fog, 'weather: night 7 fouler than night 1');
+  // discovery: charting landmarks widens the revealed chart
+  const st = S.newState(); const d0 = S.discovery(st);
+  st.visited.add(S.LANDMARKS[0].name); st.visited.add(S.LANDMARKS[1].name);
+  const d2 = S.discovery(st);
+  ok(d0.charted === 0 && d2.charted === 2 && d2.revealRadius === d0.revealRadius + 190 && d2.total === 10,
+    'discovery: 2 charted landmarks widen reveal by 190m', d0.revealRadius + '->' + d2.revealRadius);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

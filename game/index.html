@@ -563,6 +563,39 @@ const TIDE = (() => {
       state:W.state, transitions:W.transitions||0,
       ledgerTheftDawn:auditLedger(st.ledger).thefts*-45 };
   }
+  /* ---- MODULE tide-current + weather + discovery: the world pushes back ----
+     The tide is not only a level, it MOVES: flood current sets toward the
+     archipelago heart, ebb sets out to sea, slack at the extremes. A mounted
+     hull drifts with it (update() applies it through moveActor, so shoals
+     still refuse). Weather is the same law seen from above: high water brings
+     fog banks and rain, low water clears to a cold glittering night, and each
+     later night is fouler. Discovery: charting landmarks widens the revealed
+     chart, so exploring the world literally shows more of it. */
+  function currentAt(x,y,t){
+    const p=tidePhase(t);
+    const flow=Math.cos(p*Math.PI*2-Math.PI/2);      // +1 mid-flood, -1 mid-ebb, 0 slack
+    const depth=Math.max(0,depthAt(x,y,t));
+    const strength=flow*clamp((depth+1.2)/2.4,0.15,1)*26; // shoreline still feels the set     // m/s, strongest in deep channels
+    const cx=WORLD/2-x, cy=WORLD/2-y, len=Math.hypot(cx,cy)||1;
+    // flood sets inward + a tangential gyre so channels curve the drift
+    const vx=(cx/len)*strength + (-cy/len)*strength*0.35;
+    const vy=(cy/len)*strength + (cx/len)*strength*0.35;
+    return { vx, vy, speed:Math.hypot(vx,vy), flow,
+      name: Math.abs(flow)<0.22 ? 'slack water' : flow>0 ? 'flood current' : 'ebb current' };
+  }
+  function weatherAt(t,night){
+    const w=waterLevel(t), foul=clamp((night-1)/6,0,1);
+    const fog=clamp(0.18+Math.max(0,w)/1.6*0.62+foul*0.18,0,1);
+    const rain=w>1.15 ? clamp((w-1.15)/0.45,0,1)*(0.55+foul*0.45) : 0;
+    return { fog, rain, storm:w>1.15,
+      name: w>1.15 ? 'storm squall' : fog>0.55 ? 'fog banks' : w<-1.15 ? 'clear cold ebb' : 'sea haze' };
+  }
+  function discovery(st){
+    const charted=st.visited ? st.visited.size : 0;
+    return { charted, total:LANDMARKS.length,
+      revealRadius: 620+charted*95,                  // each charted landmark widens the chart
+      pct: Math.round(charted/LANDMARKS.length*100) };
+  }
   /* ---- MODULE voyage-forecast: the whole debt, priced ahead ----
      planVoyage orders the legs; the forecast prices each leg with
      the real fork pricer at the tide that leg will actually meet,
@@ -635,7 +668,7 @@ const TIDE = (() => {
     tideForecast,nextExtreme,safeWindowAt,gateWindow,planVoyage,
     routePrice,routeMatrix,routeStats,buildTasks,validateCodex,codexEffects,
     gradeBreakdown,auditLedger,endingFor,epitaphWall,templeInterior,
-    wardenMemory,forecastVoyage,serialize,deserialize };
+    wardenMemory,forecastVoyage,currentAt,weatherAt,discovery,serialize,deserialize };
 })();
 //===SIM END===
 
@@ -699,11 +732,11 @@ function mixHex(a,b,t){ const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)), pb=
 function drawSky(){
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.55)/0.45,0,1); // last stretch of night warms toward dawn
   const storm=S.waterLevel(st.time)>1;                     // high tide brings the Warden's weather
-  const g=ctx.createLinearGradient(0,0,0,150);
+  const g=ctx.createLinearGradient(0,0,0,214);
   g.addColorStop(0,storm?'#030a16':mixHex('#08182c','#2a3560',dawn));
   g.addColorStop(0.55,storm?'#0a1c30':mixHex('#11304a','#6a4a5e',dawn));
   g.addColorStop(1,storm?'#12303e':mixHex('#26586a','#e08a4e',dawn));
-  ctx.fillStyle=g; ctx.fillRect(0,0,VW,150);
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,214);
   if(storm){ ctx.fillStyle='rgba(10,22,36,0.85)';          // torn storm cloud bank over the horizon
     for(let i=0;i<9;i++){ const cx2=(i*173+((animT*9)%173))% (VW+200)-100;
       ctx.beginPath(); ctx.ellipse(cx2,26+hash2(i,5)*44,120+hash2(i,9)*90,20+hash2(i,13)*16,0,0,7); ctx.fill(); } }
@@ -721,17 +754,26 @@ function drawSky(){
   ctx.fillStyle='#eef2df'; ctx.beginPath(); ctx.arc(mx,my,25,0,7); ctx.fill();
   ctx.fillStyle='rgba(190,198,178,0.8)';
   for(const [dx,dy,r] of [[-8,-4,5],[7,8,4],[10,-9,3],[-2,12,3]]){ ctx.beginPath(); ctx.arc(mx+dx,my+dy,r,0,7); ctx.fill(); }
-  // far isle silhouettes in haze, parallaxed by camera
+  // far isle silhouettes in haze, parallaxed by camera: a real horizon the
+  // archipelago recedes into, with a drowned spire + dead light on the skyline
   for(let layer=0;layer<2;layer++){
-    ctx.fillStyle=layer?'rgba(23,52,70,0.92)':'rgba(38,78,96,0.65)';
-    ctx.beginPath(); ctx.moveTo(0,150);
-    const off=(cam.x*(layer?0.05:0.025))%340;
-    for(let x=-340;x<VW+340;x+=85){ const h=26+hash2(x+layer*77,layer)*54-layer*10;
-      ctx.quadraticCurveTo(x-off+42,150-h,x-off+85,150-6-hash2(x,layer+3)*16); }
-    ctx.lineTo(VW,150); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=layer?'rgba(16,40,58,0.94)':'rgba(34,70,90,0.62)';
+    ctx.beginPath(); ctx.moveTo(0,206);
+    const off=(cam.x*(layer?0.05:0.025))%420;
+    for(let x=-420;x<VW+420;x+=105){ const h=(44+hash2(x+layer*77,layer)*96-layer*18);
+      ctx.quadraticCurveTo(x-off+52,206-h,x-off+105,206-8-hash2(x,layer+3)*24); }
+    ctx.lineTo(VW,206); ctx.closePath(); ctx.fill();
   }
-  const hz=ctx.createLinearGradient(0,96,0,158); hz.addColorStop(0,'rgba(190,220,225,0)'); hz.addColorStop(1,'rgba(190,220,225,0.34)');
-  ctx.fillStyle=hz; ctx.fillRect(0,96,VW,62);
+  ctx.fillStyle='rgba(12,32,48,0.9)';   // skyline silhouettes: spire + lighthouse, parallaxed
+  { const sx1=((VW*0.60-(cam.x*0.03)%VW)+VW)%VW;
+    ctx.beginPath(); ctx.moveTo(sx1-16,206); ctx.lineTo(sx1-5,128); ctx.lineTo(sx1,104);
+    ctx.lineTo(sx1+5,128); ctx.lineTo(sx1+16,206); ctx.closePath(); ctx.fill();
+    const sx2=((VW*0.86-(cam.x*0.04)%VW)+VW)%VW;
+    ctx.beginPath(); ctx.moveTo(sx2-9,206); ctx.lineTo(sx2-5,138); ctx.lineTo(sx2+5,138);
+    ctx.lineTo(sx2+9,206); ctx.closePath(); ctx.fill(); ctx.fillRect(sx2-8,126,16,12); }
+  const hz=ctx.createLinearGradient(0,120,0,214); hz.addColorStop(0,'rgba(190,220,225,0)');
+  hz.addColorStop(1,'rgba(190,220,225,0.40)');
+  ctx.fillStyle=hz; ctx.fillRect(0,120,VW,94);
 }
 function vnoise(x,y){ const gx=Math.floor(x/170),gy=Math.floor(y/170),tx=x/170-gx,ty=y/170-gy;
   const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
@@ -787,6 +829,15 @@ function terrainRGB(e,w,x,y,dawn){
     const damp=smooth01(0.66,0.9,fbm(x*0.22+913,y*0.22+517));       // wet ground sheen near dawn
     if(ee>0.3&&ee<1.6) c=mix3(c,[70,86,66],damp*0.45);
   }
+  // cliff strata: steep high ground bands into dark rock shelves, so isles
+  // have faces, not just coloured tops (slope sampled before the light pass)
+  if(d<=0.02 && ee>0.9){
+    const sl=Math.abs(S.world.elevation(x-52,y)-S.world.elevation(x+52,y))
+            +Math.abs(S.world.elevation(x,y-52)-S.world.elevation(x,y+52));
+    if(sl>0.55){ const band=0.5+0.5*Math.sin(ee*8.5+n*4.0);
+      c=mix3(c,[52,58,62],clamp((sl-0.55)*0.9,0,0.72)*(0.45+0.55*band));
+      c=mix3(c,[126,132,128],clamp((sl-0.55)*0.5,0,0.4)*(1-band)); }
+  }
   // foam lace exactly on the moving waterline
   const foam=Math.max(0,1-Math.abs(d)/0.06)*(0.4+0.5*n2);
   if(foam>0.03) c=mix3(c,[238,250,246],Math.min(0.55,foam));
@@ -803,7 +854,7 @@ function terrainRGB(e,w,x,y,dawn){
   if(w>1){ r*=0.50; gg*=0.62; b=b*0.86+12; }
   /* low tide at deep night: cold ink-teal, clearly a different place
      from the dawn meadow (shot1 vs shot3 must not read as one scene) */
-  else if(w<-1.1&&dawn<0.3){ r=r*0.60; gg=gg*1.16+20; b=b*1.30+26; }
+  else if(w<-1.1&&dawn<0.3){ r=r*0.68; gg=gg*1.26+26; b=b*1.40+34; } // bared reef glows cold-bright vs shot2 storm ink
   else if(dawn>0.55){ r=r*1.13+11; gg=gg*1.05+4; b*=0.76; }            // golden dawn meadow, green intact
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
@@ -811,7 +862,7 @@ let terrainCache={key:'',cv:null};
 function drawTerrain(){
   const w=S.waterLevel(st.time);
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.5)/0.5,0,1);
-  const TW=336,TH=210,TOP=104;
+  const TW=512,TH=320,TOP=168;
   const key=[Math.round(cam.x/26),Math.round(cam.y/26),Math.round(cam.zoom*40),
              Math.round(w*22),Math.round(dawn*8),VW,VH].join(':');
   if(terrainCache.key!==key){
@@ -834,22 +885,49 @@ function drawTerrain(){
     terrainCache.key=key;
   }
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-  ctx.drawImage(terrainCache.cv,0,TOP,VW,VH-TOP);
-  // painterly overlay: wave strokes on open water, foam arcs on the shore,
-  // grass/sand dabs on land — sampled in world space so they travel with it
   const x0=cam.x-(cam.ox+60)/cam.zoom, x1=cam.x+(VW-cam.ox+60)/cam.zoom;
   const y0=cam.y-(cam.oy-90)/(cam.zoom*0.62), y1=cam.y+(VH-cam.oy+60)/(cam.zoom*0.62);
+  ctx.drawImage(terrainCache.cv,0,TOP,VW,VH-TOP);
+  // distance haze: far water/land melts into the horizon, near ground stays
+  // saturated — aerial perspective is what makes it a world, not a board
+  const hz2=ctx.createLinearGradient(0,TOP,0,TOP+330);
+  hz2.addColorStop(0,'rgba(168,206,214,0.46)'); hz2.addColorStop(0.55,'rgba(150,196,206,0.16)');
+  hz2.addColorStop(1,'rgba(150,196,206,0)');
+  ctx.fillStyle=hz2; ctx.fillRect(0,TOP,VW,330);
+  // cliff skirts: where high land falls south to the sea, extrude a dark
+  // strata face under the shoreline so islands stand out of the water
+  { const stepC=120;
+    for(let gy=Math.floor(y0/stepC)*stepC;gy<y1;gy+=stepC)
+    for(let gx=Math.floor(x0/stepC)*stepC;gx<x1;gx+=stepC){
+      const e=S.world.elevation(gx,gy), eS=S.world.elevation(gx,gy+stepC);
+      if(e<w+1.15||e-eS<0.85) continue;
+      const [sx,sy]=w2s(gx,gy); if(sy<TOP+6||sy>VH-8) continue;
+      const ww=stepC*cam.zoom*1.04, hh=clamp((e-eS)*20,12,52);
+      const cg=ctx.createLinearGradient(0,sy,0,sy+hh);
+      cg.addColorStop(0,'rgba(74,82,84,0.92)'); cg.addColorStop(0.5,'rgba(44,52,56,0.94)');
+      cg.addColorStop(1,'rgba(22,34,40,0.96)');
+      ctx.fillStyle=cg; ctx.beginPath();
+      ctx.moveTo(sx-ww/2,sy); ctx.lineTo(sx+ww/2,sy);
+      ctx.lineTo(sx+ww*0.38,sy+hh); ctx.lineTo(sx-ww*0.38,sy+hh); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(196,214,210,0.35)'; ctx.lineWidth=1.4;
+      for(let k=1;k<=2;k++){ ctx.beginPath();
+        ctx.moveTo(sx-ww/2+ww*0.06*k,sy+hh*k/3); ctx.lineTo(sx+ww/2-ww*0.06*k,sy+hh*k/3); ctx.stroke(); }
+      ctx.strokeStyle='rgba(240,252,248,0.5)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.ellipse(sx,sy+hh+2,ww*0.42,5,0,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+    } }
+  // painterly overlay: long wave strokes, foam arcs, reed clumps — sparse
+  // and large, sampled in world space; dense confetti read as noise, not land
   ctx.lineCap='round';
-  const step=46; // denser FG texture: reed/damp/stone life in every cell
+  const step=86;
   for(let gy=Math.floor(y0/step)*step;gy<y1;gy+=step)
   for(let gx=Math.floor(x0/step)*step;gx<x1;gx+=step){
     const jx=gx+hash2(gx,gy)*step, jy=gy+hash2(gy,gx)*step;
     const e=S.world.elevation(jx,jy), d=w-e;
     const [sx,sy]=w2s(jx,jy); if(sy<TOP+8) continue;
-    const h1=hash2(gx*3,gy*7), len=16+h1*34, ang=(hash2(gy*3,gx)-0.5)*0.5;
+    const h1=hash2(gx*3,gy*7), len=30+h1*58, ang=(hash2(gy*3,gx)-0.5)*0.5;
     if(d>0.45){ // swell stroke, brighter where the moon path falls
       const moon=Math.max(0,1-Math.abs(sx-VW*0.72)/(VW*0.30));
-      ctx.strokeStyle='rgba(178,226,234,'+(0.10+0.20*moon+0.08*h1)+')';
+      ctx.strokeStyle='rgba(178,226,234,'+(0.06+0.13*moon+0.05*h1)+')';
       ctx.lineWidth=2+h1*2.6;
       ctx.beginPath(); ctx.moveTo(sx,sy);
       ctx.quadraticCurveTo(sx+len/2,sy-3.4-h1*3,sx+len,sy+Math.sin(ang)*4); ctx.stroke();
@@ -909,7 +987,7 @@ function drawFog(front){
     const y=140+hash2(seed,3)*(VH-240)+(front?60:0);
     const r=(front?190:150)+hash2(seed,4)*230;
     const g=ctx.createRadialGradient(x,y,10,x,y,r);
-    const a=(front?0.11:0.10)*(S.waterLevel(st.time)>1?2.6:1);
+    const a=(front?0.13:0.11)*(0.35+S.weatherAt(st.time,st.night).fog*2.3);
     g.addColorStop(0,'rgba(196,222,226,'+a+')'); g.addColorStop(1,'rgba(196,222,226,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(x,y,r,r*0.34,0,0,7); ctx.fill();
   }
@@ -1135,7 +1213,7 @@ function drawHouse(x,y,s,seed,lit){ const w=54*s,h=38*s; shadow(x,y+3,w*0.62,8*s
 function stoneGrad(x,y,h,lit){ const g=ctx.createLinearGradient(x-70,y-h,x+80,y);
   /* temple stone: dark wet slate with a verdigris lit edge — the gate
      glow, not a pale beige tower, is the bright focal */
-  g.addColorStop(0,lit?'#5d6a60':'#4a4c44'); g.addColorStop(0.55,lit?'#3f4a44':'#363832'); g.addColorStop(1,'#22251f'); return g; }
+  g.addColorStop(0,lit?'#6d7d74':'#525c56'); g.addColorStop(0.55,lit?'#47544e':'#3a423e'); g.addColorStop(1,'#232b28'); return g; }
 function gateGlow(x,y,w,h,open,seed){
   if(open){ const pulse=0.75+0.25*Math.sin(animT*2.2+seed);
     const g=ctx.createRadialGradient(x,y-h/2,4,x,y-h/2,w*2.6);
@@ -1165,8 +1243,18 @@ function drawTemple(T,x,y,scale){
   const body=stoneGrad(0,0,300,open);
   if(T.kind==='bell'){
     ctx.fillStyle=body; ctx.beginPath(); ctx.moveTo(-58,0); ctx.lineTo(-44,-238); ctx.lineTo(44,-238); ctx.lineTo(58,0); ctx.closePath(); ctx.fill();
-    hatch(-56,-238,112,238,46,'#2c2b26',0.4,11);
-    ctx.fillStyle='#3a3934'; ctx.beginPath(); ctx.moveTo(-64,-238); ctx.lineTo(0,-292); ctx.lineTo(64,-238); ctx.closePath(); ctx.fill();
+    hatch(-56,-238,112,238,46,'#1e2622',0.4,11);
+    for(const bx of [-46,46]){ ctx.fillStyle='rgba(30,40,38,0.85)';   // buttress ribs give the tower mass
+      ctx.beginPath(); ctx.moveTo(bx-9,0); ctx.lineTo(bx-5,-150); ctx.lineTo(bx+7,-150); ctx.lineTo(bx+11,0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(205,232,222,0.4)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(bx+7,-150); ctx.lineTo(bx+11,0); ctx.stroke(); }
+    for(const wy of [-96,-58]){ ctx.fillStyle=open?'rgba(190,245,236,0.92)':'#10161d';  // slit windows, lit in window
+      ctx.beginPath(); ctx.moveTo(-7,wy); ctx.lineTo(-7,wy-26); ctx.quadraticCurveTo(0,wy-36,7,wy-26);
+      ctx.lineTo(7,wy); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle='#2c3833'; ctx.beginPath(); ctx.moveTo(-64,-238); ctx.lineTo(0,-292); ctx.lineTo(64,-238); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(160,190,180,0.35)'; ctx.lineWidth=1.4;      // roof tile courses
+    for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(-64+i*16,-238); ctx.lineTo(0,-292+i*2);
+      ctx.lineTo(64-i*16,-238); ctx.stroke(); }
     ctx.strokeStyle='rgba(210,225,215,0.5)'; ctx.beginPath(); ctx.moveTo(-64,-238); ctx.lineTo(0,-292); ctx.stroke();
     // the great bell, swinging faintly, verdigris bronze
     ctx.fillStyle='#141a20'; ctx.fillRect(-34,-238,68,92); // bell chamber shadow
@@ -1955,15 +2043,24 @@ function drawGhost(x,y,h,opts){
        under the True Name, fingers curled with the weight of it —
        the verb of shot 3, readable with every panel covered */
     const oHaX=62*u, oHaY=-148*u+Math.sin(t*1.6)*2*u;
-    ctx.strokeStyle=coatMid; ctx.lineWidth=19*u;
+    // two-segment arm: shoulder -> dropped elbow -> raised wrist, tapered
+    // sleeve with a fold crease at the elbow; a straight bar read as plank
+    const elX=8*u, elY=-128*u;
+    ctx.strokeStyle=coatMid; ctx.lineCap='round'; ctx.lineWidth=20*u;
     ctx.beginPath(); ctx.moveTo(-24*u,-178*u);
-    ctx.quadraticCurveTo(4*u,-162*u,oHaX-10*u,oHaY+8*u); ctx.stroke();
+    ctx.quadraticCurveTo(-12*u,-152*u,elX,elY); ctx.stroke();
+    ctx.lineWidth=15*u;
+    ctx.beginPath(); ctx.moveTo(elX,elY);
+    ctx.quadraticCurveTo(34*u,-134*u,oHaX-10*u,oHaY+8*u); ctx.stroke();
     ctx.strokeStyle='rgba(255,205,130,0.6)'; ctx.lineWidth=4.5*u; // altar light raking the sleeve
     ctx.beginPath(); ctx.moveTo(-22*u,-184*u);
-    ctx.quadraticCurveTo(6*u,-168*u,oHaX-11*u,oHaY+2*u); ctx.stroke();
-    ctx.strokeStyle='rgba(10,30,44,0.5)'; ctx.lineWidth=5*u;
-    ctx.beginPath(); ctx.moveTo(-20*u,-170*u);
-    ctx.quadraticCurveTo(8*u,-154*u,oHaX-9*u,oHaY+13*u); ctx.stroke();
+    ctx.quadraticCurveTo(-10*u,-158*u,elX-2*u,elY-5*u);
+    ctx.quadraticCurveTo(34*u,-140*u,oHaX-11*u,oHaY+2*u); ctx.stroke();
+    ctx.strokeStyle='rgba(10,30,44,0.55)'; ctx.lineWidth=4*u;   // elbow crease + underside shade
+    ctx.beginPath(); ctx.moveTo(elX-7*u,elY+6*u);
+    ctx.quadraticCurveTo(elX+2*u,elY+11*u,elX+11*u,elY+4*u); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(elX,elY+8*u);
+    ctx.quadraticCurveTo(34*u,-124*u,oHaX-9*u,oHaY+13*u); ctx.stroke();
     ctx.fillStyle='#8a6a42'; ctx.beginPath();                      // cuff at the wrist
     ctx.ellipse(oHaX-11*u,oHaY+7*u,9*u,7*u,0.5,0,7); ctx.fill();
     drawRelicOrb(oHaX+2*u,oHaY-20*u,20*u,t);
@@ -2093,7 +2190,7 @@ function drawMeadowFG(){
 }
 function drawFocalGrade(){
   const [gx,gy]=w2s(st.x,st.y);
-  const cy=gy-150; // grade centred on the captain's chest/face, not his feet
+  const cy=gy-80; // whisper grade only: the WORLD carries saturation now, not the hero
   ctx.save();
   ctx.globalCompositeOperation='soft-light';
   /* measured on artifact: a strong warm grade bleaches the beard back
@@ -2101,8 +2198,8 @@ function drawFocalGrade(){
      whisper (0.38 centre) so painted values, not the grade, carry
      the focal saturation */
   const warm=ctx.createRadialGradient(gx,cy,30,gx,cy,400);
-  warm.addColorStop(0,'rgba(255,176,92,0.38)');
-  warm.addColorStop(0.55,'rgba(255,150,80,0.18)');
+  warm.addColorStop(0,'rgba(255,176,92,0.20)');
+  warm.addColorStop(0.55,'rgba(255,150,80,0.09)');
   warm.addColorStop(1,'rgba(255,150,80,0)');
   ctx.fillStyle=warm; ctx.fillRect(0,0,VW,VH);
   const cool=ctx.createRadialGradient(gx,cy,VH*0.42,gx,cy,VH*1.05);
@@ -2352,7 +2449,7 @@ function drawTempleInterior(){
     ctx.moveTo(cx+12,cy-15); ctx.lineTo(cx+14,cy+16);
     ctx.moveTo(cx,cy-15); ctx.lineTo(cx,cy+16); ctx.stroke(); }
   // the captain over-the-shoulder, offering the True Name to the slot
-  drawGhost(318,716,356,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false});
+  drawGhost(292,702,216,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false});
   // near column silhouettes frame the POV (foreground, out of focus dark)
   column(10,38,-10,820,true); // foreground sliver only: never over the epitaph wall
   ctx.fillStyle='rgba(16,8,2,0.4)'; ctx.fillRect(0,0,6,VH);
@@ -2366,13 +2463,13 @@ function drawWorld(){
   const w=S.waterLevel(st.time);
   const ents=[];
   const inView=(x,y,m)=>{ const [sx,sy]=w2s(x,y); return sx>-m&&sx<VW+m&&sy>90&&sy<VH+m; };
-  for(const p of S.world.props.pines) if(inView(p.x,p.y,90)&&S.world.elevation(p.x,p.y)>w-0.15&&dist(p.x,p.y,st.x,st.y)>150&&!S.TEMPLES.some(T=>dist(p.x,p.y,T.x,T.y)<150)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPine(x,y,p.s*(0.75+cam.zoom*0.5),p.seed);}});
+  for(const p of S.world.props.pines) if(inView(p.x,p.y,90)&&S.world.elevation(p.x,p.y)>w-0.15&&dist(p.x,p.y,st.x,st.y)>150&&!S.TEMPLES.some(T=>dist(p.x,p.y,T.x,T.y)<150)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPine(x,y,p.s*(0.92+cam.zoom*0.55),p.seed);}});
   for(const p of S.world.props.rocks) if(inView(p.x,p.y,80)&&dist(p.x,p.y,st.x,st.y)>120){ const e=S.world.elevation(p.x,p.y);
-    if(e<w-0.75) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawRock(x,y,p.s*(0.7+cam.zoom*0.55),p.seed,Math.abs(w-e)<0.7);}}); }
+    if(e<w-0.75) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawRock(x,y,p.s*(1.05+cam.zoom*0.7),p.seed,Math.abs(w-e)<0.7);}}); }
   for(const p of S.world.props.posts) if(inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPost(x,y,p.seed);}});
   for(const p of S.world.props.buoys) if(inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawBuoy(x,y,p.seed);}});
   for(const p of S.world.props.columns) if(inView(p.x,p.y,70)){ const e=S.world.elevation(p.x,p.y);
-    if(e<w-1.5) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawColumn(x,y,p.h*(0.8+cam.zoom*0.4),p.seed);}}); }
+    if(e<w-1.5) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawColumn(x,y,p.h*(1.15+cam.zoom*0.55),p.seed);}}); }
   for(const r of st.relics) if(r.state==='lost' && inView(r.x,r.y,120)){
     const exposed=S.relicExposed(r,st.time);
     ents.push({y:r.y,f:()=>{ const [x,y]=w2s(r.x,r.y);
@@ -2384,7 +2481,9 @@ function drawWorld(){
         ctx.beginPath(); ctx.ellipse(x,y-6,26+Math.sin(animT*1.6+r.id)*5,7,0,0,7); ctx.fill(); }
     }}); }
   const lmScale=(L)=>{ const d=dist(st.x,st.y,L.x,L.y);
-    return {s:(0.62+cam.zoom*0.62)*clamp(1.14-d/2700,0.4,1.06), a:clamp(1.12-d/3200,0.5,1)}; };
+    // WORLD-FIRST scale: temples/places tower 320-430px, the captain is a
+    // 118-172px guide inside his own archipelago, never the largest mass
+    return {s:(0.98+cam.zoom*0.72)*clamp(1.18-d/3000,0.45,1.12), a:clamp(1.14-d/3400,0.55,1)}; };
   for(const T of S.TEMPLES) if(inView(T.x,T.y,340))
     ents.push({y:T.y,f:()=>{const [x,y]=w2s(T.x,T.y),q=lmScale(T);
       ctx.globalAlpha=q.a; drawTemple(T,x,y,q.s); ctx.globalAlpha=1;}});
@@ -2393,10 +2492,10 @@ function drawWorld(){
       ctx.globalAlpha=q.a; drawPlace(P,x,y,q.s); ctx.globalAlpha=1;}});
   if(!st.mounted && inView(st.boatX,st.boatY,320))
     ents.push({y:st.boatY,f:()=>{const [x,y]=w2s(st.boatX,st.boatY);
-      drawBoat(x,y,215+cam.zoom*90,st.boatAngle>Math.PI/2||st.boatAngle<-Math.PI/2?-1:1,{lantern:st.lantern});}});
+      drawBoat(x,y,258+cam.zoom*90,st.boatAngle>Math.PI/2||st.boatAngle<-Math.PI/2?-1:1,{lantern:st.lantern});}});
   { const W=st.warden; if(inView(W.x,W.y,420))
     ents.push({y:W.y,f:()=>{const [x,y]=w2s(W.x,W.y);
-      drawBoat(x,y,330+cam.zoom*120,W.x<st.x?1:-1,{warden:true,phase:2.2});
+      drawBoat(x,y,388+cam.zoom*100,W.x<st.x?1:-1,{warden:true,phase:2.2});
       if(W.draining){ const [px,py]=w2s(st.x,st.y);
         ctx.strokeStyle='rgba(177,140,255,'+(0.5+0.3*Math.sin(animT*7))+')'; ctx.lineWidth=3; ctx.setLineDash([7,9]);
         ctx.beginPath(); ctx.moveTo(x,y-90); ctx.quadraticCurveTo((x+px)/2,Math.min(y,py)-150,px,py-130); ctx.stroke(); ctx.setLineDash([]);
@@ -2409,14 +2508,14 @@ function drawWorld(){
   ents.push({y:st.y+1,f:()=>{
     const [x,y]=w2s(st.x,st.y);
     if(st.mounted){
-      drawBoat(x,y+16,300+cam.zoom*110,st.dir,{fullSail:st.fullSail,lantern:st.lantern});
-      /* focal money-shot: the captain is the largest saturated mass in
-         every core frame (278px mounted / 302px afoot at 1280x800), so
-         thumb25+grayscale reads ghost + lantern + temple in 3 seconds;
-         panels hug the edges and never cover him */
-      drawGhost(x-st.dir*58,y-34,278,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
+      drawBoat(x,y+16,338+cam.zoom*90,st.dir,{fullSail:st.fullSail,lantern:st.lantern});
+      /* OPEN-WORLD focal law: sea/boat/sail/Warden/landmark are the focal
+         masses; the captain rides small (118px = 14.8% of frame height),
+         silhouette + lantern only, guiding the eye out to the world */
+      drawGhost(x-st.dir*72,y-26,118,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
     } else {
-      drawGhost(x,y,302,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
+      // afoot: 172px = 21.5% of frame height, low in the frame, world towers
+      drawGhost(x,y,172,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
     }
   }});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
@@ -2428,7 +2527,7 @@ function drawWorld(){
     if(obL.temple===L) continue;
     if(x<36||x>VW-36||y<120||y>VH-30) continue;
     if(SHOT==='3'&&x>820) continue;
-    const hgt=(L.kind==='spire'?352:L.kind==='pillars'?322:L.kind==='lighthouse'?262:L.kind==='soulrock'?330:300)*(0.62+cam.zoom*0.62)*clamp(1.14-d/2700,0.4,1.06);
+    const hgt=(L.kind==='spire'?352:L.kind==='pillars'?322:L.kind==='lighthouse'?262:L.kind==='soulrock'?330:300)*(0.98+cam.zoom*0.72)*clamp(1.18-d/3000,0.45,1.12);
     const labelY=y-hgt-38;
     if(x<400&&labelY<280) continue; // never slide a label under the HUD panels
     if(labelY<118) continue;        // nor under the task bar
@@ -2445,7 +2544,7 @@ function drawWorld(){
   if(S.waterLevel(st.time)>1.15){ // the high tide brings weather with it:
     // a true storm state — deep navy gloom + driven rain, so high tide
     // never reads as the same scene as the clear low-tide reef
-    ctx.fillStyle='rgba(2,6,20,0.48)'; ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle='rgba(2,6,20,0.56)'; ctx.fillRect(0,0,VW,VH);
     ctx.strokeStyle='rgba(196,226,240,0.42)'; ctx.lineWidth=1.6; ctx.lineCap='round';
     for(let i=0;i<340;i++){ const rx=hash2(i,31)*VW, ry=hash2(i,47)*VH, rl=16+hash2(i,59)*24;
       ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-rl*0.38,ry+rl); ctx.stroke(); }
@@ -2483,12 +2582,12 @@ function drawDebtHUD(){
   text(st.returned+'/6 PAID',318,104,17,'#ffe2a0','right','800','system-ui,sans-serif');
 }
 function drawTideHUD(){
-  const x=VW-316,y=16,w=298,h=118; panel(x,y,w,h);
+  const x=VW-316,y=16,w=298,h=134; panel(x,y,w,h);
   const wl=S.waterLevel(st.time);
   text(S.tideName(st.time),x+18,y+30,16.5,wl<-1.15?'#9fe8df':wl>1.15?'#ffd682':'#e8f2ee','left','800','system-ui,sans-serif');
   text((wl>=0?'+':'')+wl.toFixed(1)+'m',x+w-18,y+32,21,'#ffffff','right','800','system-ui,sans-serif');
   // tide sine with now-marker and the six temple windows as ticks
-  const gx=x+18,gy=y+52,gw=w-36,gh=34;
+  const gx=x+18,gy=y+46,gw=w-36,gh=30;
   ctx.strokeStyle='rgba(150,200,210,0.35)'; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(gx,gy+gh/2); ctx.lineTo(gx+gw,gy+gh/2); ctx.stroke();
   for(const T of S.TEMPLES){ const open=S.gateOpen(T,st.time);
@@ -2502,9 +2601,12 @@ function drawTideHUD(){
   ctx.strokeStyle='#3a2c10'; ctx.lineWidth=1.6; ctx.stroke();
   const next=S.TEMPLES.map(T=>({T,s:S.secondsToGate(T,st.time)})).sort((a,b)=>a.s-b.s)[0];
   const extreme=S.nextExtreme(st.time, wl>0?'low':'high');
+  const cur=S.currentAt(st.x,st.y,st.time), wth=S.weatherAt(st.time,st.night);
   text((next.s===0?next.T.short+' GATE OPEN':'next gate '+next.T.short+' '+Math.ceil(next.s)+'s')+
     ' · '+(wl>0?'low':'high')+' in '+Math.ceil(extreme.inSec)+'s',
-    x+18,y+h-12,13.5,next.s===0?'#9fe8df':'#a8c8cc','left','700','system-ui,sans-serif');
+    x+18,y+h-30,13.5,next.s===0?'#9fe8df':'#a8c8cc','left','700','system-ui,sans-serif');
+  text(cur.name+' '+cur.speed.toFixed(0)+'m/s · '+wth.name,
+    x+18,y+h-11,12.5,'#8fc4cc','left','600','system-ui,sans-serif');
 }
 function drawClockOil(){
   const x=18,y=146,w=318,h=86; panel(x,y,w,h);
@@ -2808,7 +2910,7 @@ function drawChartScreen(){
     ctx.strokeStyle='rgba(232,217,176,0.30)'; ctx.lineWidth=1; ctx.stroke();
   }
   S.world.isles.forEach((s,idx)=>{
-    const seen=dist(s.x,s.y,st.x,st.y)<revealR||st.visited.has(s.name)||SHOT==='4';
+    const seen=dist(s.x,s.y,st.x,st.y)<revealR+S.discovery(st).charted*95||st.visited.has(s.name)||SHOT==='4';
     const cx=X(s.x), cy=Y(s.y), rx=s.rx*sc*0.62, ry=s.ry*sc*0.62;
     islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,1.22);                    // reef halo
     ctx.fillStyle=seen?'rgba(168,196,178,0.40)':'rgba(90,120,118,0.22)'; ctx.fill();
@@ -3229,7 +3331,10 @@ function update(dt){
     toast('Too deep for feet ('+depth.toFixed(1)+'m) — wait for the ebb, wade the reef edge, or take the boat',3);
   if((dx||dy)&&!moved&&st.mounted)
     toast('Shoal water — draft needs '+S.BOAT_MIN_DEPTH+'m. The channel is deeper.',3);
-  if(st.mounted){ st.boatX=st.x; st.boatY=st.y; }
+  if(st.mounted){ // the tide itself carries the hull: flood in, ebb out
+    const cur=S.currentAt(st.x,st.y,st.time);
+    if(cur.speed>1.5) S.moveActor(st,cur.vx,cur.vy,dt,cur.speed);
+    st.boatX=st.x; st.boatY=st.y; }
   // oil: lantern burn, faster when lit; an empty lantern goes dark by itself
   st.oil=Math.max(0,st.oil-dt*(st.lantern?S.OIL_RATE_ON:S.OIL_RATE_OFF)*
     (st.mounted&&st.fullSail?1.25:1)*Math.max(0.35,1-fx.oilBurnPct/100));
@@ -3246,7 +3351,7 @@ function update(dt){
   for(const L of S.LANDMARKS) if(dist(st.x,st.y,L.x,L.y)<330&&!st.visited.has(L.name)){
     st.visited.add(L.name); toast(L.name+' — charted',4); }
   cam.x=lerp(cam.x,st.x,0.08); cam.y=lerp(cam.y,st.y,0.08);
-  cam.zoom=lerp(cam.zoom,st.mounted?0.5:0.58,0.04); cam.ox=VW/2-40; cam.oy=VH*0.54;
+  cam.zoom=lerp(cam.zoom,st.mounted?0.44:0.46,0.04); cam.ox=VW/2-90; cam.oy=VH*0.60; // world-first camera: hero low-left, archipelago fills the frame
 }
 /* ---- render dispatch ---- */
 function render(){
@@ -3258,7 +3363,7 @@ function render(){
   if(st.mode==='lose'){ drawEnd(false); return; }
   if(st.interior>=0) drawTempleInterior(); else drawWorld();
   drawDebtHUD(); drawTideHUD(); drawClockOil(); drawTask(); if(SHOT!=='3') drawMinimap();
-  if(SHOT==='3') drawLedgerPanel(VW-398,132,380,600,true);
+  if(SHOT==='3') drawLedgerPanel(VW-398,158,380,574,true);
   else if(SHOT!=='2') drawForkStrip();
   if(SHOT!=='1'&&SHOT!=='3') drawControlsHint();
   drawBanner();
@@ -3267,23 +3372,23 @@ function render(){
 function stageShot(n){
   st=S.newState(); st.mode='play'; animT=7.3;
   if(n==='1'){ // LOW tide: ghost on the bared reef, Bell Temple + Dead Lighthouse beyond, fork priced
-    st.time=S.TIDE_PERIOD*0.97;           // water about -1.55m: reef bare, channels shut
-    st.night=2; st.nightT=16; st.oil=76; st.carrying=0; st.relics[0].state='carried';
-    st.x=2380; st.y=1120; st.dir=1; st.boatX=2000; st.boatY=1250; st.boatAngle=-0.4;
-    st.warden.x=1500; st.warden.y=2400;
+    st.time=S.TIDE_PERIOD*0.93;           // water about -1.55m: reef bare, channels shut
+    st.night=2; st.nightT=92; st.oil=76; st.carrying=0; st.relics[0].state='carried'; // late night: dawn warms the bared reef vs shot2 storm
+    st.x=2380; st.y=1120; st.dir=1; st.boatX=1720; st.boatY=1520; st.boatAngle=-0.4;
+    st.warden.x=1050; st.warden.y=2700;
     st.ledger=[{label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
                {label:'sail the long channel',dawn:-41,oil:-5.1}];
-    cam={x:2380,y:1120,zoom:0.41,ox:420,oy:500}; // wider: cold reef + sea vs shot 3 dawn meadow
+    cam={x:2380,y:1120,zoom:0.34,ox:400,oy:562}; // world-first: captain 172px low-left, Bell Temple + lighthouse tower, route crosses the reef
     toast('',0);
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
-    st.time=S.TIDE_PERIOD*0.5;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
+    st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
     st.night=3; st.nightT=18; st.oil=41; st.mounted=true; st.fullSail=true; st.dir=1;
     st.x=3050; st.y=900; st.boatX=3050; st.boatY=900; st.carrying=3; st.relics[3].state='carried';
     st.returned=1; st.relics[1].state='returned';
-    st.warden.x=3720; st.warden.y=700; st.warden.draining=true; st.warden.chasing=true;
+    st.warden.x=3880; st.warden.y=620; st.warden.draining=true; st.warden.chasing=true;
     st.ledger=[{label:'wade the reef now',dawn:-34,oil:-9.4},{label:'wait for the ebb',dawn:-58,oil:-3.2},
                {label:'repaid The Tolling Name at BELL TEMPLE',dawn:30,oil:4}];
-    cam={x:3050,y:900,zoom:0.63,ox:448,oy:548}; // mounted captain clears HUD, Warden clears task bar
+    cam={x:3050,y:900,zoom:0.40,ox:380,oy:520}; // sea/boats/Warden focal, captain 118px on deck, lighthouse astern
     toast('THE WARDEN IS DRAINING YOUR OIL — L douse the lantern · SPACE full sail and run',99);
   } else if(n==='3'){ // INSIDE Dawn Spire: offering the True Name at the altar,
     // epitaph wall + ledger + next fork — a warm stone hall, not the meadow
