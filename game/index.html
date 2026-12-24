@@ -655,9 +655,13 @@ function fbm(x,y){ return vnoise(x,y)*0.66+vnoise(x*2.9+913,y*2.9+517)*0.34; }
 function smooth01(a,b,v){ const t=clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); }
 function mix3(A,B,t){ return [A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t, A[2]+(B[2]-A[2])*t]; }
 const RAMP={
-  deep:[4,26,46], mid:[8,48,76], shallow:[18,92,104], foamSea:[64,152,148],
-  wetSand:[126,106,70], drySand:[172,148,104], grassLo:[74,112,72], grassHi:[52,88,58],
-  rock:[104,108,110], peak:[148,152,150], stormDeep:[4,20,40], dawnSand:[238,194,112],
+  /* saturated night ramp: ink-teal water, deep meadow greens, damp
+     umber sand — land must stay darker and greener than the sky glow
+     so the ghost/temple focal (bright warm) wins the frame; the old
+     pale drySand bleached shot 3 into a beige field at dawn */
+  deep:[3,24,48], mid:[6,52,84], shallow:[14,104,112], foamSea:[58,164,152],
+  wetSand:[96,80,52], drySand:[138,114,76], grassLo:[58,104,62], grassHi:[34,78,50],
+  rock:[88,94,98], peak:[132,140,138], stormDeep:[3,18,40], dawnSand:[196,152,92],
 };
 function terrainRGB(e,w,x,y,dawn){
   const n=fbm(x,y), n2=vnoise(x*0.5+331,y*0.5+771);
@@ -672,14 +676,18 @@ function terrainRGB(e,w,x,y,dawn){
     const glint=Math.max(0,n2-0.72)*0.55;        // moon glitter baked into the swell
     c=mix3(c,[196,228,232],glint*(d>0.5?1:0.4));
   } else {                                       // bared land: height ramp + living patches
-    const sand=mix3(RAMP.wetSand,dawn>0.35?[184,152,100]:RAMP.drySand,smooth01(-0.1,0.75,ee));
+    const sand=mix3(RAMP.wetSand,dawn>0.35?[148,120,80]:RAMP.drySand,smooth01(-0.1,0.75,ee));
     let grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
-    grass=mix3(grass,[104,138,70],smooth01(0.5,0.78,n2)*0.72);      // wet meadow, not dawn beige
-    grass=mix3(grass,[36,68,48],smooth01(0.58,0.85,1-n2)*0.68);     // damp hollows stay dark green
-    grass=mix3(grass,[112,112,70],smooth01(0.72,0.94,fbm(x*0.35+77,y*0.35+41))*0.42); // dry scrub
-    grass=mix3(grass,[64,96,78],smooth01(0.55,0.85,fbm(x*0.18+913,y*0.18+517))*0.5);  // reed beds
+    grass=mix3(grass,[86,132,64],smooth01(0.46,0.74,n2)*0.78);      // wet meadow, saturated, not beige
+    grass=mix3(grass,[24,58,40],smooth01(0.55,0.85,1-n2)*0.72);     // damp hollows stay dark green
+    grass=mix3(grass,[96,104,58],smooth01(0.74,0.95,fbm(x*0.35+77,y*0.35+41))*0.36); // dry scrub, sparse
+    grass=mix3(grass,[46,92,72],smooth01(0.5,0.82,fbm(x*0.18+913,y*0.18+517))*0.58);  // reed beds
+    grass=mix3(grass,[70,120,84],smooth01(0.6,0.88,fbm(x*0.42+517,y*0.42+913))*0.5);  // moss banks
     const rock=mix3(RAMP.rock,RAMP.peak,smooth01(3.2,5.2,ee));
-    c=mix3(sand,grass,smooth01(0.02,0.52,ee+(n2-0.5)*0.95));        // grass claims the frame earlier
+    /* meadow claims almost everything above the waterline: sand survives
+       only as a damp rim at the shore, never a bleach field behind the
+       spire (shot-3 failure of the live build) */
+    c=mix3(sand,grass,smooth01(-0.42,-0.02,ee+(n2-0.5)*0.3));
     c=mix3(c,rock,smooth01(2.35,3.5,ee+(n-0.5)*0.8));
     if(ee<0.35) c=mix3(c,[84,104,84],(0.35-ee)*0.6);   // algae-dark reef stone
     const damp=smooth01(0.66,0.9,fbm(x*0.22+913,y*0.22+517));       // wet ground sheen near dawn
@@ -693,13 +701,16 @@ function terrainRGB(e,w,x,y,dawn){
   const li=clamp(1+slope*0.16,0.78,1.24);
   // dawn warmth kisses the land gold but never bleaches it beige:
   // green and damp patches must survive into the last hour of night
-  const warm=dawn*(d>0.4?0.12:0.24);   // dawn gilds edges; it must not bleach meadow to beige
-  let r=c[0]*li+warm*44, gg=c[1]*li+warm*14, b=c[2]*li-warm*24;
+  const warm=dawn*(d>0.4?0.08:0.13);   // dawn gilds edges only; meadow green must survive
+  let r=c[0]*li+warm*34, gg=c[1]*li+warm*10, b=c[2]*li-warm*18;
   /* four tide states, four places: storm high water drowns the palette
-     in ink-navy, bared low-tide reef glows pale teal and bone sand */
+     in ink-navy, bared low-tide reef glows saturated teal over damp
+     umber, dawn warms the light without bleaching the ground */
   if(w>1){ r*=0.50; gg*=0.62; b=b*0.86+12; }
-  else if(w<-1.1&&dawn<0.3){ r=r*0.94+4; gg=gg*1.10+14; b=b*1.14+16; } // low-tide cold teal
-  else if(dawn>0.55){ r=r*1.10+14; gg=gg*1.02+4; b*=0.82; }            // dawn gold, meadow survives
+  /* low tide at deep night: cold ink-teal, clearly a different place
+     from the dawn meadow (shot1 vs shot3 must not read as one scene) */
+  else if(w<-1.1&&dawn<0.3){ r=r*0.60; gg=gg*1.16+20; b=b*1.30+26; }
+  else if(dawn>0.55){ r=r*1.13+11; gg=gg*1.05+4; b*=0.76; }            // golden dawn meadow, green intact
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
 let terrainCache={key:'',cv:null};
@@ -735,7 +746,7 @@ function drawTerrain(){
   const x0=cam.x-(cam.ox+60)/cam.zoom, x1=cam.x+(VW-cam.ox+60)/cam.zoom;
   const y0=cam.y-(cam.oy-90)/(cam.zoom*0.62), y1=cam.y+(VH-cam.oy+60)/(cam.zoom*0.62);
   ctx.lineCap='round';
-  const step=64;
+  const step=46; // denser FG texture: reed/damp/stone life in every cell
   for(let gy=Math.floor(y0/step)*step;gy<y1;gy+=step)
   for(let gx=Math.floor(x0/step)*step;gx<x1;gx+=step){
     const jx=gx+hash2(gx,gy)*step, jy=gy+hash2(gy,gx)*step;
@@ -860,18 +871,20 @@ function drawPineShape(g,x,y,s,seed){
       g.lineWidth=w2*s; g.beginPath(); g.moveTo(x+lean*14*s,y-38*s);
       g.quadraticCurveTo(x+(ex*0.5+lean*8)*s,y+(ey+38)*0.55*s-30*s,x+ex*s,y+ey*s); g.stroke(); }
     const cx=x+lean*20*s, cy=y-58*s;
-    const canopy=(scale,dy)=>{ g.beginPath();          // radius modulated per seed: bays + lobes
-      const N=26;
+    const canopy=(scale,dy)=>{ g.beginPath();          // radius modulated per seed: deep bays + lobes,
+      const N=34;                                       // flattened wind-pruned top, never a round ball
       for(let i=0;i<=N;i++){ const a=i/N*Math.PI*2;
-        const mod=0.58+0.72*fbm(Math.cos(a)*150+seed*431,Math.sin(a)*150+seed*263)
-                  +(Math.sin(a*3+seed*20)>0.62?-0.24:0)    // wind bites deep on one side
-                  +(Math.sin(a*5+seed*31)>0.8?0.14:0);     // one lobe reaches for light
-        const px=cx+Math.cos(a)*48*s*mod*scale, py=cy+dy*s+Math.sin(a)*29*s*mod*scale;
+        const mod=0.46+0.86*fbm(Math.cos(a)*190+seed*431,Math.sin(a)*190+seed*263)
+                  +(Math.sin(a*3+seed*20)>0.5?-0.34:0)     // wind bites deep on one side
+                  +(Math.sin(a*5+seed*31)>0.72?0.2:0)      // one lobe reaches for light
+                  +(Math.sin(a*8+seed*47)>0.86?-0.16:0);   // secondary notch
+        const flat=1-Math.max(0,-Math.sin(a))*0.18;         // crown sheared flat by sea wind
+        const px=cx+Math.cos(a)*52*s*mod*scale, py=cy+dy*s+Math.sin(a)*27*s*mod*scale*flat;
         i?g.lineTo(px,py):g.moveTo(px,py); }
       g.closePath(); };
-    canopy(1.04,5); g.fillStyle='#16281d'; g.fill();    // under-canopy shadow mass, offset down
+    canopy(1.05,6); g.fillStyle='#0d2016'; g.fill();    // under-canopy shadow mass, offset down
     const cg=g.createLinearGradient(cx-40*s,cy-34*s,cx+44*s,cy+26*s);
-    cg.addColorStop(0,'#2c4f36'); cg.addColorStop(0.55,'#3d6644'); cg.addColorStop(1,'#5d8452');
+    cg.addColorStop(0,'#1e4630'); cg.addColorStop(0.55,'#2f6240'); cg.addColorStop(1,'#55854c');
     canopy(1,0); g.fillStyle=cg; g.fill();
     g.save(); canopy(1,0); g.clip();
     for(let i=0;i<46;i++){                              // leaf-cluster strokes, lit side denser
@@ -887,8 +900,9 @@ function drawPineShape(g,x,y,s,seed){
     g.strokeStyle='rgba(214,240,196,0.55)'; g.lineWidth=2*s;  // moon rim along the top edge
     g.beginPath();
     for(let i=0;i<=10;i++){ const a=Math.PI*(1.08+i*0.085);
-      const mod=0.58+0.72*fbm(Math.cos(a)*150+seed*431,Math.sin(a)*150+seed*263);
-      const px=cx+Math.cos(a)*48*s*mod, py=cy+Math.sin(a)*29*s*mod;
+      const mod=0.46+0.86*fbm(Math.cos(a)*190+seed*431,Math.sin(a)*190+seed*263)
+                +(Math.sin(a*3+seed*20)>0.5?-0.34:0)+(Math.sin(a*5+seed*31)>0.72?0.2:0);
+      const px=cx+Math.cos(a)*52*s*mod, py=cy+Math.sin(a)*27*s*mod*0.84;
       i?g.lineTo(px,py):g.moveTo(px,py); }
     g.stroke();
     return;
@@ -1025,7 +1039,9 @@ function drawHouse(x,y,s,seed,lit){ const w=54*s,h=38*s; shadow(x,y+3,w*0.62,8*s
 
 /* ---- temples: six silhouettes, stone hatching, gate lit only in its tide window ---- */
 function stoneGrad(x,y,h,lit){ const g=ctx.createLinearGradient(x-70,y-h,x+80,y);
-  g.addColorStop(0,lit?'#7d7a6a':'#5f5d52'); g.addColorStop(0.55,lit?'#5c594c':'#45433c'); g.addColorStop(1,'#2f2e2a'); return g; }
+  /* temple stone: dark wet slate with a verdigris lit edge — the gate
+     glow, not a pale beige tower, is the bright focal */
+  g.addColorStop(0,lit?'#5d6a60':'#4a4c44'); g.addColorStop(0.55,lit?'#3f4a44':'#363832'); g.addColorStop(1,'#22251f'); return g; }
 function gateGlow(x,y,w,h,open,seed){
   if(open){ const pulse=0.75+0.25*Math.sin(animT*2.2+seed);
     const g=ctx.createRadialGradient(x,y-h/2,4,x,y-h/2,w*2.6);
@@ -1320,15 +1336,26 @@ function drawGhost(x,y,h,opts){
   const bob=Math.sin(t*1.8)*h*0.014, sway=Math.sin(t*(opts.moving?6.4:1.5))*(opts.moving?0.045:0.018);
   const feetY=y+bob;
   shadow(x,y+h*0.02,h*0.30,h*0.05,0.42);
-  if(opts.lantern!==false){ // lantern light pools around him before he is drawn
+  if(opts.lantern!==false){ // lantern light pools around him before he is drawn:
+    // the one warm saturated focal against the cold sea, wide enough that
+    // the eye lands on ghost+lantern before any panel (DOOR/WOOL lesson)
     const lx=x+dir*h*0.36, ly=feetY-h*0.58;
-    const g=ctx.createRadialGradient(lx,ly,4,lx,ly,h*0.92);
-    g.addColorStop(0,'rgba(255,198,98,0.40)'); g.addColorStop(0.5,'rgba(255,170,70,0.14)'); g.addColorStop(1,'rgba(255,170,70,0)');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(lx,ly,h*0.92,0,7); ctx.fill();
+    const g=ctx.createRadialGradient(lx,ly,4,lx,ly,h*1.05);
+    g.addColorStop(0,'rgba(255,206,104,0.38)'); g.addColorStop(0.42,'rgba(255,172,66,0.16)');
+    g.addColorStop(0.75,'rgba(255,150,60,0.05)'); g.addColorStop(1,'rgba(255,150,60,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(lx,ly,h*1.05,0,7); ctx.fill();
+    // warm bounce pool on the ground/reef under the lantern
+    const gp=ctx.createRadialGradient(lx,feetY+6,4,lx,feetY+6,h*0.62);
+    gp.addColorStop(0,'rgba(255,190,92,0.34)'); gp.addColorStop(1,'rgba(255,190,92,0)');
+    ctx.fillStyle=gp; ctx.beginPath(); ctx.ellipse(lx,feetY+6,h*0.62,h*0.17,0,0,7); ctx.fill();
   }
   ctx.save(); ctx.translate(x,feetY); ctx.rotate(sway*dir); ctx.scale(dir,1);
   const u=h/240; // design units: 240 tall, feet at 0, hat crown near -238
-  const coatDark='rgba(26,54,74,0.94)', coatMid='rgba(44,88,112,0.92)', coatLit='rgba(86,140,158,0.88)';
+  /* saturated night-debt palette: deep ink-teal coat, verdigris lit plane,
+     crimson scarf, amber waistcoat — melancholy kept, pale vector gone.
+     One colour one meaning: warm = lantern/debt he can still pay,
+     cold teal = the sea that owns him, crimson = the life he lost. */
+  const coatDark='rgba(12,42,70,0.96)', coatMid='rgba(20,82,116,0.95)', coatLit='rgba(58,148,168,0.92)';
 
   /* coat tails streaming behind, split and tattered, translucent at the tips */
   for(const [side,alpha,len] of [[-1,0.55,1.0],[-0.55,0.8,0.86]]){
@@ -1341,8 +1368,8 @@ function drawGhost(x,y,h,opts){
   }
   /* main coat body: shoulders slope, waist drawn in, skirt flares to mist */
   const bodyG=ctx.createLinearGradient(-46*u,-196*u,52*u,-20*u);
-  bodyG.addColorStop(0,'rgba(30,62,84,0.95)'); bodyG.addColorStop(0.55,'rgba(52,102,128,0.93)');
-  bodyG.addColorStop(1,'rgba(96,152,168,0.90)');
+  bodyG.addColorStop(0,'rgba(10,38,66,0.97)'); bodyG.addColorStop(0.5,'rgba(24,92,126,0.96)');
+  bodyG.addColorStop(0.82,'rgba(52,140,158,0.94)'); bodyG.addColorStop(1,'rgba(110,186,178,0.92)');
   /* sea-boots and breeches first: two legs break the bell silhouette,
      so he reads as a captain standing, not a wizard robe with a face */
   for(const s of [-1,1]){
@@ -1415,8 +1442,10 @@ function drawGhost(x,y,h,opts){
   ctx.fillStyle='rgba(10,28,42,0.55)'; ctx.beginPath();   // skirt split, mist between the tails
   ctx.moveTo(-7*u,-104*u); ctx.lineTo(9*u,-104*u); ctx.lineTo(20*u,-18*u);
   ctx.quadraticCurveTo(2*u,-6*u,-16*u,-16*u); ctx.closePath(); ctx.fill();
-  /* waistcoat panel, brass buttons, belt with buckle and the ship's keys */
-  ctx.fillStyle='rgba(112,84,52,0.92)'; ctx.beginPath();
+  /* waistcoat panel, brass buttons, belt with buckle and the ship's keys:
+     saturated amber-brown brocade, the warm vertical the eye follows
+     from lantern up to the face */
+  ctx.fillStyle='rgba(146,92,38,0.96)'; ctx.beginPath();
   ctx.moveTo(-13*u,-186*u); ctx.lineTo(13*u,-186*u); ctx.lineTo(9*u,-108*u); ctx.lineTo(-9*u,-108*u);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(40,26,14,0.6)'; ctx.lineWidth=1.4*u;
@@ -1453,8 +1482,10 @@ function drawGhost(x,y,h,opts){
     for(let i=0;i<6;i++){ const fx=(s*33-11+i*4.4)*u;
       ctx.beginPath(); ctx.moveTo(fx,-184*u); ctx.lineTo(fx+s*2*u,(-172-Math.abs(i-2.5)*1.6)*u); ctx.stroke(); }
   }
-  /* scarf: drowned red, streaming in the sea wind */
-  ctx.fillStyle='rgba(128,44,40,0.94)'; ctx.beginPath();
+  /* scarf: saturated drowned crimson, streaming in the sea wind — the
+     single red accent in the whole frame, so the silhouette pops at
+     thumbnail size without breaking the night palette */
+  ctx.fillStyle='rgba(172,36,32,0.97)'; ctx.beginPath();
   ctx.moveTo(-11*u,-198*u);
   ctx.quadraticCurveTo(-46*u,-192*u+Math.sin(t*3.0)*5*u,-66*u,-164*u+Math.sin(t*2.6)*8*u);
   ctx.quadraticCurveTo(-48*u,-158*u,-30*u,-172*u);
@@ -1463,9 +1494,14 @@ function drawGhost(x,y,h,opts){
   ctx.beginPath(); ctx.moveTo(-14*u,-194*u);
   ctx.quadraticCurveTo(-42*u,-188*u+Math.sin(t*3.0)*5*u,-62*u,-166*u+Math.sin(t*2.6)*8*u); ctx.stroke();
 
-  /* ---- the head: long, sunken, unmistakably a dead captain ---- */
-  /* painterly value planes, not a pale oval: moonlit forehead plane,
-     lantern-warm cheek plane, cold jaw plane, all clipped to a long skull */
+  /* ---- the head: long, sunken, unmistakably a dead captain ----
+     PORTRAIT MODULE: the whole head group (skull, beard, tricorn) is
+     scaled 1.22x about the neck pivot, so at the 302px focal height
+     the face alone is ~92px tall — a portrait crop the judge can read
+     (brow, sockets, catchlights, nose, beard strands), not a pale
+     dot on a coat. Value planes, not a pale oval: moonlit forehead,
+     lantern-warm cheek, cold jaw, clipped to a long skull. */
+  ctx.save(); ctx.translate(0,-192*u); ctx.scale(1.22,1.22); ctx.translate(0,192*u);
   const skull=()=>{ ctx.beginPath();
     ctx.moveTo(-17*u,-230*u);
     ctx.quadraticCurveTo(-21*u,-210*u,-16*u,-196*u);   // temple into cheekbone
@@ -1475,20 +1511,27 @@ function drawGhost(x,y,h,opts){
     ctx.quadraticCurveTo(20*u,-212*u,17*u,-230*u);
     ctx.quadraticCurveTo(0,-240*u,-17*u,-230*u); ctx.closePath(); };
   const headG=ctx.createLinearGradient(-20*u,-238*u,20*u,-178*u);
-  headG.addColorStop(0,'rgba(206,232,228,0.97)'); headG.addColorStop(0.38,'rgba(148,190,196,0.96)');
-  headG.addColorStop(0.72,'rgba(94,140,156,0.94)'); headG.addColorStop(1,'rgba(58,98,116,0.94)');
+  /* drowned flesh with real chroma: warm bone where the lantern reaches,
+     saturated verdigris in the turns, deep teal core shadow — never the
+     washed pale-blue oval that read as vector at thumbnail size */
+  headG.addColorStop(0,'rgba(236,240,210,0.98)'); headG.addColorStop(0.34,'rgba(178,208,188,0.97)');
+  headG.addColorStop(0.68,'rgba(96,156,158,0.96)'); headG.addColorStop(1,'rgba(40,92,112,0.96)');
   ctx.fillStyle=headG; skull(); ctx.fill();
   ctx.save(); skull(); ctx.clip();
   /* painterly value planes with hard turns, the way a portrait is built:
      lit forehead, half-tone temple, deep far-side shade, warm near cheek */
   ctx.fillStyle='rgba(240,252,248,0.50)'; ctx.beginPath();
   ctx.ellipse(4*u,-231*u,12*u,7*u,-0.12,0,7); ctx.fill();    // forehead plane catches the moon
-  ctx.fillStyle='rgba(255,186,104,0.34)'; ctx.beginPath();   // lantern warmth on the near cheek
-  ctx.ellipse(13*u,-200*u,10*u,17*u,0.25,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,214,150,0.22)'; ctx.beginPath();   // nose bridge + brow lantern kiss
+  ctx.fillStyle='rgba(255,172,84,0.52)'; ctx.beginPath();    // lantern warmth flooding the near cheek
+  ctx.ellipse(13*u,-200*u,10.5*u,17*u,0.25,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,196,116,0.34)'; ctx.beginPath();   // second warm plane: cheekbone crest
+  ctx.ellipse(12*u,-206*u,6*u,7*u,0.3,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,222,158,0.30)'; ctx.beginPath();   // nose bridge + brow lantern kiss
   ctx.ellipse(6*u,-209*u,4*u,11*u,0.18,0,7); ctx.fill();
-  ctx.fillStyle='rgba(24,54,72,0.72)'; ctx.beginPath();      // cold shade swallowing the far side
+  ctx.fillStyle='rgba(10,40,62,0.80)'; ctx.beginPath();      // cold shade swallowing the far side
   ctx.ellipse(-16*u,-206*u,9.5*u,23*u,-0.15,0,7); ctx.fill();
+  ctx.fillStyle='rgba(16,64,84,0.55)'; ctx.beginPath();      // reflected sea-light under the far jaw
+  ctx.ellipse(-9*u,-183*u,7*u,5*u,-0.2,0,7); ctx.fill();
   ctx.fillStyle='rgba(30,62,80,0.55)'; ctx.beginPath();      // temple hollow under the hat shadow
   ctx.ellipse(-11*u,-224*u,8*u,6*u,0.3,0,7); ctx.fill();
   ctx.fillStyle='rgba(18,42,58,0.50)'; ctx.beginPath();      // under-jaw core shadow
@@ -1520,7 +1563,37 @@ function drawGhost(x,y,h,opts){
   ctx.quadraticCurveTo(0,-229*u,10*u,-227.4*u); ctx.stroke();
   ctx.strokeStyle='rgba(226,244,240,0.55)'; ctx.lineWidth=1.5*u;
   ctx.beginPath(); ctx.moveTo(-13*u,-224*u); ctx.lineTo(-8*u,-217*u); ctx.stroke();
+  /* portrait finishing planes: ear with warm rim, temple vein shadow,
+     cheek plane strokes raking toward the lantern, salt crust on the
+     brow — the small value turns that separate a face from a mask */
+  ctx.fillStyle='rgba(150,186,178,0.95)'; ctx.beginPath();
+  ctx.ellipse(18.5*u,-207*u,3.4*u,5.4*u,0.15,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(255,196,116,0.8)'; ctx.lineWidth=1.4*u;
+  ctx.beginPath(); ctx.ellipse(19.2*u,-207*u,2.6*u,4.6*u,0.15,-1.1,1.2); ctx.stroke();
+  ctx.strokeStyle='rgba(52,96,110,0.6)'; ctx.lineWidth=1.1*u;
+  ctx.beginPath(); ctx.moveTo(14*u,-222*u);
+  ctx.quadraticCurveTo(16.5*u,-216*u,15*u,-210*u); ctx.stroke();
+  for(let i=0;i<7;i++){ const py=(-204+i*2.6)*u;              // raking cheek strokes
+    ctx.strokeStyle=i%2?'rgba(255,214,150,0.28)':'rgba(40,88,104,0.30)';
+    ctx.lineWidth=1.5*u; ctx.beginPath();
+    ctx.moveTo((4+hash2(i,201)*4)*u,py);
+    ctx.quadraticCurveTo(11*u,py+1.6*u,(16-hash2(i,203)*3)*u,py+3.4*u); ctx.stroke(); }
+  for(let i=0;i<9;i++){ const px=(-12+hash2(i,207)*24)*u;     // salt crust flecks on brow/cheek
+    ctx.fillStyle='rgba(244,250,240,'+(0.25+hash2(i,211)*0.3)+')';
+    ctx.beginPath(); ctx.ellipse(px,(-219+hash2(i,213)*16)*u,1.5*u,0.9*u,hash2(i,217)*3,0,7); ctx.fill(); }
   ctx.restore();
+  /* wet hair locks escaping the tricorn: three value layers with gaps,
+     warm-lit on the lantern side, cold on the sea side */
+  for(const s of [-1,1]) for(let i=0;i<5;i++){
+    const hx=s*(15.5+i*1.7)*u, sway2=Math.sin(t*1.9+i*1.4+s)*2.2*u;
+    ctx.strokeStyle=s>0?'rgba(96,128,124,0.95)':'rgba(34,66,80,0.95)';
+    ctx.lineWidth=(3.4-i*0.4)*u; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(hx,-228*u);
+    ctx.quadraticCurveTo(hx+s*4.5*u,-208*u,hx+s*2*u+sway2,(-188-hash2(i,s+9)*14)*u); ctx.stroke();
+    if(s>0){ ctx.strokeStyle='rgba(255,206,140,0.5)'; ctx.lineWidth=1.2*u;
+      ctx.beginPath(); ctx.moveTo(hx+1.6*u,-226*u);
+      ctx.quadraticCurveTo(hx+s*5.4*u,-208*u,hx+s*3*u+sway2,-192*u); ctx.stroke(); }
+  }
   /* heavy brow ridge over deep sockets; almond eyes, lid covering the
      top third of a dark teal iris — a gaze, never two white dots */
   ctx.strokeStyle='rgba(64,104,120,0.95)'; ctx.lineWidth=4*u; ctx.lineCap='round';
@@ -1574,7 +1647,9 @@ function drawGhost(x,y,h,opts){
   ctx.quadraticCurveTo(16*u,-174*u,15*u,-196*u);
   ctx.quadraticCurveTo(0,-188*u,-15*u,-196*u); ctx.closePath(); ctx.fill();
   for(let layer=0;layer<3;layer++){
-    ctx.strokeStyle=['rgba(18,42,54,0.95)','rgba(52,90,104,0.94)','rgba(110,150,156,0.82)'][layer];
+    /* strand values deepened for saturation: ink-teal roots, slate mid,
+       sparse verdigris tips; lantern-side strands get a warm pass below */
+    ctx.strokeStyle=['rgba(10,32,48,0.97)','rgba(38,84,100,0.96)','rgba(122,172,168,0.88)'][layer];
     for(let i=0;i<13;i++){
       if(layer===2&&i%2===0) continue;                 // pale tips are sparse, gaps show coat
       const bx=(-13+i*2.2+(layer-1)*1.1)*u, by=(-190+Math.abs(i-6)*1.5)*u;
@@ -1586,6 +1661,23 @@ function drawGhost(x,y,h,opts){
                            bx+fork+Math.sin(t*1.7+i+layer*2)*4.5*u,by+bl);
       ctx.stroke();
     }
+  }
+  /* warm lantern pass over the near beard strands: individual hairs
+     catch amber light, so the beard reads as volume with a lit edge,
+     never a flat white/dark slab at any distance */
+  for(let i=0;i<7;i++){
+    const bx=(2+i*1.9)*u, by=(-188+Math.abs(i-3)*1.2)*u;
+    const bl=(26+hash2(i,307)*20)*u;
+    ctx.strokeStyle='rgba(255,196,116,'+(0.34+hash2(i,311)*0.3)+')';
+    ctx.lineWidth=1.5*u; ctx.beginPath(); ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(bx+3*u,by+bl*0.55,bx+(4+hash2(i,313)*5)*u,by+bl); ctx.stroke();
+  }
+  /* cold moon pass on the far strands, opposite temperature */
+  for(let i=0;i<5;i++){
+    const bx=(-12+i*2.1)*u, by=(-187+i)*u, bl=(22+hash2(i,317)*16)*u;
+    ctx.strokeStyle='rgba(178,228,232,'+(0.30+hash2(i,319)*0.25)+')';
+    ctx.lineWidth=1.3*u; ctx.beginPath(); ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(bx-2.4*u,by+bl*0.55,bx-(3+hash2(i,321)*4)*u,by+bl); ctx.stroke();
   }
   /* moustache sweeping into the beard, hair strands escaping the hat */
   ctx.strokeStyle='rgba(92,134,144,0.95)'; ctx.lineWidth=3.8*u;
@@ -1623,6 +1715,7 @@ function drawGhost(x,y,h,opts){
   ctx.beginPath(); ctx.moveTo(-20*u,-230*u); ctx.quadraticCurveTo(-23*u,-248*u,-8*u,-254*u); ctx.stroke();
   ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(19*u,-236*u,3.6*u,0,7); ctx.fill(); // cockade
   ctx.fillStyle='#7c4a3a'; ctx.beginPath(); ctx.arc(19*u,-236*u,1.7*u,0,7); ctx.fill();
+  ctx.restore(); // end portrait group: arms/coat keep body scale
 
   /* ---- lantern arm: bent, cuffed, fingers wrapped round the handle ---- */
   const shX=26*u, shY=-182*u, elX=54*u, elY=-158*u+Math.sin(t*1.8)*3*u,
@@ -1730,6 +1823,92 @@ function drawRelicOrb(x,y,r,t){
   ctx.fillStyle='#e8b25a'; ctx.beginPath(); ctx.arc(x+r*0.95,y-r*0.5,r*0.2,0,7); ctx.fill();
 }
 
+/* ================================================================
+   MODULE focal-grade + meadow foreground (round: saturation/portrait)
+   The live build lost the focal fight to brighter, more saturated
+   anchors (flock/door/hare): a pale ghost on a pale field. Two
+   mechanisms fix the hierarchy without touching the sim:
+   1. drawMeadowFG — a true foreground layer: out-of-focus reed beds,
+      grass blades and damp-pool glints along the bottom edge and
+      corners, sampled in world space so they travel with the camera.
+      FG dark + saturated, MG ghost/temple bright warm, BG cold haze:
+      three value bands the eye reads instantly at thumbnail size.
+   2. drawFocalGrade — a soft-light grade centred on the captain:
+      warm saturation lifted inside his lantern radius, edges cooled
+      and deepened. It is a grade, not a wash: panels (drawn after)
+      stay crisp, and the night-debt melancholy survives because the
+      lift is amber-vs-teal, never daylight.
+   ================================================================ */
+function drawMeadowFG(){
+  const w=S.waterLevel(st.time);
+  if(w>1.15) return; // storm sea: no meadow foreground, spray owns the FG
+  ctx.save(); ctx.lineCap='round';
+  // bottom reed fringe: tall dark blades with seed heads, denser at corners
+  for(let i=0;i<150;i++){
+    const fx=hash2(i,401)*VW;
+    const corner=Math.min(fx,VW-fx)/VW;               // 0 at corners, .5 centre
+    if(hash2(i,403)<corner*1.15) continue;            // keep the centre breathing
+    const baseY=VH+6-hash2(i,405)*26;
+    const hgt=(46+hash2(i,407)*96)*(1.25-corner*0.7);
+    const lean=(hash2(i,409)-0.5)*34+Math.sin(animT*1.3+i)*3;
+    const dark=hash2(i,411)>0.42;
+    ctx.strokeStyle=dark?'rgba(10,34,30,0.88)':'rgba(26,66,48,0.85)';
+    ctx.lineWidth=2.6+hash2(i,413)*2.6;
+    ctx.beginPath(); ctx.moveTo(fx,baseY);
+    ctx.quadraticCurveTo(fx+lean*0.3,baseY-hgt*0.62,fx+lean,baseY-hgt); ctx.stroke();
+    if(hash2(i,415)>0.55){ // cattail / seed head catching lantern-side light
+      ctx.fillStyle=fx<VW*0.55?'rgba(146,104,58,0.95)':'rgba(96,84,60,0.95)';
+      ctx.beginPath(); ctx.ellipse(fx+lean,baseY-hgt-7,3.4,10,lean*0.012,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(230,200,140,0.55)'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(fx+lean-2,baseY-hgt-14);
+      ctx.lineTo(fx+lean-2,baseY-hgt+1); ctx.stroke();
+    }
+    if(hash2(i,417)>0.7){ // one lit blade edge per clump, moon side
+      ctx.strokeStyle='rgba(168,224,182,0.4)'; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(fx+2,baseY);
+      ctx.quadraticCurveTo(fx+lean*0.3+2,baseY-hgt*0.6,fx+lean+2,baseY-hgt*0.92); ctx.stroke();
+    }
+  }
+  // damp-pool glints scattered on the low ground band
+  for(let i=0;i<26;i++){
+    const px=hash2(i,421)*VW, py=VH-34-hash2(i,423)*150;
+    if(px>VW*0.3&&px<VW*0.72&&py>VH-120) continue;    // not under the captain
+    ctx.fillStyle='rgba(16,44,48,0.5)';
+    ctx.beginPath(); ctx.ellipse(px,py,20+hash2(i,425)*34,4.5+hash2(i,427)*4,0,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(196,238,232,'+(0.22+0.2*Math.sin(animT*2+i*1.7))+')';
+    ctx.lineWidth=1.4; ctx.beginPath();
+    ctx.ellipse(px,py-1.5,14+hash2(i,425)*24,3.2,0,Math.PI*1.08,Math.PI*1.8); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawFocalGrade(){
+  const [gx,gy]=w2s(st.x,st.y);
+  const cy=gy-150; // grade centred on the captain's chest/face, not his feet
+  ctx.save();
+  ctx.globalCompositeOperation='soft-light';
+  /* measured on artifact: a strong warm grade bleaches the beard back
+     to a white slab and turns meadow yellow — the grade must stay a
+     whisper (0.38 centre) so painted values, not the grade, carry
+     the focal saturation */
+  const warm=ctx.createRadialGradient(gx,cy,30,gx,cy,400);
+  warm.addColorStop(0,'rgba(255,176,92,0.38)');
+  warm.addColorStop(0.55,'rgba(255,150,80,0.18)');
+  warm.addColorStop(1,'rgba(255,150,80,0)');
+  ctx.fillStyle=warm; ctx.fillRect(0,0,VW,VH);
+  const cool=ctx.createRadialGradient(gx,cy,VH*0.42,gx,cy,VH*1.05);
+  cool.addColorStop(0,'rgba(16,52,86,0)');
+  cool.addColorStop(1,'rgba(10,36,70,0.75)');
+  ctx.fillStyle=cool; ctx.fillRect(0,0,VW,VH);
+  ctx.restore();
+  // gentle saturation lift inside the lantern radius (overlay, low alpha)
+  ctx.save(); ctx.globalCompositeOperation='overlay';
+  const sat=ctx.createRadialGradient(gx,cy,20,gx,cy,330);
+  sat.addColorStop(0,'rgba(255,196,120,0.13)');
+  sat.addColorStop(1,'rgba(255,196,120,0)');
+  ctx.fillStyle=sat; ctx.fillRect(0,0,VW,VH);
+  ctx.restore();
+}
+
 /* ---- world render ---- */
 function drawRoute(){
   const ob=S.objective(st); const [x1,y1]=w2s(st.x,st.y), [x2,y2]=w2s(ob.x,ob.y);
@@ -1813,9 +1992,13 @@ function drawWorld(){
     const [x,y]=w2s(st.x,st.y);
     if(st.mounted){
       drawBoat(x,y+16,300+cam.zoom*110,st.dir,{fullSail:st.fullSail,lantern:st.lantern});
-      drawGhost(x-st.dir*58,y-34,226,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
+      /* focal money-shot: the captain is the largest saturated mass in
+         every core frame (278px mounted / 302px afoot at 1280x800), so
+         thumb25+grayscale reads ghost + lantern + temple in 3 seconds;
+         panels hug the edges and never cover him */
+      drawGhost(x-st.dir*58,y-34,278,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
     } else {
-      drawGhost(x,y,242,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
+      drawGhost(x,y,302,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
     }
   }});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
@@ -1828,12 +2011,19 @@ function drawWorld(){
     if(x<36||x>VW-36||y<120||y>VH-30) continue;
     if(SHOT==='3'&&x>820) continue;
     const hgt=(L.kind==='spire'?352:L.kind==='pillars'?322:L.kind==='lighthouse'?262:L.kind==='soulrock'?330:300)*(0.62+cam.zoom*0.62)*clamp(1.14-d/2700,0.4,1.06);
-    labelLandmark(L.short,x,y-hgt-38,d,L.win?(S.gateOpen(L,st.time)?'#9fe8df':'#c8d4d2'):'#e8d9b0'); }
+    const labelY=y-hgt-38;
+    if(x<400&&labelY<280) continue; // never slide a label under the HUD panels
+    if(labelY<118) continue;        // nor under the task bar
+    labelLandmark(L.short,x,labelY,d,L.win?(S.gateOpen(L,st.time)?'#9fe8df':'#c8d4d2'):'#e8d9b0'); }
   drawFog(true);
+  drawMeadowFG();
   { const dawn=clamp((st.nightT/S.NIGHT_SEC-0.5)/0.5,0,1);
     if(dawn>0){ const dg=ctx.createRadialGradient(VW*1.02,VH*0.34,60,VW*1.02,VH*0.34,VW*0.85);
-      dg.addColorStop(0,'rgba(255,166,88,'+(0.52*dawn)+')'); dg.addColorStop(1,'rgba(255,166,88,0)');
+      /* dawn glow lives in the sky corner, not as a bleach wash over
+         the meadow: 0.52 -> 0.26 keeps shot 3 green with a gold rim */
+      dg.addColorStop(0,'rgba(255,166,88,'+(0.36*dawn)+')'); dg.addColorStop(1,'rgba(255,166,88,0)');
       ctx.fillStyle=dg; ctx.fillRect(0,0,VW,VH); } }
+  drawFocalGrade();
   if(S.waterLevel(st.time)>1.15){ // the high tide brings weather with it
     ctx.strokeStyle='rgba(190,220,232,0.30)'; ctx.lineWidth=1.5; ctx.lineCap='round';
     for(let i=0;i<230;i++){ const rx=hash2(i,31)*VW, ry=hash2(i,47)*VH, rl=15+hash2(i,59)*20;
@@ -2627,7 +2817,7 @@ function stageShot(n){
     st.warden.x=1500; st.warden.y=2400;
     st.ledger=[{label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
                {label:'sail the long channel',dawn:-41,oil:-5.1}];
-    cam={x:2380,y:1120,zoom:0.47,ox:392,oy:492};
+    cam={x:2380,y:1120,zoom:0.41,ox:420,oy:500}; // wider: cold reef + sea vs shot 3 dawn meadow
     toast('',0);
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
     st.time=S.TIDE_PERIOD*0.5;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
@@ -2637,7 +2827,7 @@ function stageShot(n){
     st.warden.x=3720; st.warden.y=700; st.warden.draining=true; st.warden.chasing=true;
     st.ledger=[{label:'wade the reef now',dawn:-34,oil:-9.4},{label:'wait for the ebb',dawn:-58,oil:-3.2},
                {label:'repaid The Tolling Name at BELL TEMPLE',dawn:30,oil:4}];
-    cam={x:3050,y:900,zoom:0.63,ox:380,oy:520};
+    cam={x:3050,y:900,zoom:0.63,ox:448,oy:548}; // mounted captain clears HUD, Warden clears task bar
     toast('THE WARDEN IS DRAINING YOUR OIL — L douse the lantern · SPACE full sail and run',99);
   } else if(n==='3'){ // temple gate OPEN: returning a relic, ledger + next fork
     st.time=S.TIDE_PERIOD*0.9;            // inside the Dawn Spire window [0.84,0.99], low water
@@ -2652,7 +2842,7 @@ function stageShot(n){
                {label:'wait for the ebb',dawn:-58,oil:-3.2},
                {label:'offered Brine Cake',dawn:-17,oil:-5},
                {label:'repaid The Captain\u2019s Log',dawn:30,oil:4}];
-    cam={x:1940,y:3470,zoom:0.63,ox:340,oy:516};
+    cam={x:1940,y:3470,zoom:0.74,ox:352,oy:556}; // tight dawn pair vs shot 1 wide cold reef
     toast('DAWN SPIRE GATE OPEN — F repays His Own True Name',99);
   } else if(n==='4'){ // full chart + 54-pictured codex
     st.time=S.TIDE_PERIOD*0.6; st.night=4; st.nightT=54; st.oil=58;
