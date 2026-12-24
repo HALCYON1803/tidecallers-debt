@@ -354,11 +354,18 @@ function mixHex(a,b,t){ const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)), pb=
   return 'rgb('+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t)).join(',')+')'; }
 function drawSky(){
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.55)/0.45,0,1); // last stretch of night warms toward dawn
+  const storm=S.waterLevel(st.time)>1;                     // high tide brings the Warden's weather
   const g=ctx.createLinearGradient(0,0,0,150);
-  g.addColorStop(0,mixHex('#08182c','#1c2a4e',dawn));
-  g.addColorStop(0.55,mixHex('#11304a','#4a4460',dawn));
-  g.addColorStop(1,mixHex('#26586a','#c97a4a',dawn));
+  g.addColorStop(0,storm?'#030a16':mixHex('#08182c','#2a3560',dawn));
+  g.addColorStop(0.55,storm?'#0a1c30':mixHex('#11304a','#6a4a5e',dawn));
+  g.addColorStop(1,storm?'#12303e':mixHex('#26586a','#e08a4e',dawn));
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,150);
+  if(storm){ ctx.fillStyle='rgba(10,22,36,0.85)';          // torn storm cloud bank over the horizon
+    for(let i=0;i<9;i++){ const cx2=(i*173+((animT*9)%173))% (VW+200)-100;
+      ctx.beginPath(); ctx.ellipse(cx2,26+hash2(i,5)*44,120+hash2(i,9)*90,20+hash2(i,13)*16,0,0,7); ctx.fill(); } }
+  if(dawn>0.45){ const sg=ctx.createRadialGradient(VW*0.86,148,4,VW*0.86,148,300);
+    sg.addColorStop(0,'rgba(255,196,110,'+(0.55*dawn)+')'); sg.addColorStop(1,'rgba(255,150,80,0)');
+    ctx.fillStyle=sg; ctx.fillRect(0,0,VW,170); }
   const rnd=S.mulberry32(99);
   for(let i=0;i<84;i++){ const x=rnd()*VW,y=rnd()*105; ctx.globalAlpha=0.25+rnd()*0.65;
     ctx.fillStyle='#dfeef2'; ctx.fillRect(x,y,rnd()<0.12?2:1.2,rnd()<0.12?2:1.2); }
@@ -414,13 +421,18 @@ function terrainRGB(e,w,x,y,dawn){
     else c=w>1?RAMP.stormDeep:RAMP.deep;
     const glint=Math.max(0,n2-0.72)*0.55;        // moon glitter baked into the swell
     c=mix3(c,[196,228,232],glint*(d>0.5?1:0.4));
-  } else {                                       // bared land: height ramp
-    const sand=mix3(RAMP.wetSand,dawn>0.35?RAMP.dawnSand:RAMP.drySand,smooth01(-0.1,0.75,ee));
-    const grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
+  } else {                                       // bared land: height ramp + living patches
+    const sand=mix3(RAMP.wetSand,dawn>0.35?[206,168,108]:RAMP.drySand,smooth01(-0.1,0.75,ee));
+    let grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
+    grass=mix3(grass,[116,140,74],smooth01(0.58,0.8,n2)*0.65);      // sunlit meadow patches
+    grass=mix3(grass,[44,74,52],smooth01(0.62,0.85,1-n2)*0.6);      // damp hollows stay dark green
+    grass=mix3(grass,[128,118,78],smooth01(0.7,0.92,fbm(x*0.35+77,y*0.35+41))*0.5); // dry scrub
     const rock=mix3(RAMP.rock,RAMP.peak,smooth01(3.2,5.2,ee));
-    c=mix3(sand,grass,smooth01(0.42,1.15,ee+(n2-0.5)*0.7));
+    c=mix3(sand,grass,smooth01(0.18,0.72,ee+(n2-0.5)*0.85));
     c=mix3(c,rock,smooth01(2.35,3.5,ee+(n-0.5)*0.8));
-    if(ee<0.35) c=mix3(c,[96,110,92],(0.35-ee)*0.55);   // algae-dark reef stone
+    if(ee<0.35) c=mix3(c,[84,104,84],(0.35-ee)*0.6);   // algae-dark reef stone
+    const damp=smooth01(0.66,0.9,fbm(x*0.22+913,y*0.22+517));       // wet ground sheen near dawn
+    if(ee>0.3&&ee<1.6) c=mix3(c,[70,86,66],damp*0.45);
   }
   // foam lace exactly on the moving waterline
   const foam=Math.max(0,1-Math.abs(d)/0.06)*(0.4+0.5*n2);
@@ -428,9 +440,15 @@ function terrainRGB(e,w,x,y,dawn){
   // directional moonlight from the elevation slope (light from upper right)
   const slope=(S.world.elevation(x-46,y-30)-S.world.elevation(x+46,y+30));
   const li=clamp(1+slope*0.16,0.78,1.24);
-  // dawn warmth washes land, never the deep
-  const warm=dawn*(d>0.4?0.18:0.74);
-  return [clamp(c[0]*li+warm*46,0,255), clamp(c[1]*li+warm*20,0,255), clamp(c[2]*li-warm*26,0,255)];
+  // dawn warmth kisses the land gold but never bleaches it beige:
+  // green and damp patches must survive into the last hour of night
+  const warm=dawn*(d>0.4?0.14:0.42);
+  let r=c[0]*li+warm*52, gg=c[1]*li+warm*16, b=c[2]*li-warm*30;
+  /* four tide states, four places: storm high water drowns the palette
+     in ink-navy, bared low-tide reef glows pale teal and bone sand */
+  if(w>1){ r*=0.50; gg*=0.62; b=b*0.86+12; }
+  else if(w<-1.1&&dawn<0.3){ r=r*1.08+12; gg=gg*1.13+16; b=b*1.05+8; }
+  return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
 let terrainCache={key:'',cv:null};
 function drawTerrain(){
@@ -484,11 +502,27 @@ function drawTerrain(){
       ctx.strokeStyle='rgba(242,252,248,'+(0.34+0.3*Math.sin(animT*1.8+jx*0.04+jy*0.03))+')';
       ctx.lineWidth=2.2;
       ctx.beginPath(); ctx.ellipse(sx,sy,len*0.62,len*0.20,ang,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
-    } else if(e<2.5){ // wind-combed grass / sand dab
-      ctx.strokeStyle=e<0.8?'rgba(244,228,188,0.20)':'rgba(196,228,176,0.17)';
-      ctx.lineWidth=2.4+h1*2;
-      ctx.beginPath(); ctx.moveTo(sx,sy);
-      ctx.quadraticCurveTo(sx+len*0.4,sy-4,sx+len*0.8,sy-1); ctx.stroke();
+    } else if(e<2.5){ // living ground: grass tufts, pebbles, damp sheen, worn path stones
+      if(e<0.8){ ctx.strokeStyle='rgba(244,228,188,0.20)'; ctx.lineWidth=2.4+h1*2;
+        ctx.beginPath(); ctx.moveTo(sx,sy);
+        ctx.quadraticCurveTo(sx+len*0.4,sy-4,sx+len*0.8,sy-1); ctx.stroke(); }
+      else {
+        for(let k3=0;k3<5;k3++){ const tx2=sx+(hash2(gx+k3,gy)-0.5)*44, ty2=sy+(hash2(gy,gx+k3)-0.5)*16;
+          ctx.strokeStyle=k3%2?'rgba(172,220,150,0.42)':'rgba(52,92,58,0.5)';
+          ctx.lineWidth=1.8;
+          for(let b2=-1;b2<=1;b2++){ ctx.beginPath(); ctx.moveTo(tx2,ty2);
+            ctx.quadraticCurveTo(tx2+b2*3,ty2-6,tx2+b2*6+3,ty2-10-hash2(k3,gx)*5); ctx.stroke(); } }
+        if(h1>0.55){ ctx.fillStyle='rgba(196,200,192,0.5)';   // scattered pebbles with a lit top
+          for(let k3=0;k3<3;k3++){ const px2=sx+(hash2(gx*5+k3,gy)-0.5)*52, py2=sy+(hash2(gy*5,gx+k3)-0.5)*18;
+            ctx.beginPath(); ctx.ellipse(px2,py2,3.4+hash2(k3,gy)*3,2+hash2(k3,gx)*1.6,0,0,7); ctx.fill(); } }
+        if(h1<0.3){ ctx.fillStyle='rgba(40,66,58,0.30)';      // damp patch, darker than the meadow
+          ctx.beginPath(); ctx.ellipse(sx,sy,len*0.55,len*0.17,ang,0,7); ctx.fill();
+          ctx.strokeStyle='rgba(220,240,230,0.28)'; ctx.lineWidth=1.4;
+          ctx.beginPath(); ctx.ellipse(sx,sy-2,len*0.4,len*0.11,ang,Math.PI*1.1,Math.PI*1.7); ctx.stroke(); }
+        if(h1>0.86){ ctx.fillStyle='rgba(214,196,160,0.55)';  // worn stepping stones of an old path
+          for(let k3=0;k3<4;k3++){ ctx.beginPath();
+            ctx.ellipse(sx+k3*13-20,sy+Math.sin(k3*1.4+gx)*4,6.5,3.2,0.2,0,7); ctx.fill(); } }
+      }
     }
   }
   // moon path glittering down the water
@@ -545,29 +579,63 @@ function drawPineShape(g,x,y,s,seed){
     branch(x+lean*30*s,y-38*s,-2.7,24*s,2.4*s,2);
     return;
   }
-  if(kind===2){ /* broadleaf: clustered canopy dabs, lit top-right */
-    g.strokeStyle='#3a2c20'; g.lineWidth=5*s;
-    g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+lean*14*s,y-26*s,x+lean*24*s,y-44*s); g.stroke();
-    g.lineWidth=3*s;
-    g.beginPath(); g.moveTo(x+lean*16*s,y-32*s); g.lineTo(x-18*s,y-52*s);
-    g.moveTo(x+lean*20*s,y-38*s); g.lineTo(x+22*s,y-56*s); g.stroke();
-    const cx=x+lean*24*s, cy=y-62*s;
-    const dabs=[[-24,6,20],[0,-8,26],[24,4,21],[-12,-20,19],[13,-21,18],[0,8,22],[-30,-8,14],[31,-10,14]];
-    for(const [dx,dy,r] of dabs){
-      const gr=g.createRadialGradient(cx+(dx+6)*s,cy+(dy-7)*s,2,cx+dx*s,cy+dy*s,r*s);
-      gr.addColorStop(0,'#4d7550'); gr.addColorStop(0.6,'#33543a'); gr.addColorStop(1,'#1e3527');
-      g.fillStyle=gr; g.beginPath(); g.arc(cx+dx*s,cy+dy*s,r*s,0,7); g.fill();
-    }
-    g.fillStyle='rgba(214,238,196,0.5)';
-    for(let i=0;i<14;i++){ const a=hash2(seed,i)*6.28, rr2=hash2(i,seed)*30*s;
-      g.beginPath(); g.arc(cx+Math.cos(a)*rr2+7*s,cy+Math.sin(a)*rr2*0.6-12*s,1.8*s,0,7); g.fill(); }
+  if(kind===2){ /* broadleaf: one irregular wind-pruned canopy mass, never
+     a cluster of circles — jagged silhouette, sky holes, three value
+     planes (dark under-canopy, mid leaf, moonlit top-right rim) */
+    g.fillStyle='#2e2118'; g.beginPath();              // tapered trunk with root flare
+    g.moveTo(x-8*s,y); g.quadraticCurveTo(x-4.5*s,y-24*s,x+lean*16*s-3.4*s,y-46*s);
+    g.lineTo(x+lean*16*s+4.2*s,y-46*s); g.quadraticCurveTo(x+5.5*s,y-20*s,x+9*s,y);
+    g.quadraticCurveTo(x,y-3.6*s,x-8*s,y); g.closePath(); g.fill();
+    g.strokeStyle='rgba(216,192,152,0.45)'; g.lineWidth=1.8*s;   // bark light on the moon side
+    g.beginPath(); g.moveTo(x+5.6*s,y-3*s);
+    g.quadraticCurveTo(x+3.6*s,y-22*s,x+lean*16*s+3*s,y-42*s); g.stroke();
+    g.strokeStyle='#2e2118'; g.lineCap='round';        // limbs reaching into the canopy
+    for(const [ex,ey,w2] of [[-26,-58,3.4],[24,-62,3.2],[-6,-74,2.6],[34,-48,2.4],[-36,-44,2.2]]){
+      g.lineWidth=w2*s; g.beginPath(); g.moveTo(x+lean*14*s,y-38*s);
+      g.quadraticCurveTo(x+(ex*0.5+lean*8)*s,y+(ey+38)*0.55*s-30*s,x+ex*s,y+ey*s); g.stroke(); }
+    const cx=x+lean*20*s, cy=y-58*s;
+    const canopy=(scale,dy)=>{ g.beginPath();          // radius modulated per seed: bays + lobes
+      const N=22;
+      for(let i=0;i<=N;i++){ const a=i/N*Math.PI*2;
+        const mod=0.72+0.5*fbm(Math.cos(a)*120+seed*431,Math.sin(a)*120+seed*263)
+                  +(Math.sin(a*3+seed*20)>0.72?-0.16:0);   // wind bites on one side
+        const px=cx+Math.cos(a)*46*s*mod*scale, py=cy+dy*s+Math.sin(a)*30*s*mod*scale;
+        i?g.lineTo(px,py):g.moveTo(px,py); }
+      g.closePath(); };
+    canopy(1.04,5); g.fillStyle='#16281d'; g.fill();    // under-canopy shadow mass, offset down
+    const cg=g.createLinearGradient(cx-40*s,cy-34*s,cx+44*s,cy+26*s);
+    cg.addColorStop(0,'#2c4f36'); cg.addColorStop(0.55,'#3d6644'); cg.addColorStop(1,'#5d8452');
+    canopy(1,0); g.fillStyle=cg; g.fill();
+    g.save(); canopy(1,0); g.clip();
+    for(let i=0;i<46;i++){                              // leaf-cluster strokes, lit side denser
+      const lx=cx+(hash2(seed,i*3)-0.5)*82*s, ly=cy+(hash2(i,seed*5)-0.5)*52*s;
+      const lit=(lx-cx)/s+(cy-ly)/s>6;
+      g.strokeStyle=lit?'rgba(196,230,170,0.5)':'rgba(18,40,26,0.5)';
+      g.lineWidth=1.7*s; g.beginPath(); g.moveTo(lx,ly);
+      g.quadraticCurveTo(lx+4*s,ly-3*s,lx+(7+hash2(i,seed)*7)*s,ly-1*s); g.stroke(); }
+    g.globalCompositeOperation='destination-out';       // sky holes punched through the mass
+    for(let i=0;i<5;i++){ const hx=cx+(hash2(seed,i+31)-0.5)*62*s, hy=cy+(hash2(i+47,seed)-0.5)*36*s;
+      g.beginPath(); g.ellipse(hx,hy,(4+hash2(i,seed+3)*6)*s,(2.6+hash2(i,seed+7)*3.4)*s,hash2(i,seed)*3,0,7); g.fill(); }
+    g.globalCompositeOperation='source-over'; g.restore();
+    g.strokeStyle='rgba(214,240,196,0.55)'; g.lineWidth=2*s;  // moon rim along the top edge
+    g.beginPath();
+    for(let i=0;i<=10;i++){ const a=Math.PI*(1.08+i*0.085);
+      const mod=0.72+0.5*fbm(Math.cos(a)*120+seed*431,Math.sin(a)*120+seed*263);
+      const px=cx+Math.cos(a)*46*s*mod, py=cy+Math.sin(a)*30*s*mod;
+      i?g.lineTo(px,py):g.moveTo(px,py); }
+    g.stroke();
     return;
   }
   /* conifers: kind 0 wind-bent pine (asymmetric boughs), kind 3 tall spruce */
   const h=(kind===3?86:68)*s, bend=kind===3?lean*10*s:(0.24+lean)*44*s;
-  g.strokeStyle='#33261a'; g.lineWidth=4.6*s;
-  g.beginPath(); g.moveTo(x,y);
-  g.quadraticCurveTo(x+bend*0.3,y-h*0.5,x+bend,y-h*0.92); g.stroke();
+  g.fillStyle='#2b2016'; g.beginPath();                 // tapered trunk, root flare, bark shade side
+  g.moveTo(x-5.5*s,y); g.quadraticCurveTo(x+bend*0.3-2.6*s,y-h*0.5,x+bend-1.4*s,y-h*0.92);
+  g.lineTo(x+bend+1.8*s,y-h*0.92);
+  g.quadraticCurveTo(x+bend*0.3+3*s,y-h*0.45,x+6*s,y);
+  g.quadraticCurveTo(x,y-3.4*s,x-5.5*s,y); g.closePath(); g.fill();
+  g.strokeStyle='rgba(214,190,150,0.4)'; g.lineWidth=1.4*s;
+  g.beginPath(); g.moveTo(x+3.4*s,y-4*s);
+  g.quadraticCurveTo(x+bend*0.3+2.2*s,y-h*0.45,x+bend+1.2*s,y-h*0.8); g.stroke();
   const tiers=kind===3?6:4;
   for(let i=0;i<tiers;i++){
     const f=i/(tiers-1), ty=y-h*(0.26+f*0.66), tx=x+bend*(0.25+f*0.72);
@@ -587,6 +655,12 @@ function drawPineShape(g,x,y,s,seed){
       g.strokeStyle='rgba(168,214,170,0.38)'; g.lineWidth=1.3*s;  // needle light on the bough top
       g.beginPath(); g.moveTo(tx+side*reach*0.16,ty-h*0.16);
       g.quadraticCurveTo(tx+side*reach*0.66,ty-h*0.05,tx+side*reach*0.94,ty+droop*0.4); g.stroke();
+      for(let k2=0;k2<7;k2++){                                     // needle sprays hanging off the bough
+        const fx2=tx+side*reach*(0.24+k2*0.11), fy2=ty-h*0.10+droop*(0.14+k2*0.055);
+        g.strokeStyle=k2%2?'rgba(140,196,152,0.42)':'rgba(16,38,26,0.55)';
+        g.lineWidth=1.5*s; g.beginPath(); g.moveTo(fx2,fy2);
+        g.quadraticCurveTo(fx2+side*4*s,fy2+5*s,fx2+side*(2+hash2(seed,i*9+k2)*5)*s,fy2+(8+hash2(k2,seed)*5)*s);
+        g.stroke(); }
     }
   }
   g.fillStyle='#2c5138'; g.beginPath();   // leader tip
@@ -598,12 +672,12 @@ function drawPineShape(g,x,y,s,seed){
    drawImages do not. Four seed variants per kind keep shores unrepeated. */
 const treeSprites={};
 function drawPine(x,y,s,seed){
-  const kind=Math.floor(((seed*7.13)%1)*4), bucket=Math.floor(((seed*13.71)%1)*4);
+  const kind=Math.floor(((seed*7.13)%1)*4), bucket=Math.floor(((seed*13.71)%1)*8);
   const key=kind+':'+bucket;
   let sp=treeSprites[key];
   if(!sp){
     sp=document.createElement('canvas'); sp.width=sp.height=260;
-    let cand=(kind+bucket*4)/28+0.013;
+    let cand=(kind+bucket*4)/56+0.013;
     while(Math.floor(((cand*7.13)%1)*4)!==kind) cand+=0.0037;
     drawPineShape(sp.getContext('2d'),130,248,1.8,cand);
     treeSprites[key]=sp;
@@ -995,16 +1069,38 @@ function drawGhost(x,y,h,opts){
   const bodyG=ctx.createLinearGradient(-46*u,-196*u,52*u,-20*u);
   bodyG.addColorStop(0,'rgba(30,62,84,0.95)'); bodyG.addColorStop(0.55,'rgba(52,102,128,0.93)');
   bodyG.addColorStop(1,'rgba(96,152,168,0.90)');
+  /* sea-boots and breeches first: two legs break the bell silhouette,
+     so he reads as a captain standing, not a wizard robe with a face */
+  for(const s of [-1,1]){
+    const hipX=s*13*u, kneeX=s*17*u, ankX=s*19*u+Math.sin(t*1.8+s)*2*u;
+    ctx.strokeStyle='rgba(30,44,56,0.92)'; ctx.lineWidth=15*u; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(hipX,-104*u);
+    ctx.quadraticCurveTo(kneeX,-66*u,ankX,-26*u); ctx.stroke();
+    ctx.strokeStyle='rgba(150,196,204,0.35)'; ctx.lineWidth=3.4*u;   // wet sheen on the shin
+    ctx.beginPath(); ctx.moveTo(kneeX-4*u,-64*u); ctx.quadraticCurveTo(ankX-4*u,-44*u,ankX-3*u,-28*u); ctx.stroke();
+    ctx.fillStyle='rgba(16,20,24,0.95)'; ctx.beginPath();            // boot: cuff, foot, heel
+    ctx.moveTo((ankX/u-9)*u,-34*u); ctx.lineTo((ankX/u+9)*u,-34*u); ctx.lineTo((ankX/u+8)*u,-10*u);
+    ctx.quadraticCurveTo((ankX/u+20)*u,-8*u,(ankX/u+21)*u,-2*u);
+    ctx.lineTo((ankX/u-8)*u,-2*u); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(201,164,92,0.85)'; ctx.lineWidth=2.2*u;     // brass boot-top band
+    ctx.beginPath(); ctx.moveTo((ankX/u-9)*u,-33*u); ctx.lineTo((ankX/u+9)*u,-33*u); ctx.stroke();
+  }
   ctx.fillStyle=bodyG; ctx.beginPath();
-  ctx.moveTo(-24*u,-192*u);
-  ctx.quadraticCurveTo(-44*u,-178*u,-46*u,-138*u);
-  ctx.quadraticCurveTo(-47*u,-96*u,-52*u,-52*u);
-  for(let i=0;i<=7;i++){ const hx=(-52+i*15)*u;
-    const hy=(-16+((i%2)?12:-3)+Math.sin(t*2.7+i*1.6)*4.5)*u;
-    ctx.quadraticCurveTo(hx-7*u,2*u,hx,hy); }
-  ctx.quadraticCurveTo(52*u,-64*u,44*u,-120*u);
-  ctx.quadraticCurveTo(40*u,-168*u,24*u,-190*u);
-  ctx.quadraticCurveTo(0,-200*u,-24*u,-192*u); ctx.closePath(); ctx.fill();
+  ctx.moveTo(-27*u,-194*u);
+  ctx.quadraticCurveTo(-46*u,-182*u,-43*u,-140*u);   // broad shoulders, drawn-in waist
+  ctx.quadraticCurveTo(-41*u,-112*u,-36*u,-96*u);
+  ctx.quadraticCurveTo(-44*u,-58*u,-47*u,-30*u);     // coat skirt flares only below the hip
+  for(let i=0;i<=6;i++){ const hx=(-47+i*15.5)*u;
+    const hy=(-22+((i%2)?10:-4)+Math.sin(t*2.7+i*1.6)*4)*u;
+    ctx.quadraticCurveTo(hx-7*u,-4*u,hx,hy); }
+  ctx.quadraticCurveTo(45*u,-62*u,38*u,-98*u);
+  ctx.quadraticCurveTo(42*u,-140*u,40*u,-168*u);
+  ctx.quadraticCurveTo(36*u,-188*u,25*u,-192*u);
+  ctx.quadraticCurveTo(0,-202*u,-27*u,-194*u); ctx.closePath(); ctx.fill();
+  /* open coat front: a dark V of shadow between the skirts, legs inside it */
+  ctx.fillStyle='rgba(6,18,28,0.72)'; ctx.beginPath();
+  ctx.moveTo(-8*u,-100*u); ctx.lineTo(10*u,-100*u); ctx.lineTo(24*u,-24*u);
+  ctx.quadraticCurveTo(2*u,-12*u,-20*u,-22*u); ctx.closePath(); ctx.fill();
   /* cloth texture: hatch strokes clipped inside the coat, following its fall */
   ctx.save(); ctx.clip();
   ctx.lineCap='round';
@@ -1073,36 +1169,69 @@ function drawGhost(x,y,h,opts){
   ctx.quadraticCurveTo(-42*u,-188*u+Math.sin(t*3.0)*5*u,-62*u,-166*u+Math.sin(t*2.6)*8*u); ctx.stroke();
 
   /* ---- the head: long, sunken, unmistakably a dead captain ---- */
-  const headG=ctx.createRadialGradient(-7*u,-222*u,4*u,2*u,-210*u,34*u);
-  headG.addColorStop(0,'rgba(240,250,247,0.98)'); headG.addColorStop(0.62,'rgba(203,230,230,0.95)');
-  headG.addColorStop(1,'rgba(146,190,200,0.90)');
-  ctx.fillStyle=headG; ctx.beginPath();           // skull narrowing to a pointed jaw
-  ctx.moveTo(-16*u,-228*u);
-  ctx.quadraticCurveTo(-19*u,-206*u,-13*u,-194*u);
-  ctx.quadraticCurveTo(-8*u,-183*u,1*u,-180*u);
-  ctx.quadraticCurveTo(11*u,-183*u,15*u,-195*u);
-  ctx.quadraticCurveTo(19*u,-208*u,16*u,-228*u);
-  ctx.quadraticCurveTo(0,-238*u,-16*u,-228*u); ctx.closePath(); ctx.fill();
-  /* cheek hollows + temple shade: the drowned look */
-  ctx.fillStyle='rgba(96,138,150,0.40)';
+  /* painterly value planes, not a pale oval: moonlit forehead plane,
+     lantern-warm cheek plane, cold jaw plane, all clipped to a long skull */
+  const skull=()=>{ ctx.beginPath();
+    ctx.moveTo(-17*u,-230*u);
+    ctx.quadraticCurveTo(-21*u,-210*u,-16*u,-196*u);   // temple into cheekbone
+    ctx.quadraticCurveTo(-12*u,-184*u,-4*u,-178*u);    // hollow cheek to jaw angle
+    ctx.quadraticCurveTo(2*u,-175*u,8*u,-179*u);       // chin, off-centre like a real face
+    ctx.quadraticCurveTo(15*u,-185*u,17*u,-197*u);
+    ctx.quadraticCurveTo(20*u,-212*u,17*u,-230*u);
+    ctx.quadraticCurveTo(0,-240*u,-17*u,-230*u); ctx.closePath(); };
+  const headG=ctx.createLinearGradient(-20*u,-238*u,20*u,-178*u);
+  headG.addColorStop(0,'rgba(226,242,240,0.97)'); headG.addColorStop(0.45,'rgba(176,210,212,0.95)');
+  headG.addColorStop(0.78,'rgba(120,164,176,0.93)'); headG.addColorStop(1,'rgba(88,130,146,0.92)');
+  ctx.fillStyle=headG; skull(); ctx.fill();
+  ctx.save(); skull(); ctx.clip();
+  ctx.fillStyle='rgba(255,196,120,0.20)'; ctx.beginPath();   // lantern warmth on the near cheek
+  ctx.ellipse(13*u,-200*u,10*u,17*u,0.25,0,7); ctx.fill();
+  ctx.fillStyle='rgba(42,80,98,0.58)'; ctx.beginPath();     // cold shade swallowing the far side
+  ctx.ellipse(-16*u,-206*u,9.5*u,23*u,-0.15,0,7); ctx.fill();
+  ctx.fillStyle='rgba(60,102,118,0.40)'; ctx.beginPath();   // jaw plane turns away from the lantern
+  ctx.ellipse(4*u,-181*u,13*u,6*u,0.12,0,7); ctx.fill();
+  ctx.fillStyle='rgba(70,112,128,0.45)';                     // cheek hollows under the bones
   for(const s of [-1,1]){ ctx.beginPath();
-    ctx.ellipse(s*11*u,-200*u,5.5*u,9*u,s*0.25,0,7); ctx.fill(); }
-  ctx.fillStyle='rgba(70,108,124,0.35)'; ctx.beginPath();
-  ctx.ellipse(13*u,-214*u,6*u,13*u,0.2,0,7); ctx.fill();      // lantern-side shade plane
-  /* heavy brow ridge over deep sockets; eyes are cold lights, not dots */
-  ctx.strokeStyle='rgba(88,126,140,0.95)'; ctx.lineWidth=3.4*u; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(-14*u,-219*u); ctx.quadraticCurveTo(-6*u,-223*u,1*u,-220*u);
-  ctx.quadraticCurveTo(8*u,-223*u,15*u,-219*u); ctx.stroke();
+    ctx.ellipse(s*11*u,-196*u,5*u,8.5*u,s*0.3,0,7); ctx.fill(); }
+  ctx.fillStyle='rgba(240,250,246,0.55)'; ctx.beginPath();   // cheekbone + brow highlights
+  for(const s of [-1,1]){ ctx.beginPath();
+    ctx.ellipse(s*11.5*u,-205*u,4.6*u,2.6*u,s*0.35,0,7); ctx.fill(); }
+  for(let i=0;i<26;i++){                                      // skin texture: salt-pitted dabs
+    const hx=(-17+hash2(i,71)*34)*u, hy=(-236+hash2(i,73)*56)*u;
+    ctx.strokeStyle=hash2(i,79)>0.5?'rgba(238,250,246,0.16)':'rgba(60,100,116,0.18)';
+    ctx.lineWidth=1.3*u; ctx.beginPath(); ctx.moveTo(hx,hy);
+    ctx.lineTo(hx+(hash2(i,83)-0.5)*7*u,hy+3.5*u); ctx.stroke(); }
+  ctx.restore();
+  /* heavy brow ridge over deep sockets; almond eyes, lid covering the
+     top third of a dark teal iris — a gaze, never two white dots */
+  ctx.strokeStyle='rgba(64,104,120,0.95)'; ctx.lineWidth=4*u; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-15*u,-220*u); ctx.quadraticCurveTo(-7*u,-224.5*u,0,-221.5*u);
+  ctx.quadraticCurveTo(8*u,-224.5*u,16*u,-220*u); ctx.stroke();
+  ctx.strokeStyle='rgba(230,244,240,0.5)'; ctx.lineWidth=1.6*u;
+  ctx.beginPath(); ctx.moveTo(-14*u,-222.5*u); ctx.quadraticCurveTo(-7*u,-226*u,0,-223.5*u);
+  ctx.quadraticCurveTo(8*u,-226*u,15*u,-222.5*u); ctx.stroke();
   for(const s of [-1,1]){
-    const ex=s*7.5*u, ey=-213*u;
-    ctx.fillStyle='rgba(10,32,44,0.92)'; ctx.beginPath();     // socket
-    ctx.ellipse(ex,ey,6.2*u,5.0*u,s*0.18,0,7); ctx.fill();
-    ctx.fillStyle='rgba(46,92,108,0.85)'; ctx.beginPath();    // upper lid shadow
-    ctx.ellipse(ex,ey-2.2*u,5.6*u,2.6*u,s*0.18,Math.PI,0); ctx.fill();
-    const ig=ctx.createRadialGradient(ex+1.6*u,ey,0.4*u,ex+1.6*u,ey,3.4*u);
-    ig.addColorStop(0,'#eafffa'); ig.addColorStop(0.45,'#9fe8df'); ig.addColorStop(1,'rgba(80,180,190,0.15)');
-    ctx.fillStyle=ig; ctx.beginPath(); ctx.arc(ex+1.6*u,ey,3.8*u,0,7); ctx.fill();  // iris toward the route
-    ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(ex+2.4*u,ey-1.3*u,1.05*u,0,7); ctx.fill(); // catchlight
+    const ex=s*8*u, ey=-213.5*u;
+    ctx.fillStyle='rgba(8,26,38,0.94)'; ctx.beginPath();     // socket shadow, almond-shaped
+    ctx.moveTo(ex-6.4*u,ey+0.5*u);
+    ctx.quadraticCurveTo(ex,ey-5.6*u,ex+6.4*u,ey+0.5*u);
+    ctx.quadraticCurveTo(ex,ey+4.6*u,ex-6.4*u,ey+0.5*u); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    const ig=ctx.createRadialGradient(ex+2*u,ey+0.6*u,0.4*u,ex+2*u,ey+0.6*u,4.2*u);
+    ig.addColorStop(0,'#c9f2e8'); ig.addColorStop(0.4,'#4fa8a8'); ig.addColorStop(1,'#123c46');
+    ctx.fillStyle=ig; ctx.beginPath(); ctx.arc(ex+2*u,ey+0.8*u,4.3*u,0,7); ctx.fill(); // iris toward the route
+    ctx.fillStyle='#04141c'; ctx.beginPath(); ctx.arc(ex+2*u,ey+0.8*u,1.9*u,0,7); ctx.fill(); // pupil
+    ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.beginPath();
+    ctx.arc(ex+3.2*u,ey-0.8*u,1.0*u,0,7); ctx.fill();        // catchlight
+    ctx.fillStyle='rgba(120,164,176,0.96)'; ctx.beginPath(); // upper lid covers the top third
+    ctx.ellipse(ex,ey-4.4*u,7*u,3.4*u,s*0.10,0,7); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(40,76,92,0.9)'; ctx.lineWidth=1.7*u; // lid line + lower lid bag
+    ctx.beginPath(); ctx.moveTo(ex-6.4*u,ey+0.5*u);
+    ctx.quadraticCurveTo(ex,ey-4.8*u,ex+6.4*u,ey+0.5*u); ctx.stroke();
+    ctx.strokeStyle='rgba(90,130,144,0.55)'; ctx.lineWidth=1.3*u;
+    ctx.beginPath(); ctx.moveTo(ex-5*u,ey+4.4*u);
+    ctx.quadraticCurveTo(ex,ey+6.8*u,ex+5.4*u,ey+4.2*u); ctx.stroke();
   }
   /* long nose shadow, nasolabial lines, a mouth that has not spoken in 47 years */
   ctx.strokeStyle='rgba(92,132,146,0.9)'; ctx.lineWidth=2.1*u;
@@ -1113,21 +1242,25 @@ function drawGhost(x,y,h,opts){
     ctx.moveTo(s*5*u,-196*u); ctx.quadraticCurveTo(s*9*u,-191*u,s*8*u,-186*u); ctx.stroke(); }
   ctx.strokeStyle='rgba(52,84,98,0.95)'; ctx.lineWidth=2.3*u;
   ctx.beginPath(); ctx.moveTo(-6*u,-188*u); ctx.quadraticCurveTo(0,-186.4*u,7*u,-188.6*u); ctx.stroke();
-  /* beard: thirty separate salt-stiff strands in three value layers */
+  /* beard: dark-rooted strands with real gaps between them — three value
+     layers (deep teal shadow, slate mid, few pale tips), forked and
+     uneven, ending at the chest. Never a white waterfall slab. */
   for(let layer=0;layer<3;layer++){
-    ctx.strokeStyle=['rgba(104,146,156,0.72)','rgba(152,192,196,0.85)','rgba(198,226,226,0.92)'][layer];
-    for(let i=0;i<11;i++){
-      const bx=(-11.5+i*2.35+(layer-1)*1.4)*u, by=(-189+Math.abs(i-5)*1.2)*u;
-      const bl=(30+hash2(i,layer*7+3)*26-Math.abs(i-5)*3.2)*u;
-      ctx.lineWidth=(2.6-layer*0.55)*u;
+    ctx.strokeStyle=['rgba(18,42,54,0.95)','rgba(52,90,104,0.94)','rgba(110,150,156,0.82)'][layer];
+    for(let i=0;i<13;i++){
+      if(layer===2&&i%2===0) continue;                 // pale tips are sparse, gaps show coat
+      const bx=(-13+i*2.2+(layer-1)*1.1)*u, by=(-190+Math.abs(i-6)*1.5)*u;
+      const bl=(24+hash2(i,layer*7+3)*22-Math.abs(i-6)*2.6)*u;
+      const fork=(i<6?-1:1)*(2+hash2(i,layer+9)*5)*u;  // strands part around the waistcoat
+      ctx.lineWidth=(3.9-layer*1.1)*u;
       ctx.beginPath(); ctx.moveTo(bx,by);
-      ctx.quadraticCurveTo(bx+(Math.sin(t*2.1+i*1.3+layer)*4+(i-5)*1.1)*u,by+bl*0.55,
-                           bx+(Math.sin(t*1.7+i+layer*2)*6+(i-5)*2.2)*u,by+bl);
+      ctx.quadraticCurveTo(bx+(Math.sin(t*2.1+i*1.3+layer)*3.4+fork*0.4/u)*u,by+bl*0.52,
+                           bx+fork+Math.sin(t*1.7+i+layer*2)*4.5*u,by+bl);
       ctx.stroke();
     }
   }
   /* moustache sweeping into the beard, hair strands escaping the hat */
-  ctx.strokeStyle='rgba(214,236,236,0.95)'; ctx.lineWidth=3.6*u;
+  ctx.strokeStyle='rgba(92,134,144,0.95)'; ctx.lineWidth=3.8*u;
   for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(s*1*u,-190*u);
     ctx.quadraticCurveTo(s*9*u,-193*u,s*15*u,-186*u); ctx.stroke(); }
   ctx.lineWidth=2.2*u; ctx.strokeStyle='rgba(160,198,204,0.85)';
@@ -1137,21 +1270,29 @@ function drawGhost(x,y,h,opts){
   /* captain's tricorn: brim cocked up at the sides, gold braid, cockade */
   const hatG=ctx.createLinearGradient(-26*u,-246*u,26*u,-218*u);
   hatG.addColorStop(0,'#2e506e'); hatG.addColorStop(0.55,'#1a324a'); hatG.addColorStop(1,'#0d1f30');
-  ctx.fillStyle=hatG; ctx.beginPath();
-  ctx.moveTo(-21*u,-224*u); ctx.quadraticCurveTo(-24*u,-244*u,-6*u,-248*u);
-  ctx.quadraticCurveTo(14*u,-250*u,21*u,-238*u); ctx.quadraticCurveTo(24*u,-230*u,21*u,-224*u);
+  ctx.fillStyle=hatG; ctx.beginPath();                            // tall dented crown, worn at a rake
+  ctx.moveTo(-20*u,-224*u); ctx.quadraticCurveTo(-23*u,-248*u,-8*u,-254*u);
+  ctx.quadraticCurveTo(2*u,-249*u,10*u,-253*u);                  // crown crease
+  ctx.quadraticCurveTo(22*u,-250*u,22*u,-236*u); ctx.quadraticCurveTo(22*u,-229*u,20*u,-224*u);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#c9a45c'; ctx.fillRect(-21*u,-230*u,42*u,5*u);   // gold band
-  ctx.fillStyle='#132a3e'; ctx.beginPath();                        // brim, turned up fore and aft
-  ctx.moveTo(-40*u,-232*u); ctx.quadraticCurveTo(-24*u,-218*u,0,-220*u);
-  ctx.quadraticCurveTo(26*u,-218*u,41*u,-234*u);
-  ctx.quadraticCurveTo(28*u,-226*u,12*u,-226*u); ctx.lineTo(-14*u,-226*u);
-  ctx.quadraticCurveTo(-30*u,-226*u,-40*u,-232*u); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(190,226,232,0.16)'; ctx.lineWidth=3.2*u; // one soft felt sheen, no pinstripes
+  ctx.beginPath(); ctx.moveTo(-13*u,-248*u);
+  ctx.quadraticCurveTo(-6*u,-242*u,-4*u,-233*u); ctx.stroke();
+  ctx.fillStyle='rgba(6,16,26,0.45)'; ctx.beginPath();           // crown crease shadow
+  ctx.ellipse(1*u,-250*u,9*u,3.4*u,-0.08,0,7); ctx.fill();
+  ctx.fillStyle='#8a6a34'; ctx.beginPath();                       // tarnished band, following the rake
+  ctx.moveTo(-21*u,-231*u); ctx.quadraticCurveTo(0,-227*u,21*u,-230*u);
+  ctx.lineTo(21*u,-224*u); ctx.quadraticCurveTo(0,-221*u,-21*u,-225*u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#132a3e'; ctx.beginPath();                        // brim cocked high aft, low over the brow
+  ctx.moveTo(-42*u,-238*u); ctx.quadraticCurveTo(-26*u,-219*u,-2*u,-220.5*u);
+  ctx.quadraticCurveTo(24*u,-219*u,40*u,-230*u);
+  ctx.quadraticCurveTo(27*u,-224*u,12*u,-225*u); ctx.lineTo(-14*u,-225*u);
+  ctx.quadraticCurveTo(-32*u,-225*u,-42*u,-238*u); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(201,164,92,0.95)'; ctx.lineWidth=2*u;     // braid along the brim edge
-  ctx.beginPath(); ctx.moveTo(-40*u,-232*u); ctx.quadraticCurveTo(-24*u,-218*u,0,-220*u);
-  ctx.quadraticCurveTo(26*u,-218*u,41*u,-234*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-42*u,-238*u); ctx.quadraticCurveTo(-26*u,-219*u,-2*u,-220.5*u);
+  ctx.quadraticCurveTo(24*u,-219*u,40*u,-230*u); ctx.stroke();
   ctx.strokeStyle='rgba(205,240,244,0.65)'; ctx.lineWidth=1.8*u;  // moon rim on the crown
-  ctx.beginPath(); ctx.moveTo(-21*u,-230*u); ctx.quadraticCurveTo(-23*u,-245*u,-6*u,-248*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-20*u,-230*u); ctx.quadraticCurveTo(-23*u,-248*u,-8*u,-254*u); ctx.stroke();
   ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(19*u,-236*u,3.6*u,0,7); ctx.fill(); // cockade
   ctx.fillStyle='#7c4a3a'; ctx.beginPath(); ctx.arc(19*u,-236*u,1.7*u,0,7); ctx.fill();
 
@@ -1659,14 +1800,24 @@ function drawCodexIcon(e,x,y,s,owned){
    stacked, and the codex cells are poster-sized — icon, name, and the
    price in oil + dawn-minutes large enough to read at thumbnail. */
 function islePath(cx,cy,rx,ry,rot,seed,scale){
+  /* a coastline, not an ellipse: two noise octaves bite bays into the
+     shore and throw rocky points out of it; the same seed at every scale
+     keeps reef halo, sand rim and green heart nested like real shallows */
   ctx.beginPath();
-  const N=16;
+  const N=30;
   for(let i=0;i<=N;i++){
     const a=i/N*Math.PI*2;
-    const mod=0.74+0.42*fbm(Math.cos(a)*90+seed*371,Math.sin(a)*90+seed*197);
+    let mod=0.58+0.62*fbm(Math.cos(a)*150+seed*371,Math.sin(a)*150+seed*197)
+               +0.22*(fbm(Math.cos(a)*420+seed*97,Math.sin(a)*420+seed*53)-0.5);
+    if(Math.sin(a*2+seed*13.7)>0.86) mod*=0.72;        // a bay cut deep on one bearing
+    if(Math.cos(a*3-seed*7.1)>0.9) mod*=1.22;          // a headland thrown out on another
     const px=Math.cos(a)*rx*mod*scale, py=Math.sin(a)*ry*mod*scale;
     const qx=cx+px*Math.cos(rot)-py*Math.sin(rot), qy=cy+px*Math.sin(rot)+py*Math.cos(rot);
-    i?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy);
+    if(i===0) ctx.moveTo(qx,qy);
+    else { const pa=(i-0.5)/N*Math.PI*2;               // smooth through midpoints, no polygon corners
+      const mx2=cx+Math.cos(pa)*rx*mod*scale*Math.cos(rot)-Math.sin(pa)*ry*mod*scale*Math.sin(rot);
+      const my2=cy+Math.cos(pa)*rx*mod*scale*Math.sin(rot)+Math.sin(pa)*ry*mod*scale*Math.cos(rot);
+      ctx.quadraticCurveTo(mx2,my2,qx,qy); }
   }
   ctx.closePath();
 }
@@ -1684,7 +1835,7 @@ function chartLabel(str,cx,cy,fg,border,bounds){
 }
 function drawChartScreen(){
   const g=ctx.createLinearGradient(0,0,VW,VH);   // parchment-dark, warm against the cold shots
-  g.addColorStop(0,'#6e4f26'); g.addColorStop(0.5,'#54401f'); g.addColorStop(1,'#2c2c1c');
+  g.addColorStop(0,'#96702f'); g.addColorStop(0.5,'#7a5a28'); g.addColorStop(1,'#4a3d1e');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
   tileTexture(TEX.sand,0,0,VW,VH,0.20,0,0);
   text("THE TIDE CHART — what the sea has shown you",26,42,25,'#ffe2a0','left','700');
@@ -1719,8 +1870,23 @@ function drawChartScreen(){
     ig.addColorStop(0,seen?'#63915e':'rgba(90,116,100,0.55)');
     ig.addColorStop(1,seen?'#2f5238':'rgba(60,84,74,0.55)');
     ctx.fillStyle=ig; ctx.fill();
+    if(seen&&rx>13){ ctx.save();                                // forest texture inside the heart:
+      islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,0.86); ctx.clip();   // canopy dabs + a pale clearing,
+      const trees=Math.min(46,Math.floor(rx*ry/38));            // denser on the big isles
+      for(let ti=0;ti<trees;ti++){
+        const tx3=cx+(hash2(idx*31+ti,7)-0.5)*rx*1.5, ty3=cy+(hash2(11,idx*17+ti)-0.5)*ry*1.5;
+        ctx.fillStyle=ti%3?'rgba(24,54,34,0.75)':'rgba(126,168,104,0.7)';
+        ctx.beginPath(); ctx.arc(tx3,ty3,2.2+hash2(ti,idx)*2.6,0,7); ctx.fill(); }
+      ctx.fillStyle='rgba(214,196,148,0.5)'; ctx.beginPath();
+      ctx.ellipse(cx+rx*0.24,cy+ry*0.18,rx*0.2,ry*0.16,s.rot,0,7); ctx.fill();
+      ctx.restore(); }
     ctx.strokeStyle='rgba(240,246,230,0.5)'; ctx.lineWidth=1.1;    // foam edge
     islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,1.0); ctx.stroke();
+    ctx.strokeStyle='rgba(120,110,96,0.65)'; ctx.lineWidth=1.6;    // rocky points on the rim
+    for(let rp=0;rp<4;rp++){ const a2=hash2(idx*13+rp,3)*6.28;
+      const px3=cx+Math.cos(a2)*rx*0.92, py3=cy+Math.sin(a2)*ry*0.92;
+      ctx.beginPath(); ctx.moveTo(px3-4,py3+2); ctx.lineTo(px3,py3-4-hash2(rp,idx)*3);
+      ctx.lineTo(px3+4.5,py3+2); ctx.stroke(); }
   });
   const ob=S.objective(st);
   ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.8; ctx.setLineDash([8,7]);
@@ -1805,17 +1971,18 @@ function drawChartScreen(){
     rr(x+2,y+2,cw-4,chh-4,8); ctx.fill();
     ctx.strokeStyle=owned?'rgba(255,214,130,0.95)':'rgba(196,172,116,0.42)'; ctx.lineWidth=owned?2:1.1;
     rr(x+2,y+2,cw-4,chh-4,8); ctx.stroke();
-    drawCodexIcon(e,x+21,y+24,0.78,owned);
+    drawCodexIcon(e,x+20,y+21,0.72,owned);
     const short=e.name.replace(' Fragment','').replace(' Offering','');
-    ctx.font='700 11px system-ui,sans-serif'; ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
+    ctx.font='700 10.5px system-ui,sans-serif'; ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
     const words=short.split(' '); let l1='',l2='';
-    for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-46)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
-    ctx.fillText(l1,x+40,y+19); if(l2)ctx.fillText(l2,x+40,y+33);
-    /* poster price: dawn-minutes big, oil beside it, readable at thumb25 */
-    text('−'+e.dawn+'m',x+9,y+55,19,'#ffd682','left','800','system-ui,sans-serif');
-    ctx.font='800 19px system-ui,sans-serif';
+    for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-42)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
+    ctx.fillText(l1,x+38,y+16); if(l2)ctx.fillText(l2,x+38,y+29);
+    /* poster price: dawn-minutes at 23px is the cell's headline, oil is
+       the footnote — the number must survive thumb25, the name need not */
+    text('−'+e.dawn+'m',x+8,y+57,23,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.font='800 23px system-ui,sans-serif';
     const pw=ctx.measureText('−'+e.dawn+'m').width;
-    text(e.oil+' oil',x+13+pw,y+55,13.5,'#ffb84d','left','800','system-ui,sans-serif');
+    text(e.oil+' oil',x+12+pw,y+57,12.5,'#ffb84d','left','800','system-ui,sans-serif');
     if(owned) text('✓',x+cw-11,y+17,13,'#9fe8df','center','800','system-ui,sans-serif');
   });
   const c=S.claimed(), sy=cy0+9*chh+16;
