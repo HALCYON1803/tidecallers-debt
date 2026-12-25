@@ -517,5 +517,34 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(vil && /outer harbour/.test(vil.berth), 'berths: village berths at the outer harbour quay (east isle)');
 }
 
+// permanence: banked dawn-min + paid roads + walkers on the road curve
+{
+  const paidState = n => { const s = S.newState(); s.returned = n;
+    s.relics.forEach((r, i) => r.state = i < n ? 'returned' : 'lost'); return s; };
+  const banked = [0, 1, 3, 6].map(n => S.permanence(paidState(n), 0).bankedDawnMin);
+  ok(JSON.stringify(banked) === '[0,30,90,180]',
+    'permanence: bankedDawnMin 0/30/90/180 for paid 0/1/3/6 (' + banked.join('/') + ')');
+  const p3 = S.permanence(paidState(3), 7.3);
+  ok(p3.paidCount === 3 && p3.roads.length === 3 && p3.perRoad === 30 &&
+     p3.roads.every(r => r.to.x === 1180 && r.to.y === 3180 && r.length > 400 && r.bankedDawnMin === 30),
+    'permanence: paidRoads count = paid, every road runs temple -> fishing village (' +
+    p3.roads.map(r => r.temple + ' ' + r.length + 'm').join(' · ') + ')');
+  ok(p3.walkers.length === 9 && p3.walkers.every(w => w.lantern && w.u > 0 && w.u < 1),
+    'permanence: 3 lantern walkers per paid road (' + p3.walkers.length + ' on 3 roads)');
+  const onRoad = p3.walkers.every(w => { const road = p3.roads.find(r => r.templeId === w.templeId);
+    const q = S.roadPoint(road, w.u); return Math.hypot(q.x - w.x, q.y - w.y) < 0.01; });
+  ok(onRoad, 'permanence: every walker lies exactly on its road curve');
+  const later = S.permanence(paidState(3), 7.3 + 20);
+  const moved = p3.walkers.every((w, i) => Math.hypot(later.walkers[i].x - w.x, later.walkers[i].y - w.y) > 100);
+  ok(moved, 'permanence: walker positions move with time (+20s shifts every walker >100m along the road)');
+  const p0 = S.permanence(paidState(0), 7.3);
+  ok(p0.roads.length === 0 && p0.walkers.length === 0 && p0.bankedDawnMin === 0,
+    'permanence: unpaid state has no roads, no walkers, nothing banked');
+  const p6 = S.permanence(paidState(6), 3);
+  ok(p6.roads.length === 6 && p6.walkers.length === 18 &&
+     new Set(p6.roads.map(r => r.templeId)).size === 6,
+    'permanence: all six repaid = six distinct lit roads, 18 walkers');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

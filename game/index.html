@@ -669,6 +669,42 @@ const TIDE = (() => {
       wardenBarred:true,
       sanctuaryCostDawnMin:gw.open?Math.round(gw.closesIn*DAWN_MIN_PER_SEC):0 };
   }
+  /* ---- MODULE permanence: a repaid debt changes the world for good ----
+     Each returned relic banks +30 dawn-minutes (the same +30 the ledger
+     credits) AND paves a lamp-lit road from that temple to the fishing
+     village that stays open at every tide. Villagers walk it with
+     lanterns, their positions a pure function of time on the road's own
+     curve — the consequence is geography and traffic, not a HUD pill.
+     The world render, the chart and the ledger poster all read this one
+     function, so the banked number can never disagree between shots. */
+  const BANKED_PER_ROAD = 30;
+  function roadPoint(road, u){
+    const v = 1 - u;
+    return { x: v*v*road.from.x + 2*v*u*road.ctrl.x + u*u*road.to.x,
+             y: v*v*road.from.y + 2*v*u*road.ctrl.y + u*u*road.to.y };
+  }
+  function permanence(st, tSec){
+    const t = tSec || 0;
+    const village = PLACES[2]; // FISHING VILLAGE: every paid road runs home to it
+    const roads = [], walkers = [];
+    for (const T of TEMPLES){
+      if (!st.relics[T.id] || st.relics[T.id].state !== 'returned') continue;
+      const from = { x:T.x, y:T.y }, to = { x:village.x, y:village.y };
+      const len = dist(from.x, from.y, to.x, to.y) || 1;
+      const px = -(to.y - from.y) / len, py = (to.x - from.x) / len; // road bends off the straight sea-line
+      const road = { templeId:T.id, temple:T.short, from, to,
+        ctrl:{ x:(from.x+to.x)/2 + px*190, y:(from.y+to.y)/2 + py*190 },
+        length:Math.round(len), bankedDawnMin:BANKED_PER_ROAD, lamps:9 };
+      roads.push(road);
+      for (let i=0;i<3;i++){ // three lantern walkers per road, spaced along it, moving with t
+        const u = Math.round((((0.29 + i*0.13 + t*22/len) % 1 + 1) % 1) * 1000) / 1000;
+        const p = roadPoint(road, u); // point from the rounded u: walker lies exactly on the curve
+        walkers.push({ templeId:T.id, u, x:p.x, y:p.y, lantern:true });
+      }
+    }
+    return { paidCount:roads.length, perRoad:BANKED_PER_ROAD,
+      bankedDawnMin:roads.length * BANKED_PER_ROAD, roads, walkers };
+  }
   /* ---- MODULE warden-memory: what the black brig remembers ----
      The chart and the interior both read this: thefts, the last
      relic taken, how strong the lantern scent ever got, and how
@@ -894,7 +930,7 @@ const TIDE = (() => {
     forkOptions,ledgerTotals,grade,claimed,newState,objective,moveActor,stepWarden,wardenState,applyFork,
     tideForecast,nextExtreme,safeWindowAt,gateWindow,planVoyage,
     routePrice,routeMatrix,routeStats,buildTasks,questChain,echoAt,hearEcho,ECHOES,validateCodex,codexEffects,
-    gradeBreakdown,auditLedger,endingFor,epitaphWall,templeInterior,
+    gradeBreakdown,auditLedger,endingFor,epitaphWall,templeInterior,permanence,roadPoint,BANKED_PER_ROAD,
     wardenMemory,forecastVoyage,currentAt,weatherAt,discovery,harbourLedger,tideWindowSummary,templeWindowTable,expeditionLedger,harbourBerths,serialize,deserialize };
 })();
 //===SIM END===
@@ -1271,6 +1307,42 @@ function drawHorizonIsles(){
         ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,9,0,7); ctx.fill();
         ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(lx,ly,1.9,0,7); ctx.fill(); }
     }
+  }
+  if(!storm){ /* the east sea lives: a far headland shouldering in from
+       the right edge, a channel light on its point, and a distant boat
+       under sail crossing the horizon band with a lit stern window */
+    ctx.fillStyle='rgba(16,42,54,0.88)';
+    ctx.beginPath(); ctx.moveTo(VW+16,238);
+    ctx.quadraticCurveTo(VW-96,196,VW-168,224);
+    ctx.quadraticCurveTo(VW-216,240,VW-252,246);
+    ctx.lineTo(VW+16,252); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(200,232,220,0.4)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(VW-252,246);
+    ctx.quadraticCurveTo(VW-216,240,VW-168,224);
+    ctx.quadraticCurveTo(VW-96,196,VW+16,238); ctx.stroke();
+    const clx=VW-176, cly=218+Math.sin(animT*1.9)*1.4; // channel light on the point
+    const clg=ctx.createRadialGradient(clx,cly,1,clx,cly,17);
+    clg.addColorStop(0,'rgba(255,226,160,0.95)'); clg.addColorStop(1,'rgba(255,200,110,0)');
+    ctx.fillStyle=clg; ctx.beginPath(); ctx.arc(clx,cly,17,0,7); ctx.fill();
+    ctx.fillStyle='#ffe9b8'; ctx.beginPath(); ctx.arc(clx,cly,3,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(12,30,40,0.9)'; ctx.lineWidth=3.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(clx,cly+4); ctx.lineTo(clx,cly+22); ctx.stroke();
+    const bx2=VW*0.815+Math.sin(animT*0.11)*14, by2=252+Math.sin(animT*1.3)*2;
+    ctx.fillStyle='rgba(10,26,38,0.92)'; // distant hull + two sails, silhouette against dawn sea
+    ctx.beginPath(); ctx.moveTo(bx2-34,by2); ctx.quadraticCurveTo(bx2,by2+10,bx2+36,by2-3);
+    ctx.lineTo(bx2+27,by2+3); ctx.quadraticCurveTo(bx2,by2+12,bx2-26,by2+4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(10,26,38,0.95)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(bx2+2,by2); ctx.lineTo(bx2+2,by2-62);
+    ctx.moveTo(bx2-22,by2); ctx.lineTo(bx2-22,by2-44); ctx.stroke();
+    ctx.fillStyle='rgba(24,48,62,0.94)';
+    ctx.beginPath(); ctx.moveTo(bx2+5,by2-60); ctx.quadraticCurveTo(bx2+30,by2-30,bx2+5,by2-4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(bx2-1,by2-58); ctx.quadraticCurveTo(bx2-20,by2-32,bx2-1,by2-5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(34,64,80,0.94)';
+    ctx.beginPath(); ctx.moveTo(bx2-19,by2-42); ctx.quadraticCurveTo(bx2-2,by2-24,bx2-19,by2-4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffd98a'; ctx.fillRect(bx2-30,by2-6,5,5); // stern window lit
+    ctx.strokeStyle='rgba(220,242,236,0.5)'; ctx.lineWidth=2; // wake trailing west
+    ctx.beginPath(); ctx.moveTo(bx2-36,by2+6); ctx.quadraticCurveTo(bx2-74,by2+10,bx2-112,by2+7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx2-30,by2+11); ctx.quadraticCurveTo(bx2-62,by2+15,bx2-96,by2+13); ctx.stroke();
   }
   if(dawn>0.2){ const dg=ctx.createLinearGradient(VW*0.55,120,VW,240);
     dg.addColorStop(0,'rgba(255,170,90,0)'); dg.addColorStop(1,'rgba(255,170,90,'+(0.20*dawn)+')');
@@ -2820,6 +2892,56 @@ function drawFocalGrade(){
   ctx.restore();
 }
 
+/* ---- foreground frame: the camera stands IN the archipelago ----
+   Two dark rock masses with reed silhouettes anchor the bottom corners
+   and a tall channel lamp post frames the east sea, so the world shot
+   is a place the player stands in, never a diorama watched from
+   outside. Storm water skips it: spray and the brig own that frame. */
+function drawForegroundFrame(){
+  if(S.waterLevel(st.time)>1.15) return;
+  const rock=(pts)=>{ const g=ctx.createLinearGradient(0,VH-210,0,VH);
+    g.addColorStop(0,'#1d3438'); g.addColorStop(0.55,'#12242a'); g.addColorStop(1,'#08161c');
+    ctx.fillStyle=g; ctx.beginPath();
+    pts.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(190,226,214,0.5)'; ctx.lineWidth=2.6; ctx.lineCap='round';
+    ctx.beginPath(); pts.slice(1,-1).forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); ctx.stroke();
+    ctx.strokeStyle='rgba(6,16,20,0.7)'; ctx.lineWidth=2;
+    for(let i=0;i<7;i++){ const fx=pts[1][0]+(pts[pts.length-2][0]-pts[1][0])*hash2(i,907);
+      ctx.beginPath(); ctx.moveTo(fx,VH-118-hash2(i,911)*58);
+      ctx.lineTo(fx+(hash2(i,913)-0.5)*44,VH-30-hash2(i,917)*40); ctx.stroke(); } };
+  rock([[-34,VH+8],[-34,VH-132],[30,VH-176],[102,VH-162],[154,VH-112],[172,VH+8]]);
+  rock([[VW+34,VH+8],[VW+34,VH-158],[VW-58,VH-196],[VW-128,VH-168],[VW-164,VH-108],[VW-152,VH+8]]);
+  // reed silhouettes rising off both rocks, seed heads against the sea light
+  ctx.lineCap='round';
+  for(const [rx,ry,rh] of [[8,VH-150,118],[42,VH-168,142],[84,VH-160,104],[128,VH-128,88],
+                           [VW-24,VH-176,126],[VW-72,VH-190,148],[VW-118,VH-166,102]]){
+    for(let b=-2;b<=2;b++){ const lean=b*13+Math.sin(animT*1.2+rx+b)*3;
+      ctx.strokeStyle=b%2?'rgba(8,28,26,0.94)':'rgba(18,52,42,0.92)';
+      ctx.lineWidth=3.6-Math.abs(b)*0.6;
+      ctx.beginPath(); ctx.moveTo(rx+b*7,ry);
+      ctx.quadraticCurveTo(rx+b*7+lean*0.3,ry-rh*0.62,rx+b*7+lean,ry-rh); ctx.stroke();
+      if(b===0){ ctx.fillStyle='rgba(122,88,50,0.96)'; ctx.beginPath();
+        ctx.ellipse(rx+lean,ry-rh-9,4.2,12,lean*0.01,0,7); ctx.fill(); } } }
+  // foreground causeway-edge stones peeking right of the fork strip
+  for(const [sx,sy,sr] of [[986,VH-96,44],[1052,VH-78,56],[1108,VH-104,38]]){
+    ctx.fillStyle='#16282e'; ctx.beginPath(); ctx.ellipse(sx,sy,sr,sr*0.42,0.08,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(190,226,214,0.45)'; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.ellipse(sx,sy-3,sr*0.92,sr*0.36,0.08,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
+  // tall dark channel lamp framing the east sea, lit against the horizon
+  const lx=VW-184, ly=VH-96;
+  ctx.strokeStyle='#0c1a20'; ctx.lineWidth=11; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx-7,ly-196); ctx.stroke();
+  ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(lx-7,ly-196); ctx.lineTo(lx-40,ly-214); ctx.stroke();
+  const lg=ctx.createRadialGradient(lx-46,ly-206,2,lx-46,ly-206,54);
+  lg.addColorStop(0,'rgba(255,220,150,0.9)'); lg.addColorStop(1,'rgba(255,196,110,0)');
+  ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx-46,ly-206,54,0,7); ctx.fill();
+  ctx.fillStyle='#0c1a20'; ctx.fillRect(lx-58,ly-224,24,32);
+  ctx.fillStyle='#ffd98a'; ctx.fillRect(lx-52,ly-218,12,20);
+  ctx.fillStyle='rgba(255,220,150,0.4)'; // its light broken on the water, short glints not rungs
+  for(let i=0;i<6;i++){ ctx.beginPath();
+    ctx.ellipse(lx-58+(hash2(i,929)-0.5)*36,ly-158+i*27,13+hash2(i,931)*16,2.2,0,0,7); ctx.fill(); }
+}
 /* ---- world render ---- */
 /* ---- chase-camera ground: the route is a road the camera stands on ----
    A tapered stone causeway runs from the bottom foreground, under the
@@ -2850,8 +2972,10 @@ function routeGeom(){
     mx:(x1+x2)/2+(y2-y1)*0.14, my:(y1+y2)/2-Math.abs(x2-x1)*0.1-26};
 }
 function lampPost(px,py,h,glow){
-  ctx.strokeStyle='#241a10'; ctx.lineWidth=Math.max(2,h*0.07); ctx.lineCap='round';
+  ctx.strokeStyle='#4a3826'; ctx.lineWidth=Math.max(3,h*0.10); ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py-h); ctx.stroke();
+  ctx.strokeStyle='rgba(255,226,170,0.5)'; ctx.lineWidth=Math.max(1.2,h*0.035);
+  ctx.beginPath(); ctx.moveTo(px+Math.max(1.6,h*0.05),py); ctx.lineTo(px+Math.max(1.6,h*0.05),py-h); ctx.stroke();
   const lg=ctx.createRadialGradient(px,py-h-4,1,px,py-h-4,h*0.85);
   lg.addColorStop(0,'rgba(255,218,145,'+glow+')'); lg.addColorStop(1,'rgba(255,190,96,0)');
   ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(px,py-h-4,h*0.85,0,7); ctx.fill();
@@ -2861,57 +2985,119 @@ function lampPost(px,py,h,glow){
 /* permanence in the world: a repaid temple keeps a paved, lamp-lit
    causeway to the fishing village, and people walk it — the +30
    dawn-min credit is a road that stays open, not a HUD counter */
-let paidRoadTagPt=null;
+let paidRoadTagPt=null, paidPerm=null;
 function drawPaidRoads(){
+  /* PERMANENCE POSTER: the road itself is the consequence — a wide pale
+     stone causeway running diagonally through the foreground from the
+     repaid temple to the village, lamp rows on both shoulders, villagers
+     walking it. Geometry + walkers come from S.permanence(), the same
+     function the chart and ledger poster read. */
+  const perm=S.permanence(st,animT); paidPerm=perm;
   let tagPt=null, tagD=1e9; paidRoadTagPt=null;
-  for(const T of S.TEMPLES){
-    if(st.relics[T.id].state!=='returned') continue;
-    const [tx,ty]=w2s(T.x,T.y);
-    if(tx<-420||tx>VW+420||ty<-260||ty>VH+320) continue;
-    const vx=1180, vy=3180, vd=dist(T.x,T.y,vx,vy)||1;
-    const ux=(vx-T.x)/vd, uy=(vy-T.y)/vd, LEN=1850, pts=[], widths=[];
-    for(let i=0;i<=14;i++){ const t=i/14, bend=Math.sin(t*Math.PI)*130;
-      const wx=T.x+ux*LEN*t-uy*bend, wy=T.y+uy*LEN*t+ux*bend;
-      const [sx,sy]=w2s(wx,wy); pts.push([sx,sy]);
-      widths.push(15+clamp((sy-280)/520,0,1)*62); }
-    ribbon(pts,widths.map(w=>w*1.26),'rgba(38,34,26,0.78)');
-    ribbon(pts,widths,'rgba(186,176,146,0.94)'); // pale paved stone: the road that stays open
-    ribbon(pts,widths.map(w=>w*0.52),'rgba(228,220,192,0.85)');
-    { const p=pts[11], dd=dist(st.x,st.y,T.x,T.y);
-      if(dd<tagD&&p[0]>-60&&p[0]<VW+60&&p[1]>180&&p[1]<VH-60){ tagD=dd; tagPt=p; } }
-    ctx.strokeStyle='rgba(52,58,54,0.65)'; ctx.lineWidth=2;
-    for(let i=1;i<14;i++){ const p=pts[i], q=pts[i+1], o=pts[i-1];
+  for(const road of perm.roads){
+    const pts=[], widths=[];
+    for(let i=0;i<=20;i++){ const u=i/20, wp=S.roadPoint(road,u);
+      const [sx,sy]=w2s(wp.x,wp.y); pts.push([sx,sy]);
+      widths.push(lerp(30,196,Math.pow(u,1.5))); } // foreground causeway, wide where the camera stands
+    if(pts.every(p=>p[0]<-260||p[0]>VW+260||p[1]<-200||p[1]>VH+260)) continue;
+    ribbon(pts,widths.map(w=>w*1.22),'rgba(30,28,20,0.88)');       // dark stone footing in the water
+    ribbon(pts,widths,'rgba(202,190,156,0.97)');                    // pale paved stone: the road that stays open
+    ribbon(pts,widths.map(w=>w*0.56),'rgba(238,230,200,0.92)');     // lamp-worn centre, brightest band in frame
+    { const p=pts[9], dd=dist(st.x,st.y,road.from.x,road.from.y);
+      if(dd<tagD&&p[0]>-40&&p[0]<VW-300&&p[1]>430&&p[1]<VH-40){ tagD=dd; tagPt=p; } }
+    ctx.strokeStyle='rgba(52,58,54,0.60)'; ctx.lineWidth=2;
+    for(let i=1;i<20;i++){ const p=pts[i], q=pts[i+1], o=pts[i-1];
       let dx=q[0]-o[0], dy=q[1]-o[1]; const m=Math.hypot(dx,dy)||1; dx/=m; dy/=m;
       const hw=widths[i]/2;
       ctx.beginPath(); ctx.moveTo(p[0]-dy*hw,p[1]+dx*hw);
       ctx.lineTo(p[0]+dy*hw,p[1]-dx*hw); ctx.stroke();
-      if(i%2===0){ const side=(i/2)%2?1:-1, h=18+clamp((p[1]-280)/520,0,1)*46;
-        lampPost(p[0]+dy*hw*side*1.15,p[1]-dx*hw*side*1.15+4,h,0.95); } }
-    for(const t of [0.52,0.92]){ // villagers using the paid road, lantern in hand
-      const i=Math.round(t*14), p=pts[i], h=15+clamp((p[1]-280)/520,0,1)*30;
-      const bob=Math.sin(animT*3.2+t*40)*1.6;
-      ctx.fillStyle='rgba(92,74,58,0.97)'; ctx.beginPath(); // pale oilskin: reads against storm water
-      ctx.moveTo(p[0]-h*0.30,p[1]); ctx.quadraticCurveTo(p[0]-h*0.26,p[1]-h*0.72+bob,p[0],p[1]-h*0.78+bob);
-      ctx.quadraticCurveTo(p[0]+h*0.26,p[1]-h*0.72+bob,p[0]+h*0.30,p[1]); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#c8a888'; ctx.beginPath(); ctx.arc(p[0],p[1]-h*0.88+bob,h*0.16,0,7); ctx.fill();
-      const lg=ctx.createRadialGradient(p[0]+h*0.42,p[1]-h*0.42,1,p[0]+h*0.42,p[1]-h*0.42,h*0.8);
-      lg.addColorStop(0,'rgba(255,220,150,0.9)'); lg.addColorStop(1,'rgba(255,200,110,0)');
-      ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(p[0]+h*0.42,p[1]-h*0.42,h*0.8,0,7); ctx.fill();
-      ctx.fillStyle='#ffd98a'; ctx.fillRect(p[0]+h*0.42-2.4,p[1]-h*0.42-3,4.8,6);
-    }
+      // edge stones catching lamplight along both shoulders
+      ctx.fillStyle='rgba(255,226,160,0.55)';
+      for(const side of [-1,1]){ ctx.beginPath();
+        ctx.ellipse(p[0]+dy*hw*side*0.96,p[1]-dx*hw*side*0.96,3.4,2.2,0,0,7); ctx.fill(); }
+      if(i%2===0){ const side=(i/2)%2?1:-1, h=26+(i/20)*54;
+        lampPost(p[0]+dy*hw*side*1.10,p[1]-dx*hw*side*1.10+4,h,0.98); } }
   }
-  paidRoadTagPt=tagPt; // poster drawn after the cast, so no lamp post eats its text
+  paidRoadTagPt=tagPt; // sign + walkers drawn after the cast: foreground road occludes hulls, not vice versa
+}
+function drawPaidWalkers(){
+  const perm=paidPerm; if(!perm) return;
+  for(const wk of perm.walkers){
+    // three villagers per paid road, lantern in hand, walking it now —
+    // positions from S.permanence(st,animT), so they truly move with t
+    const p=w2s(wk.x,wk.y); p[0]-=26; const h=54+wk.u*46; // west shoulder of the wide causeway
+    if(p[0]<-40||p[0]>VW+40||p[1]<170||p[1]>VH+20) continue;
+    const bob=Math.sin(animT*3.4+wk.u*44)*2;
+    ctx.fillStyle='rgba(6,14,20,0.5)'; ctx.beginPath();
+    ctx.ellipse(p[0],p[1]+4,h*0.36,h*0.09,0,0,7); ctx.fill();
+    const lg=ctx.createRadialGradient(p[0]+h*0.44,p[1]-h*0.44+bob,1,p[0]+h*0.44,p[1]-h*0.44+bob,h*0.72);
+    lg.addColorStop(0,'rgba(255,222,152,0.85)'); lg.addColorStop(1,'rgba(255,200,110,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(p[0]+h*0.44,p[1]-h*0.44+bob,h*0.72,0,7); ctx.fill();
+    const cg=ctx.createLinearGradient(p[0]-h*0.3,0,p[0]+h*0.3,0); // dark oilskin cloak, lantern-lit east edge
+    cg.addColorStop(0,'#241c16'); cg.addColorStop(0.62,'#4a3826'); cg.addColorStop(1,'#7a5c38');
+    ctx.fillStyle=cg; ctx.beginPath();
+    ctx.moveTo(p[0]-h*0.32,p[1]); ctx.quadraticCurveTo(p[0]-h*0.28,p[1]-h*0.74+bob,p[0],p[1]-h*0.80+bob);
+    ctx.quadraticCurveTo(p[0]+h*0.28,p[1]-h*0.74+bob,p[0]+h*0.32,p[1]);
+    ctx.quadraticCurveTo(p[0],p[1]-h*0.07,p[0]-h*0.32,p[1]); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(255,226,170,0.65)'; ctx.lineWidth=2.2; // rim light down the lantern side
+    ctx.beginPath(); ctx.moveTo(p[0]+h*0.10,p[1]-h*0.78+bob);
+    ctx.quadraticCurveTo(p[0]+h*0.28,p[1]-h*0.70+bob,p[0]+h*0.32,p[1]-h*0.06); ctx.stroke();
+    ctx.strokeStyle='rgba(216,180,144,0.55)'; ctx.lineWidth=2.4; // sash across the cloak
+    ctx.beginPath(); ctx.moveTo(p[0]-h*0.20,p[1]-h*0.58+bob);
+    ctx.lineTo(p[0]+h*0.22,p[1]-h*0.34+bob); ctx.stroke();
+    ctx.fillStyle='#33261a'; ctx.beginPath(); // hood behind the crown
+    ctx.arc(p[0]-h*0.03,p[1]-h*0.90+bob,h*0.185,Math.PI*0.9,Math.PI*2.1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#e0bc96'; ctx.beginPath(); ctx.arc(p[0]+h*0.045,p[1]-h*0.875+bob,h*0.125,0,7); ctx.fill(); // face to the lantern
+    ctx.strokeStyle='#2c2114'; ctx.lineWidth=3.4; ctx.lineCap='round'; // arm out to the lantern
+    ctx.beginPath(); ctx.moveTo(p[0]+h*0.16,p[1]-h*0.62+bob);
+    ctx.lineTo(p[0]+h*0.42,p[1]-h*0.50+bob); ctx.stroke();
+    ctx.fillStyle='#1c140c'; ctx.fillRect(p[0]+h*0.44-5,p[1]-h*0.50+bob,10,13);
+    ctx.fillStyle='#ffe2a0'; ctx.fillRect(p[0]+h*0.44-3,p[1]-h*0.50+2.6+bob,6,8);
+  }
 }
 function drawPaidRoadTag(){
-  const tagPt=paidRoadTagPt;
-  if(!tagPt||st.returned<=0) return;
-  const label='PAID ROAD LIT · +'+(st.returned*30)+' dawn-min ('+st.returned+'×30)';
-  ctx.font='800 15px system-ui,sans-serif';
-  const tw=ctx.measureText(label).width+28;
-  const tx=clamp(tagPt[0]-tw/2,12,VW-tw-12), ty=clamp(tagPt[1]+16,150,VH-170);
-  panel(tx,ty,tw,36,0.94);
-  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(tx,ty,tw,36,12); ctx.stroke();
-  text(label,tx+tw/2,ty+24,15,'#ffe2a0','center','800','system-ui,sans-serif');
+  /* The banked number is carved on a roadside sign IN the world — twin
+     posts planted in the causeway shoulder, weathered planks, stone
+     footing — at poster size (40px+, reads at thumb25), never a HUD pill.
+     It stands only where a paid road crosses the foreground. */
+  const tagPt=paidRoadTagPt, perm=paidPerm;
+  if(!tagPt||!perm||perm.paidCount<=0) return;
+  const bw=500, bh=118;
+  const bx=clamp(tagPt[0]+64,14,VW-bw-190), by=clamp(tagPt[1]-60,540,VH-bh-76);
+  // posts + stone footing first, so the board hangs in the scene
+  for(const px of [bx+52,bx+bw-52]){
+    ctx.fillStyle='rgba(6,14,20,0.5)'; ctx.beginPath();
+    ctx.ellipse(px,by+bh+34,30,7,0,0,7); ctx.fill();
+    const pg=ctx.createLinearGradient(px-9,0,px+9,0);
+    pg.addColorStop(0,'#2c1e10'); pg.addColorStop(0.5,'#54402a'); pg.addColorStop(1,'#20150a');
+    ctx.fillStyle=pg; ctx.fillRect(px-9,by+18,18,bh+16);
+    ctx.fillStyle='#6d6a5e'; ctx.beginPath(); // footing stones round the post
+    ctx.ellipse(px,by+bh+30,26,10,0,0,7); ctx.fill();
+    ctx.fillStyle='#8a8676'; ctx.beginPath();
+    ctx.ellipse(px-8,by+bh+26,13,6.5,0.3,0,7); ctx.fill(); }
+  ctx.save(); ctx.translate(bx+bw/2,by+bh/2); ctx.rotate(-0.012); ctx.translate(-bw/2,-bh/2);
+  const wg=ctx.createLinearGradient(0,0,0,bh); // weathered planks, lit top edge
+  wg.addColorStop(0,'#5d4630'); wg.addColorStop(0.5,'#46331f'); wg.addColorStop(1,'#2e2012');
+  ctx.fillStyle=wg; rr(0,0,bw,bh,10); ctx.fill();
+  ctx.strokeStyle='rgba(20,12,5,0.85)'; ctx.lineWidth=3; rr(0,0,bw,bh,10); ctx.stroke();
+  ctx.strokeStyle='rgba(255,226,160,0.75)'; ctx.lineWidth=2.4; rr(5,5,bw-10,bh-10,8); ctx.stroke();
+  ctx.strokeStyle='rgba(24,15,7,0.65)'; ctx.lineWidth=2;
+  for(const py of [bh/3,2*bh/3]){ ctx.beginPath(); ctx.moveTo(8,py); ctx.lineTo(bw-8,py); ctx.stroke(); }
+  for(let i=0;i<26;i++){ ctx.strokeStyle='rgba(30,20,10,'+(0.16+hash2(i,811)*0.22)+')';
+    ctx.lineWidth=1.3; const gy=8+hash2(i,813)*(bh-16);
+    ctx.beginPath(); ctx.moveTo(14+hash2(i,817)*90,gy);
+    ctx.lineTo(bw-40-hash2(i,819)*90,gy+(hash2(i,821)-0.5)*5); ctx.stroke(); } // wood grain
+  for(const px of [52,bw-52]) for(const py of [22,bh-22]){ // iron bolts through the posts
+    ctx.fillStyle='#1a140c'; ctx.beginPath(); ctx.arc(px,py,5.4,0,7); ctx.fill();
+    ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(px-1.4,py-1.4,2,0,7); ctx.fill(); }
+  const line1='+'+perm.bankedDawnMin+' DAWN-MIN';
+  const line2='BANKED · '+perm.paidCount+(perm.paidCount===1?' ROAD LIT':' ROADS LIT');
+  ctx.save(); ctx.shadowColor='rgba(0,0,0,0.85)'; ctx.shadowBlur=3; ctx.shadowOffsetY=2.4;
+  text(line1,bw/2,52,44,'#ffe9b8','center','800','system-ui,sans-serif');
+  text(line2,bw/2,98,40,'#ffd682','center','800','system-ui,sans-serif');
+  ctx.restore(); ctx.restore();
+  // a lantern on its own post beside the sign: the road crew keeps it lit
+  lampPost(bx+bw+22,by+bh+34,72,0.9);
 }
 function drawGroundRoutes(){
   drawPaidRoads();
@@ -3441,7 +3627,7 @@ function drawWorld(){
   }});
   drawGroundRoutes(); // roads lie on the ground: cast and hulls occlude them
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
-  drawRoute(); drawPaidRoadTag();
+  drawRoute(); drawPaidWalkers(); drawPaidRoadTag();
   // landmark name labels (nearest few, never under the right ledger panel)
   const labelled=S.LANDMARKS.map(L=>({L,d:dist(st.x,st.y,L.x,L.y)})).sort((a,b)=>a.d-b.d).slice(0,4);
   const obL=S.objective(st);
@@ -3456,6 +3642,7 @@ function drawWorld(){
     labelLandmark(L.short,x,labelY,d,L.win?(S.gateOpen(L,st.time)?'#9fe8df':'#c8d4d2'):'#e8d9b0'); }
   drawFog(true);
   drawMeadowFG();
+  drawForegroundFrame();
   { const dawn=clamp((st.nightT/S.NIGHT_SEC-0.5)/0.5,0,1);
     if(dawn>0){ const dg=ctx.createRadialGradient(VW*1.02,VH*0.34,60,VW*1.02,VH*0.34,VW*0.85);
       /* dawn glow lives in the sky corner, not as a bleach wash over
@@ -3500,10 +3687,11 @@ function drawDebtHUD(){
   panel(14,12,272,84,0.86);
   text("TIDECALLER'S DEBT",30,38,19,'#ffe2a0','left','700');
   /* permanence poster, traceable: each repaid relic credits +30 dawn-min
-     in the ledger (the 'repaid …' entry) and its temple road stays lit;
+     in the ledger (the repaid entry) and its temple road stays lit;
      the counter is returned×30, formula printed, never a free number */
-  text(st.returned>0?'PAID ROAD LIT · +'+(st.returned*30)+' dawn-min ('+st.returned+'×30)'
-    :'six memories owed',30,57,st.returned>0?13.5:12,
+  const permHud=S.permanence(st,0);
+  text(permHud.paidCount>0?'ROAD BANKED +'+permHud.bankedDawnMin+' dawn-min ('+permHud.paidCount+'×30)'
+    :'six memories owed',30,57,permHud.paidCount>0?13.5:12,
     st.returned>0?'#ffd682':'#a8c8cc','left',st.returned>0?'800':'600','system-ui,sans-serif');
   for(let i=0;i<6;i++){ const x=42+i*30,y=76,r=st.relics[i];
     ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.5;
@@ -3669,51 +3857,66 @@ function drawLedgerPanel(x,y,w,h,withFork){
     ctx.fillText(e.label,x+18,yy);
     text(e.dawn+'m',x+w-86,yy,15,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
     text(e.oil+' oil',x+w-18,yy,13.5,'#ffb84d','right','700','system-ui,sans-serif');
-    yy+=22;
+    yy+=20;
   }
   const tot=S.ledgerTotals(st.ledger), gr=S.grade(st);
   ctx.strokeStyle='rgba(232,178,90,0.55)'; ctx.lineWidth=1.4;
   ctx.beginPath(); ctx.moveTo(x+18,yy+2); ctx.lineTo(x+w-18,yy+2); ctx.stroke();
-  text('TOTAL SPENT',x+18,yy+28,14.5,'#ffffff','left','800','system-ui,sans-serif');
-  text(tot.dawn+' dawn-min · '+tot.oil+' oil',x+w-18,yy+28,15.5,'#ffd682','right','800','system-ui,sans-serif');
-  yy+=42;
-  text('GRADE SO FAR',x+18,yy+32,14.5,'#ffffff','left','800','system-ui,sans-serif');
-  text(gr.letter+'  '+gr.score+'/100',x+w-18,yy+38,33,gr.score>=80?'#9fe8df':'#ffd682','right','800','system-ui,sans-serif');
-  yy+=54;
+  text('TOTAL SPENT',x+18,yy+26,14.5,'#ffffff','left','800','system-ui,sans-serif');
+  text(tot.dawn+' dawn-min · '+tot.oil+' oil',x+w-18,yy+26,15.5,'#ffd682','right','800','system-ui,sans-serif');
+  yy+=38;
+  /* PERMANENCE POSTER in the ledger: what repayment banked, at the same
+     poster scale as the roadside sign and the chart label — one number,
+     S.permanence(), three places, never disagreeing */
+  const permLed=S.permanence(st,0);
+  const bandG=ctx.createLinearGradient(x,yy+4,x,yy+80);
+  bandG.addColorStop(0,'rgba(122,84,32,0.92)'); bandG.addColorStop(1,'rgba(66,44,16,0.92)');
+  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,86,10); ctx.fill();
+  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,86,10); ctx.stroke();
+  text('ROAD BANKED',x+w/2,yy+40,36,'#ffe9b8','center','800','system-ui,sans-serif');
+  text('+'+permLed.bankedDawnMin+' ('+permLed.paidCount+' × '+permLed.perRoad+')',
+    x+w/2,yy+76,36,'#ffd682','center','800','system-ui,sans-serif');
+  yy+=96;
+  text('GRADE SO FAR',x+18,yy+30,14.5,'#ffffff','left','800','system-ui,sans-serif');
+  text(gr.letter+'  '+gr.score+'/100',x+w-18,yy+36,33,gr.score>=80?'#9fe8df':'#ffd682','right','800','system-ui,sans-serif');
+  yy+=46;
   const formulaEnd=wrap('score = 100 − 7/night − dawn-min÷90 − 8/theft − 9/unpaid at dawn 7 + codex · S≥90 A≥80 B≥68 C≥52',
-    x+18,yy+12,w-36,12,'rgba(168,200,204,0.92)',16);
+    x+18,yy+12,w-36,12,'rgba(168,200,204,0.92)',15);
   if(withFork){
     const leg=nextLegFork();
     if(leg){
-      let fy=Math.max(yy+50,formulaEnd+26);   // fork never overprints the formula, any panel width
+      let fy=Math.max(yy+44,formulaEnd+22);   // fork never overprints the formula, any panel width
       text('NEXT LEG FORK',x+18,fy,15,'#ffe2a0','left','800','system-ui,sans-serif');
       text('1·2·3 · '+S.TEMPLES[leg.relic.id].relic,x+w-18,fy,11.5,'#a8c8cc','right','600','system-ui,sans-serif');
       const cheapest=Math.min(...leg.opts.map(o=>o.dawn));
       leg.opts.forEach((o,i)=>{ fy+=8; const ry=fy;
         ctx.fillStyle=o.dawn===cheapest?'rgba(46,110,104,0.62)':'rgba(20,44,64,0.72)';
-        rr(x+14,ry,w-28,50,9); ctx.fill();
-        if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2; rr(x+14,ry,w-28,50,9); ctx.stroke(); }
+        rr(x+14,ry,w-28,44,9); ctx.fill();
+        if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2; rr(x+14,ry,w-28,44,9); ctx.stroke(); }
         let labSize2=14.5; ctx.font='800 '+labSize2+'px system-ui,sans-serif';
         while(ctx.measureText((i+1)+" "+o.label).width>w-152&&labSize2>10.5){ labSize2-=0.5;
           ctx.font='800 '+labSize2+'px system-ui,sans-serif'; }
-        text((i+1)+' '+o.label,x+26,ry+22,labSize2,'#ffffff','left','800','system-ui,sans-serif');
+        text((i+1)+' '+o.label,x+26,ry+20,labSize2,'#ffffff','left','800','system-ui,sans-serif');
         let fmlSize=12; ctx.font='500 '+fmlSize+'px system-ui,sans-serif';
         while(ctx.measureText(o.formula).width>w-158&&fmlSize>8.5){ fmlSize-=0.5;
           ctx.font='500 '+fmlSize+'px system-ui,sans-serif'; }
-        text(o.formula,x+26,ry+41,fmlSize,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
-        text('−'+o.dawn+'m',x+w-26,ry+27,29,'#ffd682','right','800','system-ui,sans-serif');
-        text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+45,13.5,'#ffb84d','right','800','system-ui,sans-serif');
-        hitRegions.push({x:x+14,y:ry,w:w-28,h:50,fn:()=>chooseForkOpt(o)});
-        fy+=50; });
+        text(o.formula,x+26,ry+37,fmlSize,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
+        text('−'+o.dawn+'m',x+w-26,ry+25,29,'#ffd682','right','800','system-ui,sans-serif');
+        text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+40,13.5,'#ffb84d','right','800','system-ui,sans-serif');
+        hitRegions.push({x:x+14,y:ry,w:w-28,h:44,fn:()=>chooseForkOpt(o)});
+        fy+=44; });
     }
   }
 }
 function drawBanner(){
   if(st.toastT<=0||!st.toast) return;
-  ctx.font='800 17px system-ui,sans-serif';
-  const tw=Math.min(VW-80,ctx.measureText(st.toast).width+44), x=(VW-tw)/2, y=SHOT==='3'?VH-64:VH-122;
+  ctx.font='800 16.5px system-ui,sans-serif';
+  const measured=ctx.measureText(st.toast).width;
+  const tw=Math.min(VW-600,measured+44), x=(VW-tw)/2;
+  const size=Math.min(16.5,16.5*(tw-44)/measured); // whole warning inside its panel, never spilling
+  const y=SHOT==='3'?VH-64:58; // warning rides under the objective bar: the foreground road + sign own the bottom
   panel(x,y,tw,44,0.92);
-  text(st.toast,VW/2,y+29,16.5,'#ffe2a0','center','800','system-ui,sans-serif');
+  text(st.toast,VW/2,y+29,size,'#ffe2a0','center','800','system-ui,sans-serif');
 }
 function drawControlsHint(){
   const str=st.mounted?'WASD steer · SPACE full sail · E step ashore · L douse lantern · M chart · ESC pause'
@@ -3945,6 +4148,23 @@ function drawChartScreen(){
       ctx.beginPath(); ctx.moveTo(px3-4,py3+2); ctx.lineTo(px3,py3-4-hash2(rp,idx)*3);
       ctx.lineTo(px3+4.5,py3+2); ctx.stroke(); }
   });
+  /* PERMANENCE on the chart: every repaid temple's lit road drawn home
+     to the village — gold causeway + lamp dots, same S.permanence()
+     geometry the world renders, under the labels so names stay whole */
+  const permChart=S.permanence(st,animT);
+  for(const road of permChart.roads){
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(255,196,96,0.38)'; ctx.lineWidth=8;
+    ctx.beginPath(); ctx.moveTo(X(road.from.x),Y(road.from.y));
+    ctx.quadraticCurveTo(X(road.ctrl.x),Y(road.ctrl.y),X(road.to.x),Y(road.to.y)); ctx.stroke();
+    ctx.strokeStyle='#ffd682'; ctx.lineWidth=3.4;
+    ctx.beginPath(); ctx.moveTo(X(road.from.x),Y(road.from.y));
+    ctx.quadraticCurveTo(X(road.ctrl.x),Y(road.ctrl.y),X(road.to.x),Y(road.to.y)); ctx.stroke();
+    for(let li=1;li<8;li++){ const lp=S.roadPoint(road,li/8);
+      ctx.fillStyle='#ffe9b8'; ctx.beginPath();
+      ctx.arc(X(lp.x),Y(lp.y),2.8,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(58,44,16,0.8)'; ctx.lineWidth=1; ctx.stroke(); }
+  }
   const ob=S.objective(st);
   ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.8; ctx.setLineDash([8,7]);
   ctx.beginPath(); ctx.moveTo(X(st.x),Y(st.y));
@@ -4055,6 +4275,14 @@ function drawChartScreen(){
     ctx.lineTo(Math.cos(a+0.10)*r*0.42,Math.sin(a+0.10)*r*0.42);
     ctx.closePath(); ctx.fill(); }
   text('N',0,-38,15,'#ffe2a0','center','800','system-ui,sans-serif'); ctx.restore();
+  if(permChart.paidCount>0){ // banked poster on the chart itself, bottom band clear of compass + spire label
+    const label=permChart.paidCount+(permChart.paidCount===1?' ROAD LIT':' ROADS LIT')+
+      ' · +'+permChart.bankedDawnMin+' BANKED';
+    ctx.font='800 19px system-ui,sans-serif';
+    const tw=ctx.measureText(label).width+30, tx=mx+22, ty=my+ms-40;
+    ctx.fillStyle='rgba(46,32,10,0.94)'; rr(tx,ty,tw,32,9); ctx.fill();
+    ctx.strokeStyle='#ffd682'; ctx.lineWidth=2; rr(tx,ty,tw,32,9); ctx.stroke();
+    text(label,tx+tw/2,ty+22,19,'#ffe9b8','center','800','system-ui,sans-serif'); }
   ctx.restore();
   /* codex: 54 pictured, 6 x 9, poster price in every cell */
   const cx0=598, cy0=86, cw=(VW-cx0-22)/6, chh=62;
@@ -4073,30 +4301,31 @@ function drawChartScreen(){
     else { cellG.addColorStop(0,'rgba(52,70,84,0.92)'); cellG.addColorStop(1,'rgba(24,36,46,0.92)'); }
     ctx.fillStyle=cellG; rr(x+2,y+2,cw-4,chh-4,8); ctx.fill();
     ctx.fillStyle='rgba(255,240,200,0.13)'; rr(x+2,y+2,cw-4,10,8); ctx.fill(); // top light on the card
-    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+22,y+38,15,4.5,0,0,7); ctx.fill(); // medallion cast shadow
     ctx.strokeStyle=owned?'rgba(255,214,130,0.95)':'rgba(196,172,116,0.42)'; ctx.lineWidth=owned?2:1.1;
     rr(x+2,y+2,cw-4,chh-4,8); ctx.stroke();
-    drawCodexIcon(e,x+21,y+20,0.98,owned);
+    /* name owns its own dark band across the cell top (13.5px bold, two
+       lines, never over the icon); icon + poster price + oil share the
+       row beneath — three zones, zero collisions in all 54 cells */
+    ctx.fillStyle='rgba(4,12,20,0.84)'; rr(x+4,y+4,cw-8,31,6); ctx.fill();
     const short=e.name.replace(' Fragment','').replace(' Offering','');
-    /* name is the footnote, price is the headline: 12px name shrunk only
-       for a single long word, never truncated */
-    let nameSize=12; ctx.font='700 '+nameSize+'px system-ui,sans-serif';
-    while(short.split(' ').some(wd=>ctx.measureText(wd).width>cw-52)&&nameSize>9.5){
-      nameSize-=0.5; ctx.font='700 '+nameSize+'px system-ui,sans-serif'; }
-    ctx.fillStyle=owned?'rgba(255,233,189,0.92)':'rgba(238,244,242,0.88)'; ctx.textAlign='left';
+    ctx.font='800 13.5px "Arial Narrow",system-ui,sans-serif';
+    ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
     const words=short.split(' '); let l1='',l2='';
-    for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-50)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
-    ctx.fillText(l1,x+42,y+16); if(l2)ctx.fillText(l2,x+42,y+29);
-    /* poster price: dawn-minutes at 29px on a dark price band is the
-       cell's headline, oil right-aligned at 14.5 — both survive thumb25 */
-    ctx.fillStyle='rgba(6,18,28,0.55)'; rr(x+4,y+35,cw-8,23,6); ctx.fill();
-    text('−'+e.dawn+'m',x+9,y+55,27,'#ffd682','left','800','system-ui,sans-serif');
-    ctx.fillStyle='#ffb84d'; ctx.beginPath(); // oil droplet + number, no word to collide with the price
-    ctx.moveTo(x+cw-36,y+42); ctx.quadraticCurveTo(x+cw-30,y+50,x+cw-30,y+53);
-    ctx.quadraticCurveTo(x+cw-30,y+57,x+cw-34,y+57); ctx.quadraticCurveTo(x+cw-38,y+57,x+cw-38,y+53);
-    ctx.quadraticCurveTo(x+cw-38,y+50,x+cw-36,y+42); ctx.fill();
-    text(e.oil+'',x+cw-8,y+55,15,'#ffb84d','right','800','system-ui,sans-serif');
-    if(owned) text('✓',x+cw-11,y+17,13,'#9fe8df','center','800','system-ui,sans-serif');
+    for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-34)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
+    if(l2){ ctx.fillText(l1,x+9,y+17); ctx.fillText(l2,x+9,y+30); }
+    else ctx.fillText(l1,x+9,y+24);
+    if(owned) text('✓',x+cw-12,y+18,14,'#9fe8df','center','800','system-ui,sans-serif');
+    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+15,y+58,11,3.4,0,0,7); ctx.fill();
+    drawCodexIcon(e,x+15,y+48,0.52,owned);
+    /* poster price: dawn-minutes at 25px on a dark band, oil droplet over
+       its number in the right column — both survive thumb25, never touching */
+    ctx.fillStyle='rgba(4,12,20,0.72)'; rr(x+29,y+36,cw-33,23,6); ctx.fill();
+    text('−'+e.dawn+'m',x+32,y+56,25,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.fillStyle='#ffb84d'; ctx.beginPath(); // oil droplet above its number, clear of the price
+    ctx.moveTo(x+cw-11,y+38); ctx.quadraticCurveTo(x+cw-6,y+44,x+cw-6,y+46.5);
+    ctx.quadraticCurveTo(x+cw-6,y+49.5,x+cw-9,y+49.5); ctx.quadraticCurveTo(x+cw-12,y+49.5,x+cw-12,y+46.5);
+    ctx.quadraticCurveTo(x+cw-12,y+44,x+cw-11,y+38); ctx.fill();
+    text(e.oil+'',x+cw-9,y+59,12.5,'#ffb84d','center','800','system-ui,sans-serif');
   });
   const c=S.claimed(), sy=cy0+9*chh+16;
   panel(26,sy,VW-52,118,0.95);
@@ -4439,7 +4668,7 @@ function render(){
   if(st.mode==='lose'){ drawEnd(false); return; }
   if(st.interior>=0) drawTempleInterior(); else drawWorld();
   drawDebtHUD(); drawTideHUD(); drawClockOil(); drawTask(); if(SHOT!=='3') drawMinimap();
-  if(SHOT==='3') drawLedgerPanel(VW-334,140,318,548,true); // slimmer: hall + gate keep the frame
+  if(SHOT==='3') drawLedgerPanel(VW-334,128,318,572,true); // slimmer: hall + gate keep the frame, banked band inside
   else if(SHOT!=='2') drawForkStrip();
   if(SHOT!=='1'&&SHOT!=='3') drawControlsHint();
   drawBanner();
@@ -4465,7 +4694,7 @@ function stageShot(n){
        hero 80px (10%) low-left, the tapered road vanishing NE to Bell
        Temple, Twin Pillars mid-ground, dome foreground-left, lighthouse
        and harbour shore layered east in haze */
-    cam={x:2120,y:1160,zoom:0.31,ox:410,oy:648,vs:1.05};
+    cam={x:2120,y:1160,zoom:0.31,ox:462,oy:648,vs:1.05}; // ox 462: Low-Water Dome whole inside the left edge, not cropped in half
     toast('',0);
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
     st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
