@@ -69,7 +69,9 @@ it (Space). Pay all six before the seventh dawn.
   live aggregated effects (reach/windows/sail/burn), completion tracking
   (every named place sighted in play is unioned with visited/worked/paid
   sets and pictured glyph-by-glyph on the ledger and chart — sighted
-  46/163, quests 45/248, paid 3/6 in the night-5 staging), ledger audit + grade
+  78/163, quests 80/248, paid 5/6 in the night-4 endgame staging —
+  banked +323 = 30×5 road-nights(2+1+1+1+0)+173 tolls·5 lit, grade
+  A 82 by the unchanged formula 100−21 nights+24/9 codex), ledger audit + grade
   breakdown, ending epitaphs, a five-state Warden machine
   (patrol/chase/drain/steal/lost-scent), and checksum save v2 with v1
   migration — every claimed count on the chart is generated, not typed.
@@ -81,13 +83,13 @@ it (Space). Pay all six before the seventh dawn.
   region unlock/sites/tasks/routes/save/interact consequences,
   confluence gating/yield/ledger, tide-post tide-gate/net/reveal, Warden
   drain accounting, fork no-dominant-leg across 2,400 priced legs and
-  save migration (214 checks). `node playtest.mjs` plays the real script
+  save migration (232 checks). `node playtest.mjs` plays the real script
   headlessly with keyboard events: WASD/arrows/Shift, E board/ashore, Space
   full sail, L lantern, B banked + fork, F road work, F region market verb
   (and dark-site refusal), F confluence toll, F tide-post on the ebb and
   all six relics to
   the win ending, M chart, Esc pause, Warden drain/steal + douse
-  counterplay, seventh-dawn lose ending and save/reload (56 checks).
+  counterplay, seventh-dawn lose ending and save/reload (57 checks).
 - **Build:** `main.ts` (Node 22, standard library) copies `game/` and
   `screenshots/` to `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes the
   dossier with the vendored make.fun library, unchanged.

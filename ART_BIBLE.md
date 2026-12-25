@@ -206,3 +206,34 @@ unchanged: 163/248/1,296, banked +248 one formula, ledger hand-sum
 Verdict: focal gap narrowed hard (road ~5% -> 38.7% gross, hero
 14% -> 11% back-view) but still NOT_WINNING vs kiencx chase road
 65-75% frame share on art alone; counts/banked lead.
+
+## ENDGAME staging + declutter (25/12, session after 7fcd32b)
+Shots 3/4 are one shared night-4 endgame state (stageEndgame):
+paid 5/6 on nights 2,3,3,3,4, last name carried into Dawn Spire,
+banked +323 = 30x5 road-nights(2+1+1+1+0)+173 tolls (8 confluences
+102 + 5 posts 25 + 5 soundings 46, costs 32m/13 oil) printed by one
+formula on header/ledger/chart, sighted 78/163 (10/22/5/16/12/13),
+quests 80/248, codex 24/54, sites 10/24, five regions open. Grade
+A 82 by the UNCHANGED formula (100-21 nights +24/9 codex, ledger
++205 dawn-min hand-summed earlier5 -52 + last6 +257, no thefts);
+night6 caps at 71 under the same formula, so A is earned by
+finishing early, never by moving thresholds. Ledger panel swaps
+the next-leg fork for THE LAST NAME + grade arithmetic from
+gradeBreakdown terms; epitaph wall carries all five PAID tablets
+compact; region plaques name the two systems past the third.
+Art: shot1 east upper-half minor suppression 97% + locked minor
+systems hidden in the upper half, Twin Pillars 0.60 scale/0.58
+alpha + narrow footing + scaled tide posts, east haze layer,
+foreground long light-streaks + lamp/captain shadows + grass/reef
+invading the curbs, market counter built big with vendor/jars/cask
+at 1.32 scale, captain sou'wester square-cut flap with stitch rows,
+nape buckle and teal hat-band (no hair read). Shot2 west clutter
+93%, pillars hazed 0.82/0.58, west walkers every other. Numbers:
+163/248/1,296 kept, fork strip 11.75%, codex 54 pictured.
+MAD 42.4-62.3, sim 232/232, playtest 57/57, main.ts from / exit 0.
+Remaining: terrain facet rows east + under Pillars still read
+diorama-ish; foreground road still brown-dominant; 2D vs kiencx 3D
+and code depth (~7.8k vs 29.3k lines) still trail. Verdict vs
+kiencx v4 (Counting 231/A89/sighted 31-144): banked 323>231,
+sighted 47.9%>21.5%, named/tasks lead, grade A82<A89 — closer,
+still NOT_WINNING on art/code depth alone.
