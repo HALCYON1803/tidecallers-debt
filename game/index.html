@@ -3639,8 +3639,8 @@ function drawBoat(x,y,w,dir,opts){
        and lantern position untouched */
     const prongShade=ctx.createLinearGradient(-136,0,-172,0);
     prongShade.addColorStop(0,'rgba(14,26,44,0.08)');
-    prongShade.addColorStop(0.45,'rgba(14,26,44,0.30)');
-    prongShade.addColorStop(1,'rgba(12,22,40,0.52)'); // round 20: pale fill at the upper strand tips one step down (tip 0.42 -> 0.52, mid 0.26 -> 0.30, root held) — tips east of the lantern still hinted pale fingers at crop zoom; blunt/wide tips, deep notches, folds to tips, halo/scrim, lantern all stand
+    prongShade.addColorStop(0.45,'rgba(14,26,44,0.34)');
+    prongShade.addColorStop(1,'rgba(12,22,40,0.60)'); // round 22: pale fill at the upper strand tips one more step down (tip 0.52 -> 0.60, mid 0.30 -> 0.34, root held) under the wet tip caps below — tips east of the lantern still hinted fingers at crop zoom; blunt/wide tips, deep notches, folds to tips, halo/scrim, lantern all stand
     ctx.fillStyle=prongShade; ctx.beginPath();
     ctx.moveTo(-136,-88);
     ctx.quadraticCurveTo(-143,-85,-148,-84);
@@ -3806,6 +3806,43 @@ function drawBoat(x,y,w,dir,opts){
     ctx.quadraticCurveTo(-168,-98.6,-171.5,-100.4); ctx.stroke(); // strand 2 wet lower edge
     ctx.beginPath(); ctx.moveTo(-163,-109.2);
     ctx.quadraticCurveTo(-167,-109.2,-169.5,-110.4); ctx.stroke(); // strand 3 wet lower edge
+    /* round 22: wet tip caps on the last ~15% of each upper
+       strand — soaked cloth ends, gradient darkening toward the
+       tip, inner edge ragged/uneven (no straight cut, no rounded
+       fingertip left pale). Root membrane, notch wedge shadows
+       0.58, blunt/notch/folds/wet lower-edge bands, darker lower
+       prong, halo/scrim, lantern, sails-brightest grayscale,
+       hull/OIL, sparkle and storm MG all stand; caps stay inside
+       each strand outline, clear of both notch gaps. */
+    const capG=ctx.createLinearGradient(-169,0,-176.5,0);
+    capG.addColorStop(0,'rgba(6,14,28,0.22)');
+    capG.addColorStop(0.55,'rgba(6,14,28,0.48)');
+    capG.addColorStop(1,'rgba(4,10,22,0.72)');
+    ctx.fillStyle=capG; ctx.beginPath();                      // strand 1 cap, ragged inner edge
+    ctx.moveTo(-169.8,-87.7);
+    ctx.quadraticCurveTo(-171.2,-87.3,-172,-87.2);
+    ctx.quadraticCurveTo(-176.5,-91.5,-172,-95.8);
+    ctx.lineTo(-169.9,-95.1); ctx.lineTo(-170.9,-93.3);
+    ctx.lineTo(-169.4,-91.7); ctx.lineTo(-170.7,-89.7);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();                                          // strand 2 cap, ragged inner edge offset from strand 1
+    ctx.moveTo(-170.1,-98.9);
+    ctx.quadraticCurveTo(-171.2,-98.7,-172,-98.6);
+    ctx.quadraticCurveTo(-176.5,-102.6,-172,-106.6);
+    ctx.lineTo(-170.2,-105.9); ctx.lineTo(-169.3,-104.2);
+    ctx.lineTo(-170.8,-102.5); ctx.lineTo(-169.6,-100.6);
+    ctx.closePath(); ctx.fill();
+    const capG3=ctx.createLinearGradient(-164.5,0,-170.5,0);  // strand 3 is shorter: same soak, compressed gradient
+    capG3.addColorStop(0,'rgba(6,14,28,0.22)');
+    capG3.addColorStop(0.55,'rgba(6,14,28,0.48)');
+    capG3.addColorStop(1,'rgba(4,10,22,0.72)');
+    ctx.fillStyle=capG3; ctx.beginPath();                     // strand 3 cap, ragged inner edge
+    ctx.moveTo(-165.6,-109.1);
+    ctx.quadraticCurveTo(-168.2,-108.9,-170,-108.8);
+    ctx.quadraticCurveTo(-172,-113.6,-166,-113.6);
+    ctx.lineTo(-165.2,-112.6); ctx.lineTo(-166.4,-111.4);
+    ctx.lineTo(-165.0,-110.3);
+    ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(198,180,242,0.78)'; ctx.lineWidth=3; // ghost-violet folds converging at the waist, diverging to the hem
     for(const [fx0,fx1,fx2] of [[-112,-104,-112],[-97,-97,-97],[-83,-90,-81]]){ ctx.beginPath();
       ctx.moveTo(fx0,-137); ctx.quadraticCurveTo(fx1,-108,fx2,-70); ctx.stroke(); }
@@ -6075,6 +6112,41 @@ function drawChaseCauseway(){
         ctx.lineWidth=Math.max(1.6,rw*0.55); ctx.lineCap='round'; ctx.beginPath();
         ctx.moveTo(ex-rw+Math.sin(k*2.1+ly)*3,ry);
         ctx.lineTo(ex+rw+Math.cos(k*1.7+ly)*3,ry+2); ctx.stroke(); } } }
+  /* round 22: mid-south causeway was one pale empty slab field
+     around the hero. Thin dawn/moon reflection glints now break
+     inside the standing puddles there (bright, broken horizontal
+     dashes — the main lever, they hold/lift MAD 1v2 against
+     shot2's dark sea) with only a few sparse dark wet cracks
+     between them, so the stone reads soaked and worked, never a
+     plaza. Clusters keep clear of the hero's stance, fork tag 1
+     (x~685..795,y~545..595), minimap, signpost, vendor and temple;
+     hero/props/UI all draw after this clip, nothing is covered.
+     No artificial glow, no east brightening. */
+  ctx.lineCap='round';
+  for(const [gx,gy,gw,warm] of [
+      [462,548,86,0],[486,562,58,1],[438,574,44,0],
+      [742,488,78,1],[768,501,52,0],[716,510,40,1],
+      [902,548,92,1],[928,563,60,0],[876,576,46,1],
+      [848,648,96,0],[878,664,62,1],[820,676,48,0],
+      [548,702,88,1],[576,716,56,0],[522,726,42,1],
+      [664,622,64,0],[690,635,42,1],
+      [428,648,72,1],[452,662,48,0]]){
+    ctx.strokeStyle=warm?'rgba(255,226,168,0.50)':'rgba(196,238,238,0.46)';
+    ctx.lineWidth=3.2; ctx.beginPath();
+    ctx.moveTo(gx-gw/2,gy);
+    ctx.quadraticCurveTo(gx,gy-2.2,gx+gw/2,gy+1); ctx.stroke();
+    ctx.strokeStyle=warm?'rgba(255,240,200,0.34)':'rgba(226,248,246,0.30)';
+    ctx.lineWidth=1.7; ctx.beginPath();
+    ctx.moveTo(gx-gw*0.32,gy+5);
+    ctx.quadraticCurveTo(gx+gw*0.05,gy+3.4,gx+gw*0.34,gy+5.6); ctx.stroke(); }
+  ctx.strokeStyle='rgba(12,20,20,0.38)'; ctx.lineWidth=2.4; // sparse wet cracks between the puddle glints, few by design
+  for(const [cx2,cy2,cl,cd] of [
+      [596,516,64,10],[812,592,72,-8],[486,612,54,14],
+      [946,612,62,12],[700,688,68,-10],[392,700,52,8],[884,492,56,9]]){
+    ctx.beginPath(); ctx.moveTo(cx2-cl/2,cy2);
+    ctx.lineTo(cx2-cl*0.18,cy2+cd*0.4);
+    ctx.lineTo(cx2+cl*0.16,cy2-cd*0.25);
+    ctx.lineTo(cx2+cl/2,cy2+cd*0.55); ctx.stroke(); }
   ctx.restore();
   /* roadside props with a job, on the shoulders only: signpost at
      the west curb, rope coil + crates where the market unloads,
@@ -6951,8 +7023,22 @@ function drawTempleInterior(){
   ctx.strokeStyle='rgba(255,255,244,0.9)'; ctx.lineWidth=2;   // ripple rings on the basin water
   for(const rr2 of [17,32,47]){ ctx.beginPath();
     ctx.ellipse(ax,486,rr2,rr2*0.27,0,0.12*Math.PI,0.88*Math.PI); ctx.stroke(); }
-  ctx.save(); ctx.globalAlpha=0.55+0.3*slotPulse;             // the True Name, half-formed above the water
-  drawRelicOrb(ax,440+Math.sin(animT*1.8)*4,19,animT); ctx.restore();
+  /* round 22: altar orb one notch bigger (r19 -> 21.3, +12%) with
+     a stronger core/rim so it owns the light column at 768 —
+     alpha up, bright NW core, lit top rim + dark lower rim
+     against the column. Light rays, altar slab, basin, braziers,
+     captain/orb hand, lantern and both ledgers stand; orb bottom
+     ~461 stays clear of the basin mouth (486) and brazier flames,
+     x648+-25 clear of every panel. Hand orb untouched. */
+  const orbY=440+Math.sin(animT*1.8)*4;
+  ctx.save(); ctx.globalAlpha=0.72+0.24*slotPulse;            // the True Name, half-formed above the water, core denser
+  drawRelicOrb(ax,orbY,21.3,animT); ctx.restore();
+  ctx.fillStyle='rgba(255,255,246,0.88)'; ctx.beginPath();    // hot core, NW of centre
+  ctx.ellipse(ax-6.5,orbY-7.5,6.2,4.1,-0.5,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(255,240,200,0.80)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(ax,orbY,21.3,Math.PI*1.08,Math.PI*1.72); ctx.stroke(); // lit top rim
+  ctx.strokeStyle='rgba(14,74,80,0.58)'; ctx.lineWidth=2.8;
+  ctx.beginPath(); ctx.arc(ax,orbY,21.0,Math.PI*0.14,Math.PI*0.86); ctx.stroke(); // dark lower rim vs the light column
   ctx.strokeStyle='rgba(255,240,200,0.75)'; ctx.lineWidth=2.2;
   ctx.beginPath(); ctx.ellipse(ax,486,56,14,0,Math.PI*1.02,Math.PI*1.98); ctx.stroke();
   ctx.strokeStyle='rgba(190,255,244,0.95)'; ctx.lineWidth=3;
@@ -9029,11 +9115,11 @@ function drawChartScreen(){
     if(l2){ ctx.fillText(l1,x+9,y+16.5); ctx.fillText(l2,x+9,y+30.5); }
     else ctx.fillText(l1,x+9,y+24);
     if(owned) text('✓',x+cw-12,y+17,15,'#9fe8df','center','800','system-ui,sans-serif');
-    if(owned){ const mh=ctx.createRadialGradient(x+9.4,y+48,2,x+9.4,y+48,15); // round 18 light pool behind the owned medallion only; round 19 one notch denser (0.20 -> 0.28, r15 held) so disc/glyph separate at thumb25 — unowned cells, owned ground, price band x+19.5 and name band untouched; round 21 pool centre follows the medallion west
+    if(owned){ const mh=ctx.createRadialGradient(x+9.75,y+48,2,x+9.75,y+48,15); // round 18 light pool behind the owned medallion only; round 19 one notch denser (0.20 -> 0.28, r15 held) so disc/glyph separate at thumb25 — unowned cells, owned ground, price band x+19.5 and name band untouched; round 22 pool centre follows the medallion east
       mh.addColorStop(0,'rgba(255,242,205,0.28)'); mh.addColorStop(1,'rgba(255,242,205,0)');
-      ctx.fillStyle=mh; ctx.beginPath(); ctx.arc(x+9.4,y+48,15,0,7); ctx.fill(); }
-    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.4,y+58,9,2.8,0,0,7); ctx.fill();
-    drawCodexIcon(e,x+9.4,y+48,0.43,owned); // round 21: medallion scale 0.40 -> 0.43 (glyph stroke 5.2/scale 1.10 grows with the disc), centre x+9.7 -> x+9.4 so disc x-0.49..19.29 stays clear of price band x+19.5 and y+38.1..57.9 clear of name band (ends y+34); owned pool 0.28, grounds, digit column, m column, oil chip and name 16px all stand, 54 cells no overflow/cut
+      ctx.fillStyle=mh; ctx.beginPath(); ctx.arc(x+9.75,y+48,15,0,7); ctx.fill(); }
+    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.75,y+58,9,2.8,0,0,7); ctx.fill(); // round 22: shadow follows the medallion centre
+    drawCodexIcon(e,x+9.75,y+48,0.422,owned); // round 22: medallion centre x+9.4 -> x+9.75, scale 0.43 -> 0.422 so the disc (r23x0.422=9.71) sits whole inside the cell x+0.04..19.46, clear of price band x+19.5 and name band (disc y+38.3..57.7, name ends y+34), no ~0.5px gutter bleed; glyph stroke 5.2/scale 1.10 held, owned pool 0.28, grounds, digit 34px weight900 cap0.78 right x+53.5, m x+54.5, oil 30.5 and name 16px all stand, 54 cells no overflow/cut
     /* poster price + oil chip, two dark zones that never touch.
        Cell is 110px: price band x+18..74.5 (27px tall, near-black
        with a lit top edge + strong gold rim); oil chip shrinks

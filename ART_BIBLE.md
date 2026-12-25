@@ -1478,3 +1478,62 @@ codex medallions; grade A81<A89, paid4/6, 2D painterly vs his
 3D foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains. NOT
 submitted.
+
+## Round 22 25/12 (this commit)
+ART POLISH on candidate d039b06, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1
+mid-south causeway around the hero: thin dawn/moon reflection
+glints (19 broken horizontal dashes in 7 puddle clusters, warm
+0.50/teal 0.46 + fainter second line) are the main lever, with
+only 7 sparse dark wet cracks (0.38) between them, all inside
+the road clip clear of hero stance/fork tag 1/minimap/signpost/
+vendor/temple, no artificial glow, no east brightening; shot1
+alone MAD 1v2 42.571 -> 42.692. Shot2 upper strands east of
+the lantern: wet tip caps on the last ~15% of each of the 3
+strands (gradient 0.22 -> 0.72 darkening to the tip, ragged
+uneven inner edge per strand, strand 3 compressed gradient)
+plus east tip fill one more step down (prong-shade tip
+0.52 -> 0.60, mid 0.30 -> 0.34, root held); root membrane,
+notch wedge shadow 0.58, blunt/notch/folds/wet lower-edge
+bands, darker lower prong, halo/scrim, lantern, sails
+brightest grayscale, hull/OIL, sparkle arch and storm MG
+held; MAD 1v2 42.692 -> 42.693, no east-soak compensation
+spent (soaks52 deep0.70 held). Shot3 altar orb r19 -> 21.3
+(+12%) with denser core (alpha 0.55+0.30p -> 0.72+0.24p, hot
+NW core) and stronger rim (lit top arc 0.80, dark lower arc
+0.58 against the light column); light rays, altar slab,
+basin, braziers (orb bottom ~461 clear of basin mouth 486 and
+flames), captain/orb hand, lantern and both ledgers held, no
+ledger/panel text covered. Shot4 medallion centre x+9.4 ->
+x+9.75, scale 0.43 -> 0.422, disc whole inside the cell
+x+0.04..19.46 clear of price band x+19.5 and name band
+(y+38.3..57.7), pool/shadow centres follow, glyph stroke
+5.2/scale 1.10 held; digit weight900 34px cap0.78 right
+x+53.5, m x+54.5, oil chip 30.5, name 16px, 54 cells no
+overflow/cut. MAD 42.7-62.0 all pairs >40 (1v2 42.693,
+target >=42.50 met; 1v3 48.734, 1v4 47.315, 2v3 43.799,
+2v4 54.901, 3v4 61.998), sim 257/257, playtest 57/57,
+main.ts from / exit 0, shots 225.0-242.5KiB (<=245), full +
+768 + thumb25 + grayscale + causeway/upper-tail/orb-altar/
+medallion before-after crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 glints break
+the pale slab but read slightly regular at tight crop (broken
+dashes, puddle language, no glow); shot2 capped tips are
+darker/soaked yet the 3 strands east of the lantern can still
+hint fingers at extreme crop under the halo wash, storm dark
+by design; shot3 orb bigger/denser but still small against
+the arch, hand orb + ledger labels readable at 768 not
+thumb25; shot4 disc now inside the cell, glyph still small in
+cell (disc-bound). Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, quests 97/248, routes 1296>804,
+wet-glinted causeway + soaked capped upper fray + bigger
+altar orb + gutter-clear medallions; grade A81<A89, paid4/6,
+2D painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy are
+the gains. NOT submitted.
