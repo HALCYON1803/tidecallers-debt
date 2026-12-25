@@ -2531,3 +2531,75 @@ longer flat and 1v2 bought back over 43.35; grade
 A81<A89, paid4/6, 2D painterly vs his 3D foreground —
 still NOT_WINNING on grade/art depth, completion +
 banked + focal hierarchy are the gains. NOT submitted.
+
+## Round 36 25/12 (this commit)
+Shot1 the west pool face stays bright (lowering it eats
+1v2) — the wreck hull wins the silhouette instead: hull
+gradient sinks two steps deeper (#38260f -> #120a03),
+planks/ribs/mast near-black, a dark reflection anchored
+under the hull on the pool face broken into water streaks
+(trimmed narrower after the first measure, 1v2 43.337 ->
+43.374, so bright pool still pays), a thin dawn rim along
+the gunwale spine and a bright foam collar at the
+waterline trace the shape at thumb25. Panel, dome, GREAT
+WRECK label and fork tags untouched, nothing covered.
+Shot2 the Warden's west folds stop reading as three even
+stripes at 768: three valleys each with own width/depth/
+bow/foot landing (narrow shallow off the luff, tight deep
+mid-cloth, broad soft toward the belly), asymmetric
+gradient stops, lit ridge hugging each valley's east lip,
+smooth belly shade pooling between folds, and the generic
+fold bands + cloth seams land irregular for the Warden
+only. Valleys lightened a step overall (dark west cloth
+measured MAD-negative vs shot1's dark west; brighter sail
+pays 1v2 and 2v3) — east leech stays brightest grayscale
+(east box 118.7 vs west fold box 107.5), drain, Warden,
+OIL plate and banked sign untouched.
+Shot3 plinth tiers: ashlar seams cut deep (dark groove
+0.88 + lit lip beside each seam, spacing irregular
+74-118px per tier, never a ruled grid), tread lip bright
+and offset a step lower each tier with groove shadow
+under it, worn track wanders off-centre per tier with a
+second scuff patch, basin + runner shadows warm brown a
+full step denser raking west across every tier with a
+hard core edge and basin tongue over the top tier. Tread
+stays bright warm (2v3 43.569 >= 43.50); runner,
+crescents, captain and ledger untouched, nothing covered.
+Shot4 SIGHTED banner icons read at thumb25: strokes a
+step thicker, dark outline round every silhouette (lm/
+isle/site/confl/snd/shrine ring+post), top highlights
+bright and wide (arris, crest, roof ridge, arc threads,
+shaft edge, orb highlight). Counts/labels/text untouched;
+codex badge, glyph1.12, digit34, m x+54.5, oil30.5,
+name16px and all 54 cells untouched. Shot4 JPEG 229.8KiB
+(<=238), 1v4 48.408 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.374
+>=43.35, 1v3 46.921, 1v4 48.408, 2v3 43.569 >=43.50,
+2v4 56.166, 3v4 60.581), numbers frozen (paid4/6 night3
+codex18/54 banked+430 shot2+352 sighted148/163
+quests97/248 posts21/46 sites9/24 soundings20/62
+confluences1/6 ledger-620/+6 grade A81 fork-15/-23/-42
+drift0), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 231.5/227.9/235.4/229.8KiB (<=245), full +
+768 + thumb25 + grayscale + hull/sail/tiers/banner
+before-after crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot1 hull silhouette now
+reads but the torn sail remnant is still the lightest
+wreck mass and the reflection streaks are subtle at
+thumb25; shot2 folds are irregular in width/curve yet
+seams + reef bands still give a striped rhythm at 768,
+valley depth traded for MAD margin; shot3 seam/lip read
+at 768 and shadow is visible west of the runner, but the
+warm spill still washes the centre tiers and tread bands
+remain the brightest horizontal rhythm; shot4 icons hold
+shape at thumb25 but CONFL/SND glyphs stay abstract
+without their labels; 1v2 buffer over 43.35 is 0.024,
+2v3 buffer over 43.50 is 0.069. Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, hull silhouette/fold cloth/tier stone/
+banner icons all read at their target sizes and every
+MAD floor held; grade A81<A89, paid4/6, 2D painterly vs
+his 3D foreground — still NOT_WINNING on grade/art
+depth, completion + banked + focal hierarchy are the
+gains. NOT submitted.
