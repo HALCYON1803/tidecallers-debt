@@ -617,3 +617,86 @@ codex 18 pictured owned, price/hands/face/tail now readable
 at their scales; grade A81<A89, paid4/6, 2D vs 3D — still
 NOT_WINNING on grade/art depth, completion + banked + focal
 hierarchy are the gains. NOT submitted.
+
+## Round 10 25/12 (this commit)
+FG DEPTH + STORM LIGHT restructure, numbers frozen (paid4/6
+night3, codex18/54, banked +430 with shot2 +352, sighted148/163,
+quests97/248, posts21/46, sites9/24, soundings20/62,
+confluences1/6, ledger -620/+6, grade A81, fork -15/-23/-42;
+cross-shot drift 0). Anchor quoted in tool result before first
+write; all file writes via write/edit tool (no exec heredoc);
+seal mechanism untouched; NOT submitted (hidden to final-lock
+06:00 27/12). Shot1 foreground depth: both bottom corners get
+painterly near-camera reed/grass masses, ~145 big blades in
+three value layers (back olive-teal, mid deep teal, front
+near-black teal-olive, widths to 60px, tips to y~473 at the
+extreme edges), centre vein + dawn rim on the east edge of
+every blade, cattail seed heads with dawn fluff, dew beads
+(east leaves glitter first), corner ground-shadow pooling.
+West corner stays in shade (rim faint), east corner takes
+first dawn (rim strong) — one light. Measured MAD lesson,
+block-mapped at 64x36: dark FG gains ONLY at the extreme
+corners (vs shot2's pale quay west / lamp glow east); blades
+reaching toward centre cover the bright pool + lily pond whose
+brightness is itself frame difference and MAD 1v2 fell
+42.034 -> 41.740. Masses therefore hug the edges, dense and
+tall there, thinning fast inward with tip ceilings keeping
+pool boat, signpost, channel lamp, price-tag 3 and house
+window whole; fork cards/hero/minimap draw after, never
+covered. Hero gains a dawn-true ground: hard contact pool
+under the boots, tapered cast shadow thrown west-southwest,
+wet reflection streaks south toward camera (coat-dark smear,
+dawn slab glints, lantern warm streak east) above the fork
+strip. Vendor eye catchlights dimmed (alpha 0.62 -> 0.38,
+r 0.26s -> 0.22s). Shot2 storm light: the storm moon moves
+from a sliver behind the task bar to a small cloud-break in
+the north-west (x390,y124, r16, torn shreds + lit under-edges,
+clear of banner/temple roof/sail, dimmer than the sails); a
+narrow sparkle path of 24 moon dashes runs from foreground
+sea (588,746) up-east to the brig hull (778,630), wide near
+camera, narrowing far; brig reflection below the keel —
+dark violet-brown hull smear, five rippled pale sail columns
+(main + aft), foam waterline echo — all low alpha, hull and
+OIL board uncovered, storm still dark overall, sails still
+brightest grayscale masses. Warden cloak tail fill one value
+step up (rgba(92,110,134,0.55) -> (128,148,176,0.72) + inner
+lit plane (158,176,202,0.50)); bail separates from sleeve rim
+at 768: sleeve rim ends short of the fist, cuff rim dimmed,
+dark halo under brighter wider bail strands. Shot3: orb hand
+shifts west 10u + down 10u (oHaX 72u -> 62u, oHaY -176u ->
+-166u), orb east edge clears the west brazier flame outright;
+forearm separates from coat at the elbow by value + rim (dark
+outline pass, sleeve plane rgba(86,116,154) one step lighter
+than coat, warm rim along top + round elbow point); lantern
+hand unchanged low west. Shot4 codex price digits wider:
+medallion 0.40 -> 0.34 and oil chip 35.5 -> 32.5px pay the
+digit column 30.5 -> 34px, scale cap 0.66 -> 0.74, digits
+right-align to x+52.5 and the serif m fixed at x+53.5 (one
+column down the grid for 1- and 2-digit prices), measureText
+auto-fit kept, name 16px unshrunk, droplet + 20px oil number
+whole in chip, no cell overflow. MAD 42.3-61.8 all pairs >40
+(1v2 42.311, up from round 9 42.034; 1v3 48.689, 1v4 46.991,
+2v3 43.677, 2v4 54.391, 3v4 61.839), sim 257/257, playtest
+57/57, main.ts from / exit 0, shots 223.1-240.8KiB (<=245),
+full + 768 + thumb25 + grayscale + FG-west/east, hero-feet,
+vendor, sparkle, Warden-tail/bail, moon, orb, codex-price
+crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot1 west blade rhythm still
+even, seed heads repeat, hero reflection subtle above the
+fork strip, vendor face small in frame, east shelf still
+denser west than east; shot2 sparkle path faint against swell
+foam (reads full-size, weak thumb25), reflection columns
+subtle, tail prongs still partly streak-like east of the lamp
+though the wedge is lit, storm dark overall, MAD 1v2 margin
+over the 42.3 target only +0.011; shot3 forearm plane a touch
+flat-bright against the coat, palm/fingers small under the
+orb, ledger labels condensed; shot4 medallion icon partly
+tucked behind the price band, digits wider but still
+condensed (exact at 768, glyphs at thumb25). Verdict vs
+kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, FG now layered painterly depth + storm has
+a moon source, reflection and sparkle; grade A81<A89, paid4/6,
+2D painterly FG vs his 3D foreground grass — still
+NOT_WINNING on grade/art depth, completion + banked + focal
+hierarchy are the gains. NOT submitted.
