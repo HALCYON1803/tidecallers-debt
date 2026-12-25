@@ -22,10 +22,11 @@ const S = TIDE;
 ok(S.WORLD >= 3500, 'world is at least 3500x3500', S.WORLD);
 const c = S.claimed();
 ok(Math.abs(c.km2 - 17.64) < 0.01, 'charted sea 4.2x4.2 = 17.64 km2', c.km2);
-ok(c.named === 56 && S.world.isles.length === 46, '56 named places = 10 landmarks + 46 generated isles');
+ok(c.named === 62 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6,
+  '62 named places = 10 landmarks + 46 generated isles + 6 road shrines');
 ok(new Set(S.world.isles.map(i => i.name)).size === 46, 'all 46 isle names unique');
-ok(c.routes === 1080 && c.pairs === 45, '1080 priced routes = 45 pairs x 4 phases x 2 modes x 3 forks');
-ok(c.tasks === 83, '83 tasks = 6+6+54+10+7');
+ok(c.routes === 1086 && c.pairs === 45, '1086 routes = 45 pairs x 4 phases x 2 modes x 3 forks + 6 lit-road edges');
+ok(c.tasks === 101, '101 tasks = 6+6+54+10+7+18 road');
 ok(c.things > 600, 'placed things counted from generator arrays', c.things + ' things, ' + c.props + ' props');
 ok(c.codexScale === 2268, 'codex scale 54x6x7 = 2268');
 ok(S.world.reefs.length === 38 && S.world.ruins.length === 24, '38 reefs + 24 sunken ruins generated');
@@ -236,10 +237,11 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
 }
 {
   const tasks = S.buildTasks();
-  ok(tasks.length === 83, 'buildTasks enumerates 83 tasks');
+  ok(tasks.length === 101, 'buildTasks enumerates 101 tasks');
   const kinds = {}; for (const t of tasks) kinds[t.kind] = (kinds[t.kind] || 0) + 1;
-  ok(kinds.return === 6 && kinds.retrieve === 6 && kinds.codex === 54 && kinds.chart === 10 && kinds.night === 7,
-    'task kinds 6 returns + 6 retrievals + 54 codex + 10 chart + 7 nights');
+  ok(kinds.return === 6 && kinds.retrieve === 6 && kinds.codex === 54 && kinds.chart === 10 && kinds.night === 7 &&
+     kinds['road-lamp'] === 6 && kinds['road-escort'] === 6 && kinds['road-berth'] === 6,
+    'task kinds 6 returns + 6 retrievals + 54 codex + 10 chart + 7 nights + 18 road (lamp/escort/berth per temple)');
   ok(tasks.every(t => t.name.length > 8), 'every task is named, none is a bare count');
   const v = S.validateCodex();
   ok(v.ok && v.pricePairs >= 40, 'validateCodex passes (' + v.pricePairs + '/54 price pairs, ' +
@@ -422,8 +424,8 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   qs.codexOwned = new Set([0, 1, 2]); qs.visited = new Set(['GREAT WRECK']);
   qs.echoes = new Set(['GREAT WRECK']); qs.night = 3; qs.x = 2100; qs.y = 1160;
   const q1 = S.questChain(qs);
-  ok(q0.total === 83 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
-    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/83), next=' +
+  ok(q0.total === 101 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
+    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/101), next=' +
     (q1.next && q1.next.name));
   ok(q1.tasks.filter(t => t.kind === 'chart').every(t => t.dist !== null),
     'quest chain: landmark quests carry real distances');
@@ -517,33 +519,164 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(vil && /outer harbour/.test(vil.berth), 'berths: village berths at the outer harbour quay (east isle)');
 }
 
-// permanence: banked dawn-min + paid roads + walkers on the road curve
+// permanence: road yield accrues per night lit, spendable, world wakes
 {
-  const paidState = n => { const s = S.newState(); s.returned = n;
-    s.relics.forEach((r, i) => r.state = i < n ? 'returned' : 'lost'); return s; };
-  const banked = [0, 1, 3, 6].map(n => S.permanence(paidState(n), 0).bankedDawnMin);
-  ok(JSON.stringify(banked) === '[0,30,90,180]',
-    'permanence: bankedDawnMin 0/30/90/180 for paid 0/1/3/6 (' + banked.join('/') + ')');
-  const p3 = S.permanence(paidState(3), 7.3);
+  // staging states: paid1 night3 (paid night2) -> +30;
+  // paid3 night5 (paid nights 2,3,4) -> 30x(3+2+1) = +180
+  const paidState = (ids, night, paidNights) => { const s = S.newState();
+    s.night = night; s.returned = ids.length;
+    ids.forEach((id, k) => { s.relics[id].state = 'returned'; s.paidNight[id] = paidNights[k]; });
+    return s; };
+  const s1 = paidState([0], 3, [2]);
+  const s3 = paidState([0, 1, 4], 5, [2, 3, 4]);
+  ok(S.roadNights(s1) === 1 && S.roadYield(s1) === 30 && S.bankedBalance(s1) === 30,
+    'road yield: 1 road x 1 road-night x30 = +30 banked (shot2 staging)');
+  ok(S.roadNights(s3) === 6 && S.roadYield(s3) === 180 && S.bankedBalance(s3) === 180 &&
+     S.permanence(s3, 0).bankedDawnMin === 180,
+    'road yield: 3 roads x 6 road-nights x30 = +180 banked (shot3/4 staging)');
+  const sSame = paidState([0], 2, [2]);
+  ok(S.bankedBalance(sSame) === 0, 'road yield: repaid tonight banks nothing until it stands a night');
+  const p3 = S.permanence(s3, 7.3);
   ok(p3.paidCount === 3 && p3.roads.length === 3 && p3.perRoad === 30 &&
-     p3.roads.every(r => r.to.x === 1180 && r.to.y === 3180 && r.length > 400 && r.bankedDawnMin === 30),
+     p3.roads.every(r => r.to.x === 1180 && r.to.y === 3180 && r.length > 400),
     'permanence: paidRoads count = paid, every road runs temple -> fishing village (' +
     p3.roads.map(r => r.temple + ' ' + r.length + 'm').join(' · ') + ')');
-  ok(p3.walkers.length === 9 && p3.walkers.every(w => w.lantern && w.u > 0 && w.u < 1),
-    'permanence: 3 lantern walkers per paid road (' + p3.walkers.length + ' on 3 roads)');
+  ok(p3.walkers.length === 15 && p3.walkers.every(w => w.lantern && w.u > 0 && w.u < 1),
+    'permanence: walkers per road = 2+paid capped 5 (' + p3.walkers.length + ' on 3 roads at paid3)');
+  ok(new Set(p3.walkers.map(w => w.scale)).size > 2 && new Set(p3.walkers.map(w => w.cloak)).size > 2,
+    'permanence: walkers differ in height and oilskin colour');
   const onRoad = p3.walkers.every(w => { const road = p3.roads.find(r => r.templeId === w.templeId);
     const q = S.roadPoint(road, w.u); return Math.hypot(q.x - w.x, q.y - w.y) < 0.01; });
   ok(onRoad, 'permanence: every walker lies exactly on its road curve');
-  const later = S.permanence(paidState(3), 7.3 + 20);
+  const later = S.permanence(s3, 7.3 + 20);
   const moved = p3.walkers.every((w, i) => Math.hypot(later.walkers[i].x - w.x, later.walkers[i].y - w.y) > 100);
   ok(moved, 'permanence: walker positions move with time (+20s shifts every walker >100m along the road)');
-  const p0 = S.permanence(paidState(0), 7.3);
-  ok(p0.roads.length === 0 && p0.walkers.length === 0 && p0.bankedDawnMin === 0,
-    'permanence: unpaid state has no roads, no walkers, nothing banked');
-  const p6 = S.permanence(paidState(6), 3);
-  ok(p6.roads.length === 6 && p6.walkers.length === 18 &&
-     new Set(p6.roads.map(r => r.templeId)).size === 6,
-    'permanence: all six repaid = six distinct lit roads, 18 walkers');
+  const p0 = S.permanence(S.newState(), 7.3);
+  ok(p0.roads.length === 0 && p0.walkers.length === 0 && p0.bankedDawnMin === 0 && p0.shrines.length === 0,
+    'permanence: unpaid state has no roads, walkers, shrines or banked yield');
+  const s6 = paidState([0,1,2,3,4,5], 7, [1,2,3,4,5,6]);
+  const p6 = S.permanence(s6, 3);
+  ok(p6.roads.length === 6 && p6.walkers.length === 30 && p6.shrines.length === 6 &&
+     S.roadYield(s6) === 630,
+    'permanence: all six repaid = six lit roads, 30 walkers (5/road cap), yield 21 road-nights x30 = 630');
+  // shrines: named, unique, lit only when their temple is paid
+  ok(S.ROAD_SHRINES.length === 6 && new Set(S.ROAD_SHRINES.map(s => s.name)).size === 6 &&
+     p3.shrines.map(s => s.templeId).join() === '0,1,4' && p3.shrines.every(s => s.lit),
+    'shrines: 6 named road shrines, only paid roads lit (' +
+    p3.shrines.map(s => s.name).join(' · ') + ')');
+  const shrineOnRoad = S.ROAD_SHRINES.every(sh => {
+    const q = S.roadPoint(S.roadFor(S.TEMPLES[sh.templeId]), sh.u);
+    return Math.hypot(q.x - sh.x, q.y - sh.y) < 1.5; });
+  ok(shrineOnRoad, 'shrines: every shrine stands on its road curve midpoint');
+  // village wakes monotonically with paid
+  const tiers = [0,1,2,3,4,5,6].map(p => S.villageLife(p));
+  const mono = ['housesLit','stalls','boats','smoke','walkersPerRoad']
+    .every(k => tiers.every((t, i) => i === 0 || t[k] >= tiers[i-1][k]));
+  ok(mono && tiers[0].stalls === 0 && tiers[0].smoke === 0 &&
+     tiers[6].housesLit === 15 && tiers[3].walkersPerRoad === 5,
+    'villageLife: houses/stalls/boats/smoke/walkers monotonic in paid (' +
+    tiers.map(t => t.housesLit + '/' + t.stalls + '/' + t.boats + '/' + t.smoke).join(' ')+')');
+  // spendable banked: caps at leg price and balance, ledger traces it
+  const sp = paidState([0, 1, 4], 5, [2, 3, 4]); sp.x = 1940; sp.y = 3470;
+  sp.time = S.TIDE_PERIOD * 0.9;
+  const opt = S.forkOptions(sp, 3120, 1760)[0];
+  ok(opt.banked === 180 && opt.netDawn === Math.max(0, opt.dawn - 180),
+    'fork gross/net: banked +180 quoted beside gross -' + opt.dawn + 'm, net -' + opt.netDawn + 'm');
+  sp.bankedArmed = true;
+  S.applyFork(sp, opt);
+  const spentEntry = sp.ledger.find(e => /BANKED SPENT/.test(e.label));
+  ok(opt.spentBanked === Math.min(180, opt.dawn) && !!spentEntry &&
+     spentEntry.dawn === opt.spentBanked &&
+     S.bankedBalance(sp) === 180 - opt.spentBanked,
+    'banked spend: B-armed fork spends ' + opt.spentBanked + 'm, BANKED SPENT entry credits it back, balance ' +
+    S.bankedBalance(sp));
+  const netLedger = S.ledgerTotals(sp.ledger).dawn;
+  ok(netLedger === -(opt.dawn - opt.spentBanked),
+    'banked spend: ledger total is the net price (-' + (opt.dawn - opt.spentBanked) + 'm)');
+  const sp2 = paidState([0], 3, [2]); // balance 30, leg costs more
+  ok(S.spendBanked(sp2, 999) === 30 && S.bankedBalance(sp2) === 0 &&
+     S.spendBanked(sp2, 10) === 0 && S.bankedBalance(sp2) === 0,
+    'banked spend: never spends past balance, never goes negative');
+  const sp3 = paidState([0, 1, 4], 5, [2, 3, 4]); sp3.x = 1940; sp3.y = 3470;
+  sp3.time = S.TIDE_PERIOD * 0.9; // unarmed: full price, balance intact
+  const opt3 = S.forkOptions(sp3, 3120, 1760)[0];
+  S.applyFork(sp3, opt3);
+  ok(!opt3.spentBanked && S.bankedBalance(sp3) === 180 &&
+     !sp3.ledger.some(e => /BANKED SPENT/.test(e.label)),
+    'banked spend: unarmed fork charges gross, balance untouched');
+  // lit-road edge beats the same leg before repayment
+  const legBefore = S.forkOptions(Object.assign(S.newState(),
+    { x:2950, y:820, time:S.TIDE_PERIOD*0.6, night:3 }), 1180, 3180);
+  const legAfter = S.forkOptions(Object.assign(paidState([0], 3, [2]),
+    { x:2950, y:820, time:S.TIDE_PERIOD*0.6 }), 1180, 3180);
+  ok(legAfter[0].label === 'SPRINT THE LIT ROAD' &&
+     legAfter[0].dawn < Math.min(...legBefore.map(o => o.dawn)) &&
+     S.litRoadEdges(s3).length === 3 && S.litRoadPrice(s3, 2) === null,
+    'lit road: temple->village fork re-prices to the lit road (-' + legAfter[0].dawn +
+    'm vs cheapest -' + Math.min(...legBefore.map(o => o.dawn)) + 'm before repayment)');
+  // road tasks gated on paid, done from roadDone, next points at work
+  const rq0 = S.questChain(Object.assign(S.newState(), { x:2050, y:1750 }));
+  ok(rq0.tasks.filter(t => t.kind.indexOf('road-') === 0).every(t => !t.active && !t.done),
+    'road tasks: all 18 dark before any repayment');
+  const sRoad = paidState([0,1,4], 5, [2,3,4]);
+  sRoad.x = 2050; sRoad.y = 1750; sRoad.relics[3].state = 'carried'; sRoad.carrying = 3;
+  sRoad.codexOwned = new Set([0,1,2,3,4,5,6,7,18,19,20,21,36,37,38,39,40]);
+  sRoad.visited = new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME','STEPPED TEMPLE']);
+  sRoad.echoes = new Set(['GREAT WRECK','BELL TEMPLE']);
+  const rqShot4 = S.questChain(sRoad);
+  ok(rqShot4.done === 33 && rqShot4.total === 101 &&
+     rqShot4.next.kind === 'road-lamp' && rqShot4.next.where === 'BELL TEMPLE ROAD',
+    'road tasks: shot4 staging quests 33/101, next = ' + rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
+  sRoad.roadDone.add('0:lamp');
+  const rqDone = S.questChain(sRoad);
+  ok(rqDone.done === 34 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 0).done,
+    'road tasks: roadDone completes the lamp task, quests 34/101');
+  // Warden hunts lit roads from paid>=2, drain x1.45 at paid3, L still works
+  ok(S.wardenHuntTarget(paidState([0], 3, [2])) === null &&
+     Math.abs(S.wardenDrainRate(s3) - 2.6 * 1.45) < 0.001,
+    'warden reaction: no road hunt at paid1; drain rate x1.45 at paid3 (' +
+    S.wardenDrainRate(s3).toFixed(2) + ' oil/s)');
+  const huntSt = paidState([0,1,4], 5, [2,3,4]);
+  huntSt.warden.x = 2100; huntSt.warden.y = 1800;
+  const hunt = S.wardenHuntTarget(huntSt);
+  const huntOnRoad = hunt && Math.hypot(
+    S.roadPoint(hunt.road, hunt.u).x - hunt.x,
+    S.roadPoint(hunt.road, hunt.u).y - hunt.y) < 0.01;
+  ok(!!hunt && huntOnRoad && [0,1,4].includes(hunt.templeId),
+    'warden reaction: patrol target is a point on a paid road (' + hunt.temple +
+    ' u=' + hunt.u + ', ' + hunt.dist + 'm away)');
+  const drainOf = paidIds => { const s = paidState(paidIds, 5, paidIds.map(() => 2));
+    s.time = tHigh; s.x = 2050; s.y = 1650; s.lantern = true; s.oil = 90;
+    s.warden.x = 2250; s.warden.y = 1650; s.warden.stealCd = 999;
+    for (let i = 0; i < 10; i++) S.stepWarden(s, 0.1); return 90 - s.oil; };
+  const d0 = drainOf([]), d3 = drainOf([0,1,4]);
+  ok(Math.abs(d3 / d0 - 1.45) < 0.02,
+    'warden reaction: measured drain paid3/paid0 = x' + (d3/d0).toFixed(2) + ' (formula x1.45)');
+  const dark = paidState([0,1,4], 5, [2,3,4]);
+  dark.time = tHigh; dark.x = 2050; dark.y = 1650; dark.lantern = false; dark.oil = 90;
+  dark.warden.x = 2400; dark.warden.y = 1650; dark.warden.stealCd = 999;
+  for (let i = 0; i < 20; i++) S.stepWarden(dark, 0.1);
+  ok(!dark.warden.draining && !dark.warden.chasing && dark.oil === 90,
+    'warden reaction: doused lantern still breaks scent on lit roads (L counterplay intact)');
+  // save round-trip + migration of pre-yield saves
+  const sv = paidState([0,1,4], 5, [2,3,4]);
+  sv.bankedSpent = 24; sv.bankedArmed = true; sv.roadDone = new Set(['0:lamp','1:escort']);
+  sv.ledger = [{ label:'BANKED SPENT −24m road yield pays the leg', dawn:24, oil:0 }];
+  const back = S.deserialize(S.serialize(sv));
+  ok(back.paidNight.join() === '2,3,,,4,' && back.bankedSpent === 24 && back.bankedArmed &&
+     back.roadDone.has('0:lamp') && S.bankedBalance(back) === 156,
+    'save: paidNight/bankedSpent/armed/roadDone round-trip, balance 180-24=156');
+  const oldSave = JSON.stringify({ v:1, night:4, time:30, x:1700, y:1500,
+    boatX:1740, boatY:1500, oil:60, carrying:-1, returned:2, steals:0,
+    relics:paidState([0,1], 4, [2,3]).relics,
+    ledger:[{ label:'sail the long channel', dawn:-37, oil:-3.6 }], codex:[0], visited:[] });
+  const migrated = S.deserialize(oldSave);
+  ok(migrated.paidNight[0] === 4 && migrated.paidNight[1] === 4 &&
+     S.bankedBalance(migrated) === 0,
+    'save migration: pre-yield save stamps paid roads lit from tonight, no free balance');
+  migrated.night = 5;
+  ok(S.bankedBalance(migrated) === 60,
+    'save migration: migrated roads yield from the next dawn (2 roads x 1 night x30 = 60)');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

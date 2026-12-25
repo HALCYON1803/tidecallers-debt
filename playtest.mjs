@@ -243,5 +243,51 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
   ok(w3.st().mode === 'play' && w3.st().night === 1, 'Enter after an ending starts a fresh voyage');
 }
 
+// --- B banked road yield pays a fork leg + F road work at a lit shrine ---
+{
+  const wB = makeWorld(new Map());
+  wB.tap('Enter'); wB.step(2);
+  const st = wB.st();
+  // Bell repaid night 2, Dome night 3, Stepped night 4; tonight night 5
+  st.night = 5; st.nightT = 20; st.returned = 3;
+  [0, 1, 4].forEach(id => st.relics[id].state = 'returned');
+  st.paidNight = [2, 3, null, null, 4, null];
+  st.carrying = 3; st.relics[3].state = 'carried'; // fork prices the leg to Returning Arch
+  st.x = 1940; st.y = 3470; st.time = S.TIDE_PERIOD * 0.9; st.oil = 63;
+  st.visited = new Set(S.LANDMARKS.map(l => l.name)); // no charted-toast overwrites B
+  st.warden.x = 300; st.warden.y = 300;
+  ok(S.bankedBalance(st) === 180, 'B setup: 3 roads x 6 road-nights x30 = +180 banked');
+  wB.tap('b'); wB.step(1);
+  ok(st.bankedArmed === true && /BANKED ARMED/.test(st.toast),
+    'B arms banked road yield: ' + st.toast.slice(0, 52));
+  const ledgerBefore = st.ledger.length;
+  wB.tap('1'); wB.step(1); // cheapest fork leg to Dawn Spire, paid from banked
+  const spentEntry = st.ledger.find(e => /BANKED SPENT/.test(e.label));
+  ok(st.ledger.length === ledgerBefore + 2 && !!spentEntry && spentEntry.dawn > 0 &&
+     S.bankedBalance(st) === 180 - spentEntry.dawn,
+    'B + fork key: BANKED SPENT -' + (spentEntry && spentEntry.dawn) +
+    'm entered, balance drops to ' + S.bankedBalance(st));
+  wB.tap('b'); wB.step(1);
+  ok(st.bankedArmed === false, 'B disarms banked yield');
+  const balAfter = S.bankedBalance(st), spentCount =
+    st.ledger.filter(e => /BANKED SPENT/.test(e.label)).length;
+  wB.tap('2'); wB.step(1);
+  ok(S.bankedBalance(st) === balAfter &&
+     st.ledger.filter(e => /BANKED SPENT/.test(e.label)).length === spentCount,
+    'disarmed fork charges gross, banked balance untouched');
+  // F at the lit Bell shrine completes its lamp road task
+  const sh = S.ROAD_SHRINES[0];
+  st.carrying = -1; st.relics[3].state = 'lost';
+  st.x = sh.x; st.y = sh.y; st.oil = 50; st.lantern = false; // no burn during the step
+  const questsBefore = S.questChain(st).done;
+  wB.tap('f'); wB.step(1);
+  ok(st.roadDone.has('0:lamp') && st.oil > 53.9 && st.oil <= 54 &&
+     S.questChain(st).done === questsBefore + 1,
+    'F at lit shrine: lamp road task done (+4 oil, quests ' +
+    questsBefore + '->' + S.questChain(st).done + '/101)');
+  wB.renderOnce();
+  ok(true, 'banked/road-work state renders (HUD, fork strip, sign path)');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
