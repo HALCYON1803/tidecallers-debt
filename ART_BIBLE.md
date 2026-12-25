@@ -2458,3 +2458,76 @@ clears 43; grade A81<A89, paid4/6, 2D painterly vs his
 3D foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 35 25/12 (this commit)
+Shot1 pays 1v2 from the WEST with light, not shade: a pale
+warm dawn notch burns in the saddle between the west hills
+(painted before the ridges, so only the sky gap shows it;
+bright in every channel — saturated orange would drop G/B
+toward the storm west and measure MAD-negative), the west
+crest takes a pale warm rim along the same ridge trace
+clipped west of the pillars, and the two west pools mirror
+the bright sky one value step up (pale teal-gold face,
+smooth radial sky-reflection sheen; east/verge pools keep
+the deep face). Panels, dome, GREAT WRECK label and fork
+tags draw over, untouched. One extra notch step (radius
+215 -> 232, alphas up) after the first measure landed
+1v2 43.333, just under the 43.35 target.
+Shot2 pays 1v2 from the EAST with dark: storm troughs in
+the south-east sea sink one value step deeper, the west
+fold valleys of the Warden's main sail darken one step
+(cloth contrast up; east leech/belly stay the brightest
+grayscale mass — sail east 119.2 mean luminance vs west
+fold 75.7, aft sail 102.9), and the brig's hull shadow
+pools denser east-south-east on the water, drawn before
+the hull so only the spill past the waterline shows.
+Drain motes, Warden, OIL plate and banked sign untouched.
+1v2 43.129 -> 43.382 measured after both sides (>=43.35).
+Shot3 the altar plinth tiers stop being flat bands: each
+tier is cut stone — warm bright tread plane on top (east
+hotter), dark riser plane sinking to the foot, ashlar
+seams staggered per tier with a lit seam lip, west end
+plane shaded / east end warmed, a pale worn track down
+the tread centre, and basin + runner shadows raking
+west across the tiers under the runner's own foot shadow
+and warm spill. Warm tread pays 2v3 43.569 -> 43.578;
+runner, crescents, captain and ledger untouched.
+Shot4 the SIGHTED banner icons sit on the strip: thin
+soft shadow under each kind icon, bevel gradients lit on
+top sinking to shade at the foot, bright top arris/crest/
+ridge per kind, shaded feet, arc/shaft shadow copies for
+the stroke icons. Counts, labels and text untouched;
+codex badge, glyph1.12, digit34, m x+54.5, oil30.5,
+name16px and all 54 cells untouched. Shot4 JPEG 229.7KiB
+(<=238), 1v4 48.395 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.382
+minimum, 1v3 46.906, 1v4 48.395, 2v3 43.578, 2v4 56.116,
+3v4 60.563), numbers frozen (paid4/6 night3 codex18/54
+banked+430 shot2+352 sighted148/163 quests97/248
+posts21/46 sites9/24 soundings20/62 confluences1/6
+ledger-620/+6 grade A81 fork-15/-23/-42 drift0), sim
+257/257, playtest 57/57, main.ts from / exit 0, shots
+231.3/228.2/234.9/229.7KiB (<=245), full + 768 + thumb25
++ grayscale + west/east/steps/banner before-after crops
+checked, overlap/crop/number drift 0. Remaining faults
+(parent eye): shot1 the notch core sits mostly behind
+panel and ridge — what reads is the pale sky gap and
+crest rim, not a distinct valley beam, and the west pool
+face is now bright enough to compete with the wreck hull
+silhouette at thumb25; shot2 the SE trough deepening is
+subtle behind hull shadow and foam, and the west fold
+valleys read as three even stripes at 768 rather than
+irregular cloth; shot3 tread planes are uniform bright
+strips with seams faint at 768, basin/runner shadow is
+soft to near-invisible against the warm stone; shot4
+icon bevel/shadow are full-size reads, vanishing at
+thumb25 leaving the flat glyphs; 1v2 buffer over 43.35
+target is 0.032, 2v3 buffer over 43.0 is 0.578. Verdict
+vs kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks):
+banked 430>231, sighted 148/163, named 163>144, quests
+97/248, routes 1296>804, west notch/pool, east trough/
+fold/hull shadow, plinth tiers and banner icons no
+longer flat and 1v2 bought back over 43.35; grade
+A81<A89, paid4/6, 2D painterly vs his 3D foreground —
+still NOT_WINNING on grade/art depth, completion +
+banked + focal hierarchy are the gains. NOT submitted.
