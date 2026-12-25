@@ -1886,3 +1886,74 @@ emphasis; grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 28 25/12 (this commit)
+FOUR FLAT SURFACES MODELLED, on candidate b0579c9, numbers
+frozen absolute (paid4/6 night3, codex18/54, banked +430 with
+shot2 +352, sighted148/163, quests97/248, posts21/46,
+sites9/24, soundings20/62, confluences1/6, ledger -620/+6,
+grade A81, fork -15/-23/-42; drift 0). Anchor quoted in tool
+result before first write; counted file edited only with the
+write/edit tools; NOT submitted.
+Shot1 BELL TEMPLE tower stops being one grey slab: west plane
+catches dawn (warm gradient brightest at the west arris),
+east plane sinks into shade deepening to its arris, crisp
+lit/shade centre arris between them, all inside the body clip
+before chamber/bell/gate so bell, diamond door, OIL label and
+fork tags stay whole. Ashlar seams follow their plane (west
+warm grooves with lit lower lip, east seams darker). Both
+buttresses take their plane's value (west dawn-lit stone with
+warm setback lips, east sunk shade) and cast three feathered
+shadow layers outward onto the courtyard apron, roots buried
+under the tower. Roof tile courses get a dawn rake: warm lip
+along each course's east run, hottest at the eaves corner,
+dying up the pitch. Shot2 hulls stop being flat brown bands:
+captain hull lit strakes up top (plank bands with lit face +
+dark seam, each darker toward the waterline) sinking to a
+dark belly, broken cream foam teeth with real gaps at the
+waterline, warm lantern reflection in broken tapering bands
+on the water under the hull; Warden hull one full step darker
+at every strake, foam/bow-wave turned pale violet, violet
+reflection column under the ghost lamp at the stern. All
+reflection/foam drawn before figures/signs/motes, so drain
+motes, OIL 7m, banked +352, captain and Warden stay whole;
+sails remain the brightest grayscale mass. Shot3 four PAID
+plaques become parchment: gradient lit top-left sinking dark
+bottom-right with a soft sheen, bright bevel lip on the top
+(and west) edge, shade line under the foot, two-layer cast
+shadow down the wall, and a small irregular wax seal (deep
+red, lit NW crescent, tide-wave pressed in) stamped beside
+the check, clear of name/epitaph and the tide glyph; three
+region plaques, ledger, right panel, captain and altar
+untouched. Shot4 parchment gets a smooth elliptical vignette
+darkening all four corners (no fibre noise, JPEG-lean) under
+chart/codex/title, and the COUNTED banner sits on the sheet:
+soft cast shadow offset down-right, bevel gradient over the
+panel face with a bright top lip, painted before every strip
+line so words/numbers keep exact positions; codex badge,
+glyph1.12, digit34, m x+54.5, oil30.5, name16px, 54 cells,
+chart/compass/route untouched. No east-soak compensation
+needed: dark east tower plane repaid the brighter shot2 hulls
+(soaks 52, deep0.88/mid0.72/pale0.15 held). MAD exact RGB
+64x36 BICUBIC all pairs >40 (1v2 42.530 -> 42.799 target
+>=42.50 met; 1v3 48.194, 1v4 44.959, 2v3 44.137, 2v4 52.449,
+3v4 59.186), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 225.4/227.3/226.7/244.9KiB (<=245), full + 768
++ thumb25 + grayscale + tower/hulls/cards/banner before-after
+crops checked, overlap/crop/number drift 0. Remaining faults
+(parent eye): shot1 buttress courtyard shadows are faint
+where the causeway paving overdraws them and the plane split
+reads best at full/768, soft at thumb25; shot2 captain
+reflection is partly eaten by the pier/banked sign and the
+Warden violet column mixes with the existing white water
+lines; shot3 wax seals read as small red dots at thumb25
+(clear at full/768); shot4 vignette + banner shadow spent
+1v4/3v4 margin (44.959/59.186, still >40) and shot4 JPEG
+244.9KiB sits close under the 245 cap. Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, tower/hulls/plaques/parchment now modelled
+surfaces; grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
