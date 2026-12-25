@@ -1818,3 +1818,71 @@ gold owned badges; grade A81<A89, paid4/6, 2D painterly vs
 his 3D foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 27 25/12 (this commit)
+RIVAL WARDEN STEALS IN-SCENE + world light, on candidate
+244d4c6, numbers frozen absolute (paid4/6 night3, codex18/54,
+banked +430 with shot2 +352, sighted148/163, quests97/248,
+posts21/46, sites9/24, soundings20/62, confluences1/6,
+ledger -620/+6, grade A81, fork -15/-23/-42; drift 0).
+Anchor quoted in tool result before first write; NOT submitted.
+Shot2 WARDEN DRAIN seen in the scene: the faint dashed arc
+becomes a sagging stream of 26 violet oil motes from the
+captain's lantern (west, r2.0, faint) sucked east into the
+Warden's ghost lantern (r6.0, hot core, satellite droplets
+torn off past t0.55), over a broken ribbon widening east;
+dark violet seat under each mote so the west half reads on
+cream sail; three broken suction arcs (r27/41/57) + inward
+pull ticks round the Warden lamp, glass uncovered. Stream
+sags under the OIL 7m plate, clear of captain, hulls, banked
++352 sign and the drain banner; sails stay brightest
+grayscale (brig sail max 194 > mote band 190 > Warden face
+161); shot2 alone MAD 1v2 42.620 -> 42.599. Shot1 hero dawn
+shadow: short WSW cast becomes a long soft cast thrown
+west-northwest (tip x-168,y-74, three feathered layers
+alpha 0.065/0.10/0.145, head blob at the tip, alpha dying
+outward) hugging the wet slabs, plus the lantern reflection
+drawn out in six broken warm bands over a pale wet patch
+south-east of the boots; hero size 120px/15% held, fork tag
+1 -15 and bottom panel clear. Shot3 altar runner: flat mint
+arc glyphs become shaded gold crescents (evenodd crescent,
+gradient #fff3c4 -> #eebd63 -> #7c4e14, lit upper rim, shade
+line under the belly; carved face glyphs get the same
+shade/rim), a worn pale sheen runs down the runner centre
+(clipped twin ellipses), and the cloth casts a soft shadow
+off its foot (y642-676) and side edges onto the plinth
+steps; ledger, panels, captain, braziers and orb untouched.
+Shot4 next leg YOU -> DAWN SPIRE outranks old lit roads:
+dark seat + fat bright-gold dashes (4.8px), filled arrowhead
+on the curve tangent redrawn over the ghost's west edge
+(offset NW, YOU label still on top), gate-countdown arc
+r26 round the destination (sweep closes as the gate nears;
+gate 2s = near-full ring, bead at the arc head), all under
+temple glyphs/labels so YOU, gate 2s, DAWN SPIRE, SOUL ROCK,
+compass and codex (badge, glyph1.12, digit34, m x+54.5,
+oil30.5, name16px, 54 cells) stay whole. MAD repayment:
+hero shadow + west motes spent 1v2 to 42.398, east soaks
+repay (52 held, deep 0.70->0.88, mid 0.60->0.72, pale sheen
+0.24->0.15) to 42.530. MAD exact RGB 64x36 BICUBIC all
+pairs >40 (1v2 42.530 target >=42.50 met; 1v3 48.345, 1v4
+47.335, 2v3 43.912, 2v4 54.950, 3v4 61.952), sim 257/257,
+playtest 57/57, main.ts from / exit 0, shots 225.1-244.6KiB
+(<=245), full + 768 + thumb25 + grayscale + drain/shadow/
+runner/route before-after crops checked, overlap/crop/
+number drift 0. Remaining faults (parent eye): shot2 west
+motes still small over the cream sail and the suction arcs
+are faint at thumb25 (east half + lamp rings carry it);
+shot1 NW shadow is soft against the slab stripes and reads
+best at full/768, faint at thumb25; shot3 crescents read a
+touch ring-like at full size and the centre sheen is subtle
+under the basin glow; shot4 the YOU->DAWN leg is only ~34px
+so dash/arc sit mostly under pills and ghost — arrow + east
+arc crescent show, thumb25 barely. Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, rival drain now visible in-scene +
+dawn-cast hero + shaded runner crescents + next-leg route
+emphasis; grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.

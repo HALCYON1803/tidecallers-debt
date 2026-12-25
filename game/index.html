@@ -5864,11 +5864,11 @@ function drawChaseCauseway(){
       if(Math.abs(x-(915+10*Math.sin(y*0.05)))<34&&y>272) continue; // east inlet thread stays open
       const rx4=36+hash2(i,1507)*64, ry4=rx4*(0.18+hash2(i,1511)*0.13); // extent capped: no soak spills into the far-east dark (MAD)
       const cg4=ctx.createRadialGradient(x,y,3,x,y,rx4);
-      if(i%3===2){ cg4.addColorStop(0,'rgba(196,220,200,0.24)');   // pale wet-sheen flat between the soaks (round 16 dimmer: texture, not lift)
-        cg4.addColorStop(0.7,'rgba(170,200,184,0.12)'); cg4.addColorStop(1,'rgba(170,200,184,0)'); }
+      if(i%3===2){ cg4.addColorStop(0,'rgba(196,220,200,0.15)');   // pale wet-sheen flat between the soaks (round 27 dimmer again: MAD 1v2 margin)
+        cg4.addColorStop(0.7,'rgba(170,200,184,0.07)'); cg4.addColorStop(1,'rgba(170,200,184,0)'); }
       else { const deep4=i%3===0;
-        cg4.addColorStop(0,deep4?'rgba(12,38,36,0.70)':'rgba(24,54,44,0.60)');
-        cg4.addColorStop(0.7,deep4?'rgba(16,46,40,0.43)':'rgba(32,64,50,0.35)');
+        cg4.addColorStop(0,deep4?'rgba(12,38,36,0.88)':'rgba(24,54,44,0.72)'); // round 27: east soaks deep 0.70->0.88 / mid 0.60->0.72 repay MAD 1v2 spent on the Warden mote stream + hero dawn shadow (52 soaks held)
+        cg4.addColorStop(0.7,deep4?'rgba(16,46,40,0.57)':'rgba(32,64,50,0.45)');
         cg4.addColorStop(1,'rgba(28,60,48,0)'); }
       ctx.fillStyle=cg4; ctx.beginPath();
       ctx.ellipse(x,y,rx4,ry4,-0.05+hash2(i,1513)*0.10,0,7); ctx.fill(); }
@@ -6514,19 +6514,30 @@ function drawChaseCauseway(){
    11% of frame, subordinate to the road he walks */
 function drawCaptainBack(x,y,h){
   const u=h/240, ph0=animT*5.2+1.15, bob=Math.abs(Math.sin(ph0))*3.4*u; // stride phase: one boot planted, one swinging through
-  /* contact + cast shadow, dawn from the east: a hard dark pool
-     under the boots and a long tapered cast thrown west-southwest
-     across the wet slabs — the hero stands ON the causeway in one
-     light, never floats over a grey ellipse */
+  /* contact + cast shadow, dawn from the east (round 27): a hard
+     dark pool under the boots and a LONG soft cast thrown
+     west-northwest across the wet slabs, three feathered layers
+     tapering to a head blob, alpha dying toward the tip — the hero
+     stands IN the dawn light on the causeway, never floats over a
+     grey ellipse. Tip (x-168,y-74) stays on the road west of the
+     fork tag, clear of the bottom panel; hero size untouched. */
   ctx.save();
-  const castG=ctx.createLinearGradient(x+36,y,x-96,y+18);
-  castG.addColorStop(0,'rgba(6,16,18,0.44)'); castG.addColorStop(0.55,'rgba(6,16,18,0.24)');
-  castG.addColorStop(1,'rgba(6,16,18,0)');
-  ctx.fillStyle=castG; ctx.beginPath();
-  ctx.moveTo(x+38,y+1);
-  ctx.quadraticCurveTo(x-32,y+15,x-96,y+19);
-  ctx.quadraticCurveTo(x-42,y+7,x+30,y+9);
-  ctx.closePath(); ctx.fill();
+  for(const [hw,ha] of [[30,0.065],[23,0.10],[16,0.145]]){   // soft dawn cast: alpha held low so MAD 1v2 keeps its margin
+    const castG=ctx.createLinearGradient(x+30,y+4,x-168,y-74);
+    castG.addColorStop(0,'rgba(8,20,24,'+(ha*1.9).toFixed(3)+')');
+    castG.addColorStop(0.55,'rgba(8,20,24,'+ha.toFixed(3)+')');
+    castG.addColorStop(1,'rgba(8,20,24,0)');
+    ctx.fillStyle=castG; ctx.beginPath();
+    ctx.moveTo(x+30-hw*0.40,y+4+hw*0.92);
+    ctx.quadraticCurveTo(x-70-hw*0.40,y-34+hw*0.92,x-168-hw*0.30,y-74+hw*0.70);
+    ctx.quadraticCurveTo(x-182,y-82,x-168+hw*0.30,y-74-hw*0.70);
+    ctx.quadraticCurveTo(x-70+hw*0.40,y-34-hw*0.92,x+30+hw*0.40,y+4-hw*0.92);
+    ctx.quadraticCurveTo(x+44,y+6,x+30-hw*0.40,y+4+hw*0.92);
+    ctx.closePath(); ctx.fill(); }
+  { const headG=ctx.createRadialGradient(x-168,y-74,2,x-168,y-74,30);  // head/shoulders blob at the tip, soft
+    headG.addColorStop(0,'rgba(8,20,24,0.20)'); headG.addColorStop(1,'rgba(8,20,24,0)');
+    ctx.fillStyle=headG; ctx.beginPath();
+    ctx.ellipse(x-168,y-74,30,15,-0.42,0,7); ctx.fill(); }
   ctx.fillStyle='rgba(4,12,14,0.55)'; ctx.beginPath();
   ctx.ellipse(x+2,y+6,47,9.5,0,0,7); ctx.fill();              // contact pool, darkest at the boots
   /* wet reflection streaks south of the boots, toward camera:
@@ -6542,12 +6553,18 @@ function drawCaptainBack(x,y,h){
   for(const [rdx,rdy,rw,ra] of [[-30,15,20,0.31],[-12,24,25,0.26],[16,16,21,0.33],[31,27,17,0.24],[-3,33,28,0.20],[-19,43,19,0.15],[13,45,16,0.14]]){
     ctx.fillStyle='rgba(255,226,172,'+ra+')'; ctx.beginPath();
     ctx.ellipse(x+rdx,y+rdy,rw,3.0,0,0,7); ctx.fill(); }
-  ctx.fillStyle='rgba(255,196,110,0.45)'; ctx.beginPath();     // lantern streak on the wet stone
-  ctx.ellipse(x+46,y+18,23,3.5,0,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,196,110,0.29)'; ctx.beginPath();
-  ctx.ellipse(x+50,y+29,15,2.7,0,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,196,110,0.17)'; ctx.beginPath();
-  ctx.ellipse(x+53,y+41,10,2.2,0,0,7); ctx.fill();
+  { const wetG=ctx.createRadialGradient(x+16,y+30,4,x+16,y+30,92);  // round 27: the wet patch the streaks sit on
+    wetG.addColorStop(0,'rgba(255,224,170,0.15)'); wetG.addColorStop(0.65,'rgba(190,220,214,0.08)');
+    wetG.addColorStop(1,'rgba(190,220,214,0)');
+    ctx.fillStyle=wetG; ctx.beginPath();
+    ctx.ellipse(x+16,y+30,92,17,-0.05,0,7); ctx.fill(); }
+  /* lantern reflection drawn out long toward camera over the wet
+     patch: broken warm bands drifting west as they lengthen and
+     fade, east of the boots, clear of fork tag 1 and the panel */
+  for(const [sx4,sy4,sw4,sa4] of [[58,13,26,0.50],[54,24,22,0.40],[48,35,18,0.31],
+                                  [41,46,15,0.23],[33,56,12,0.16],[25,65,9,0.10]]){
+    ctx.fillStyle='rgba(255,198,112,'+sa4+')'; ctx.beginPath();
+    ctx.ellipse(x+sx4,y+sy4,sw4,3.2-sa4*1.6,0,0,7); ctx.fill(); }
   ctx.restore();
   const lg=ctx.createRadialGradient(x+52*u,y-118*u,2,x+52*u,y-118*u,86*u);
   lg.addColorStop(0,'rgba(255,214,140,0.5)'); lg.addColorStop(1,'rgba(255,190,96,0)');
@@ -7299,19 +7316,60 @@ function drawTempleInterior(){
     ctx.fillStyle='rgba(255,222,160,'+(0.5-i*0.13)+')'; ctx.fillRect(ax-tw2/2,ty2,tw2,3); }
   ctx.strokeStyle='rgba(255,214,140,0.8)'; ctx.lineWidth=2.6; // carved tide glyphs on the face
   for(let i=0;i<5;i++){ const gx=ax-112+i*56;
+    ctx.strokeStyle='rgba(58,30,6,0.60)'; ctx.lineWidth=2.6;   // round 27: shade under the carved crescent
+    ctx.beginPath(); ctx.arc(gx,590.5,15,Math.PI*0.1,Math.PI*1.3); ctx.stroke();
+    ctx.strokeStyle='rgba(255,214,140,0.85)';
     ctx.beginPath(); ctx.arc(gx,588,15,Math.PI*0.1,Math.PI*1.3); ctx.stroke();
+    ctx.strokeStyle='rgba(255,244,204,0.90)'; ctx.lineWidth=1.5; // lit upper rim
+    ctx.beginPath(); ctx.arc(gx,588,15,Math.PI*1.02,Math.PI*1.3); ctx.stroke();
+    ctx.strokeStyle='rgba(255,214,140,0.8)'; ctx.lineWidth=2.6;
     ctx.beginPath(); ctx.moveTo(gx-15,604); ctx.quadraticCurveTo(gx,595,gx+15,604); ctx.stroke(); }
   /* teal runner from the basin down the altar face, gold-trimmed:
-     the offering path the eye follows from hero hand to slot */
+     the offering path the eye follows from hero hand to slot.
+     Round 27: the cloth casts a soft shadow off its foot and
+     edges onto the plinth steps, a worn pale sheen runs down its
+     centre where feet have polished it, and the woven crescents
+     are shaded gold — bright upper rim, dark lower belly — not
+     flat arcs. Ledger, panel, captain, braziers, orb untouched. */
+  { const footG=ctx.createLinearGradient(0,642,0,676);         // runner-foot shadow spilling down the steps
+    footG.addColorStop(0,'rgba(10,6,2,0.46)'); footG.addColorStop(1,'rgba(10,6,2,0)');
+    ctx.fillStyle=footG; ctx.beginPath();
+    ctx.moveTo(ax-41,642); ctx.lineTo(ax+41,642);
+    ctx.lineTo(ax+56,676); ctx.lineTo(ax-56,676); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(10,6,2,0.30)'; ctx.beginPath();        // side-edge shadows on the altar face
+    ctx.moveTo(ax-28,488); ctx.lineTo(ax-40,644); ctx.lineTo(ax-47,644); ctx.lineTo(ax-34,488);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(ax+28,488); ctx.lineTo(ax+40,644); ctx.lineTo(ax+47,644); ctx.lineTo(ax+34,488);
+    ctx.closePath(); ctx.fill(); }
   ctx.fillStyle='rgba(18,64,72,0.88)'; ctx.beginPath();
   ctx.moveTo(ax-28,486); ctx.lineTo(ax+28,486); ctx.lineTo(ax+40,644); ctx.lineTo(ax-40,644);
   ctx.closePath(); ctx.fill();
+  ctx.save(); ctx.beginPath();                                 // worn centre sheen, clipped to the cloth
+  ctx.moveTo(ax-28,486); ctx.lineTo(ax+28,486); ctx.lineTo(ax+40,644); ctx.lineTo(ax-40,644);
+  ctx.closePath(); ctx.clip();
+  for(const [srx,sry,sa5] of [[16,88,0.20],[8,76,0.20]]){
+    const sheenG=ctx.createRadialGradient(ax,572,2,ax,572,sry);
+    sheenG.addColorStop(0,'rgba(205,255,238,'+sa5+')');
+    sheenG.addColorStop(0.7,'rgba(160,230,214,'+(sa5*0.45).toFixed(3)+')');
+    sheenG.addColorStop(1,'rgba(160,230,214,0)');
+    ctx.fillStyle=sheenG; ctx.beginPath();
+    ctx.ellipse(ax,572,srx,sry,0,0,7); ctx.fill(); }
+  ctx.restore();
   ctx.strokeStyle='rgba(232,178,90,0.9)'; ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.moveTo(ax-28,486); ctx.lineTo(ax-40,644);
   ctx.moveTo(ax+28,486); ctx.lineTo(ax+40,644); ctx.stroke();
-  ctx.strokeStyle='rgba(159,232,223,0.55)'; ctx.lineWidth=2;
-  for(let i=0;i<4;i++){ const gy2=540+i*28;                    // tide glyphs woven down the runner
-    ctx.beginPath(); ctx.arc(ax,gy2,9,Math.PI*0.1,Math.PI*1.3); ctx.stroke(); }
+  for(let i=0;i<4;i++){ const gy2=540+i*28;                    // shaded gold crescents woven down the runner
+    const cg5=ctx.createLinearGradient(0,gy2-10,0,gy2+10);
+    cg5.addColorStop(0,'#fff3c4'); cg5.addColorStop(0.45,'#eebd63');
+    cg5.addColorStop(1,'#7c4e14');                             // bright top, dark belly
+    ctx.fillStyle=cg5; ctx.beginPath();
+    ctx.arc(ax,gy2,10,0,7); ctx.arc(ax+3.4,gy2-3.0,10.4,0,7);   // thin crescent, horns NE, belly SW
+    ctx.fill('evenodd');
+    ctx.strokeStyle='rgba(255,248,220,0.95)'; ctx.lineWidth=1.6;  // lit upper rim
+    ctx.beginPath(); ctx.arc(ax,gy2,10,Math.PI*1.05,Math.PI*1.62); ctx.stroke();
+    ctx.strokeStyle='rgba(40,22,4,0.65)';                         // shade line under the belly
+    ctx.beginPath(); ctx.arc(ax,gy2+1.2,10,Math.PI*0.18,Math.PI*0.82); ctx.stroke(); }
   for(const cx3 of [ax-150,ax+150]){                          // candle clusters on the slab ends
     for(const [dx3,ch3] of [[-13,17],[0,25],[13,14]]){
       ctx.fillStyle='#d8c8a4'; ctx.fillRect(cx3+dx3-3.4,486-ch3,6.8,ch3);
@@ -8283,12 +8341,56 @@ function drawWorld(){
     ents.push({y:W.y,f:()=>{const [x,y]=w2s(W.x,W.y);
       drawBoat(x,y,452+cam.zoom*110,W.x<st.x?1:-1,{warden:true,phase:2.2});
       if(W.draining){ const [px,py]=w2s(st.x,st.y);
-        ctx.strokeStyle='rgba(177,140,255,'+(0.5+0.3*Math.sin(animT*7))+')'; ctx.lineWidth=3; ctx.setLineDash([7,9]);
-        ctx.beginPath(); ctx.moveTo(x,y-90); ctx.quadraticCurveTo((x+px)/2,Math.min(y,py)-150,px,py-130); ctx.stroke(); ctx.setLineDash([]);
-        for(let i=0;i<5;i++){ const tt=((animT*0.7+i/5)%1);
-          const qx=lerp(lerp(x,(x+px)/2,tt),lerp((x+px)/2,px,tt),tt);
-          const qy=lerp(lerp(y-90,Math.min(y,py)-150,tt),lerp(Math.min(y,py)-150,py-130,tt),tt);
-          ctx.fillStyle='#ffd98a'; ctx.beginPath(); ctx.arc(qx,qy,3.4,0,7); ctx.fill(); } }
+        /* round 27: the drain is SEEN in the scene, not just bannered —
+           a sagging stream of violet oil motes leaves the captain's
+           lantern (west, small and faint) and is sucked east into the
+           Warden's ghost lantern (large, bright), with suction arcs
+           round the lamp mouth. Motes stay small over the sails (the
+           cloth keeps the brightest grayscale), the sag keeps the
+           stream under the OIL plate and clear of hulls, the banked
+           sign and the banner; captain + lantern draw after this. */
+        const bw=452+cam.zoom*110, bsc=bw/260, wdir=W.x<st.x?1:-1;
+        const x1=x-wdir*138*bsc, y1=y-96*bsc;              // Warden ghost lantern
+        const x0=st.mounted?px-st.dir*32:px+st.dir*40;     // captain lantern
+        const y0=st.mounted?py-87:py-65;
+        const cxq=(x0+x1)/2, cyq=Math.max(y0,y1)+54;       // sag: oil droops, then climbs into the lamp
+        const qpt=t=>[lerp(lerp(x0,cxq,t),lerp(cxq,x1,t),t),
+                      lerp(lerp(y0,cyq,t),lerp(cyq,y1,t),t)];
+        ctx.lineCap='round';
+        for(let i=0;i<24;i++){ const t0=i/24, t1=(i+0.82)/24;   // faint broken ribbon under the motes, widening east
+          const [ax2,ay2]=qpt(t0), [bx2,by2]=qpt(t1);
+          ctx.strokeStyle='rgba(150,96,255,'+(0.15+0.13*t0).toFixed(3)+')';
+          ctx.lineWidth=2.6+4.6*t0;
+          ctx.beginPath(); ctx.moveTo(ax2,ay2); ctx.lineTo(bx2,by2); ctx.stroke(); }
+        for(let i=0;i<26;i++){ const t=(i/26+animT*0.055)%1;
+          const [qx,qy]=qpt(t), r=2.0+3.2*t*t+0.8*t;      // small at the captain, fat at the Warden
+          const pulse=0.82+0.18*Math.sin(animT*7-t*13);
+          const hg=ctx.createRadialGradient(qx,qy,0.5,qx,qy,r*2.7);
+          hg.addColorStop(0,'rgba(196,150,255,'+(0.55*pulse*(0.62+0.38*t)).toFixed(3)+')');
+          hg.addColorStop(1,'rgba(150,96,255,0)');
+          ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(qx,qy,r*2.7,0,7); ctx.fill();
+          ctx.fillStyle='rgba(46,20,84,0.42)';              // dark violet seat: motes read on cream sail too
+          ctx.beginPath(); ctx.arc(qx,qy+r*0.30,r*1.18,0,7); ctx.fill();
+          ctx.fillStyle='rgba(172,112,255,'+(0.72+0.28*t).toFixed(3)+')';
+          ctx.beginPath(); ctx.arc(qx,qy,r,0,7); ctx.fill();
+          ctx.fillStyle='rgba(238,226,255,'+(0.35+0.6*t).toFixed(3)+')';   // hot core grows east
+          ctx.beginPath(); ctx.arc(qx-r*0.22,qy-r*0.26,r*0.42,0,7); ctx.fill();
+          if(t>0.55&&i%2===0){ const so=(hash2(i,2711)-0.5)*26*(t-0.4);  // satellite droplets torn off near the lamp
+            ctx.fillStyle='rgba(190,140,255,'+(0.35+0.4*t).toFixed(3)+')';
+            ctx.beginPath(); ctx.arc(qx+so*0.4,qy+so,r*0.34,0,7); ctx.fill(); } }
+        /* suction arcs round the Warden lamp: broken violet rings
+           opening west toward the stream, inward ticks showing the
+           pull; the lamp glass itself stays uncovered */
+        for(const [rr3,ra3,rw3,off3] of [[27,0.55,3.2,0],[41,0.36,2.5,0.55],[57,0.20,1.9,1.15]]){
+          ctx.strokeStyle='rgba(186,140,255,'+ra3+')'; ctx.lineWidth=rw3;
+          ctx.beginPath(); ctx.arc(x1,y1,rr3,Math.PI*0.58+off3*0.35,Math.PI*1.52+off3*0.35); ctx.stroke();
+          ctx.strokeStyle='rgba(186,140,255,'+(ra3*0.45).toFixed(3)+')';
+          ctx.beginPath(); ctx.arc(x1,y1,rr3,-Math.PI*0.30+off3*0.35,Math.PI*0.34+off3*0.35); ctx.stroke(); }
+        ctx.strokeStyle='rgba(214,182,255,0.75)'; ctx.lineWidth=2.6;   // inward pull ticks, west mouth
+        for(const ta of [Math.PI*0.78,Math.PI,Math.PI*1.22]){
+          ctx.beginPath();
+          ctx.moveTo(x1+Math.cos(ta)*52,y1+Math.sin(ta)*52);
+          ctx.lineTo(x1+Math.cos(ta)*38,y1+Math.sin(ta)*38); ctx.stroke(); } }
     }}); }
   // the captain (and his boat under him when sailing)
   ents.push({y:st.y+1,f:()=>{
@@ -9238,9 +9340,35 @@ function drawChartScreen(){
       }
     } }
   const ob=S.objective(st);
-  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.8; ctx.setLineDash([8,7]);
-  ctx.beginPath(); ctx.moveTo(X(st.x),Y(st.y));
-  ctx.quadraticCurveTo((X(st.x)+X(ob.x))/2,(Y(st.y)+Y(ob.y))/2-42,X(ob.x),Y(ob.y)); ctx.stroke(); ctx.setLineDash([]);
+  /* round 27: the NEXT leg outranks every old lit road — dark seat,
+     fat bright-gold dashes, a filled arrowhead riding the curve
+     toward the objective, and a gate-countdown arc round the
+     destination temple (sweep closes as the gate nears; shot4
+     gate 2s = near-full ring). Still drawn BEFORE temple glyphs
+     and every label, so YOU / gate 2s / DAWN SPIRE / SOUL ROCK /
+     compass / codex stay whole on top; no number moves. */
+  { const rx0=X(st.x), ry0=Y(st.y), rx1=X(ob.x), ry1=Y(ob.y);
+    const rcx=(rx0+rx1)/2, rcy=(ry0+ry1)/2-42;
+    const rpt=t=>[lerp(lerp(rx0,rcx,t),lerp(rcx,rx1,t),t),
+                  lerp(lerp(ry0,rcy,t),lerp(rcy,ry1,t),t)];
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(24,16,4,0.55)'; ctx.lineWidth=7.5; ctx.setLineDash([10,7]);
+    ctx.beginPath(); ctx.moveTo(rx0,ry0);
+    ctx.quadraticCurveTo(rcx,rcy,rx1,ry1); ctx.stroke();
+    ctx.strokeStyle='#ffe08a'; ctx.lineWidth=4.8;
+    ctx.beginPath(); ctx.moveTo(rx0,ry0);
+    ctx.quadraticCurveTo(rcx,rcy,rx1,ry1); ctx.stroke(); ctx.setLineDash([]);
+    /* arrowhead drawn later, over the ghost (see YOU label below) */
+    if(ob.temple){ const sec=S.secondsToGate(ob.temple,st.time);
+      const sweep=(0.30+1.55*clamp(1-sec/180,0,1))*Math.PI;  // 2s left: ring nearly closed
+      ctx.strokeStyle='rgba(24,16,4,0.50)'; ctx.lineWidth=6.5;
+      ctx.beginPath(); ctx.arc(rx1,ry1,26,-Math.PI/2,-Math.PI/2+sweep); ctx.stroke();
+      ctx.strokeStyle='#ffe08a'; ctx.lineWidth=3.8;
+      ctx.beginPath(); ctx.arc(rx1,ry1,26,-Math.PI/2,-Math.PI/2+sweep); ctx.stroke();
+      const ea=-Math.PI/2+sweep;                              // countdown bead at the arc head
+      ctx.fillStyle='#fff3cf'; ctx.strokeStyle='rgba(24,16,4,0.85)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.arc(rx1+Math.cos(ea)*26,ry1+Math.sin(ea)*26,3.8,0,7);
+      ctx.fill(); ctx.stroke(); } }
   const bounds=[mx,my,ms,ms], placed=[];
   const overlaps=(r)=>placed.some(p=>r[0]<p[0]+p[2]+3&&r[0]+r[2]+3>p[0]&&r[1]<p[1]+p[3]+3&&r[1]+r[3]+3>p[1]);
   /* DECLUTTER: isle names are NOT labelled on the chart face — 46 minor
@@ -9442,6 +9570,21 @@ function drawChartScreen(){
     X(W.x)+(S.paidCount(st)>=2?66:0),Y(W.y)+(S.paidCount(st)>=2?-72:-40),
     '#cdb2ff','rgba(177,140,255,0.7)',bounds,11.5));
   drawGhost(X(st.x),Y(st.y)+13,40,{dir:st.dir,lantern:st.lantern,carry:st.carrying>=0}); // chart icon, not a portrait
+  { /* round 27: route arrowhead redrawn over the ghost's west edge,
+       offset NW off the curve so it reads at 768; the YOU label
+       drawn next still covers any west tip — labels stay whole */
+    const rx0=X(st.x), ry0=Y(st.y), rx1=X(ob.x), ry1=Y(ob.y);
+    const rcx=(rx0+rx1)/2, rcy=(ry0+ry1)/2-42, rt=0.52;
+    const apx=lerp(lerp(rx0,rcx,rt),lerp(rcx,rx1,rt),rt)-10;
+    const apy=lerp(lerp(ry0,rcy,rt),lerp(rcy,ry1,rt),rt)-11;
+    const aa=Math.atan2(2*(1-rt)*(rcy-ry0)+2*rt*(ry1-rcy),
+                        2*(1-rt)*(rcx-rx0)+2*rt*(rx1-rcx));
+    ctx.fillStyle='#ffe08a'; ctx.strokeStyle='rgba(24,16,4,0.9)'; ctx.lineWidth=1.7;
+    ctx.beginPath();
+    ctx.moveTo(apx+Math.cos(aa)*13,apy+Math.sin(aa)*13);
+    ctx.lineTo(apx+Math.cos(aa+2.55)*10.5,apy+Math.sin(aa+2.55)*10.5);
+    ctx.lineTo(apx+Math.cos(aa-2.55)*10.5,apy+Math.sin(aa-2.55)*10.5);
+    ctx.closePath(); ctx.fill(); ctx.stroke(); }
   placed.push(chartLabel('YOU',X(st.x)-58,Y(st.y)-6,'#ffffff','rgba(255,255,255,0.6)',bounds,11.5,true)); // round 24: 6px west off the route + dark halo plate; gate 2s / DAWN SPIRE pills and every number stand
   /* round 25: compass rose ~+35% (ring r31 -> 42, cardinal points
      30 -> 40, intercardinal 17 -> 23, N 15 -> 20px) with tick
