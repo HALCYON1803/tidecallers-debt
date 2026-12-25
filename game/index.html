@@ -5197,22 +5197,38 @@ function drawGhost(x,y,h,opts){
        orb and lantern draw over, captain stays support
        west of the temple focal, runner/crescents/ledger
        clear */
-    const dawn39=ctx.createLinearGradient(46*u,-196*u,8*u,-104*u);
-    dawn39.addColorStop(0,'rgba(255,186,104,0.46)');
-    dawn39.addColorStop(0.55,'rgba(255,168,88,0.20)');
+    /* round 40: plane contrast a full step wider so the coat
+       breaks into masses at thumb25, not one blue block — east
+       dawn plane brighter and warmer, west side sunk deeper
+       (below), centre shade between them */
+    const dawn39=ctx.createLinearGradient(46*u,-196*u,10*u,-52*u);
+    dawn39.addColorStop(0,'rgba(255,192,112,0.64)');
+    dawn39.addColorStop(0.45,'rgba(255,172,92,0.34)');
+    dawn39.addColorStop(0.78,'rgba(255,168,88,0.17)'); // warm reaches the east skirt, where arm/lapel no longer cover it
     dawn39.addColorStop(1,'rgba(255,168,88,0)');
     ctx.fillStyle=dawn39; ctx.beginPath();
     ctx.moveTo(46*u,-196*u); ctx.lineTo(14*u,-188*u);
     ctx.quadraticCurveTo(20*u,-140*u,26*u,-104*u);
-    ctx.lineTo(46*u,-96*u); ctx.closePath(); ctx.fill();
+    ctx.quadraticCurveTo(30*u,-76*u,34*u,-52*u);
+    ctx.lineTo(46*u,-48*u); ctx.closePath(); ctx.fill();
     const lamp39=ctx.createLinearGradient(-46*u,-58*u,-10*u,-132*u);
-    lamp39.addColorStop(0,'rgba(255,202,116,0.40)');
-    lamp39.addColorStop(0.6,'rgba(255,190,100,0.16)');
+    lamp39.addColorStop(0,'rgba(255,202,116,0.20)');   // round 40: west lantern warmth thinned — west reads deep against the east dawn
+    lamp39.addColorStop(0.6,'rgba(255,190,100,0.08)');
     lamp39.addColorStop(1,'rgba(255,190,100,0)');
     ctx.fillStyle=lamp39; ctx.beginPath();
     ctx.moveTo(-46*u,-132*u); ctx.lineTo(-16*u,-124*u);
     ctx.quadraticCurveTo(-14*u,-88*u,-18*u,-50*u);
     ctx.lineTo(-46*u,-46*u); ctx.closePath(); ctx.fill();
+    const westDeep40=ctx.createLinearGradient(-46*u,-198*u,-10*u,-54*u); // west shade plane, deepest at the shoulder, carried down the skirt
+    westDeep40.addColorStop(0,'rgba(2,8,22,0.58)');
+    westDeep40.addColorStop(0.55,'rgba(2,8,22,0.32)');
+    westDeep40.addColorStop(0.85,'rgba(2,8,22,0.14)');
+    westDeep40.addColorStop(1,'rgba(2,8,22,0)');
+    ctx.fillStyle=westDeep40; ctx.beginPath();
+    ctx.moveTo(-46*u,-198*u); ctx.lineTo(-12*u,-192*u);
+    ctx.quadraticCurveTo(-16*u,-140*u,-14*u,-96*u);
+    ctx.quadraticCurveTo(-16*u,-72*u,-20*u,-52*u);
+    ctx.lineTo(-46*u,-48*u); ctx.closePath(); ctx.fill();
     ctx.lineCap='round';
     ctx.strokeStyle='rgba(3,9,22,0.58)'; ctx.lineWidth=3.2*u; // diagonal crease under the dawn plane
     ctx.beginPath(); ctx.moveTo(15*u,-186*u);
@@ -5239,7 +5255,10 @@ function drawGhost(x,y,h,opts){
   /* waistcoat panel, brass buttons, belt with buckle and the ship's keys:
      saturated amber-brown brocade, the warm vertical the eye follows
      from lantern up to the face */
-  ctx.fillStyle='rgba(112,78,46,0.96)'; ctx.beginPath();
+  /* round 40 (captain/shot3 only): waistcoat-sash and belt a
+     value step brighter so a warm band cuts the coat mass in
+     two at thumb25; other shots keep the old values */
+  ctx.fillStyle=opts.captain?'rgba(158,110,56,0.97)':'rgba(112,78,46,0.96)'; ctx.beginPath();
   ctx.moveTo(-12*u,-186*u); ctx.lineTo(12*u,-186*u); ctx.lineTo(8*u,-108*u); ctx.lineTo(-8*u,-108*u);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(40,26,14,0.6)'; ctx.lineWidth=1.4*u;
@@ -5247,8 +5266,12 @@ function drawGhost(x,y,h,opts){
   ctx.fillStyle='#e8b25a';
   for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(0,(-178+i*15)*u,2.7*u,0,7); ctx.fill();
     ctx.fillStyle='rgba(255,240,200,0.9)'; ctx.beginPath(); ctx.arc(-0.9*u,(-179+i*15)*u,0.9*u,0,7); ctx.fill(); ctx.fillStyle='#e8b25a'; }
-  ctx.fillStyle='rgba(24,18,12,0.95)'; ctx.fillRect(-34*u,-106*u,68*u,11*u);
-  ctx.strokeStyle='#c9a45c'; ctx.lineWidth=2.6*u; ctx.strokeRect(-9*u,-105*u,18*u,9*u);
+  ctx.fillStyle=opts.captain?'rgba(96,64,30,0.97)':'rgba(24,18,12,0.95)'; ctx.fillRect(-34*u,-106*u,68*u,11*u);
+  if(opts.captain){ ctx.strokeStyle='rgba(255,220,150,0.92)'; ctx.lineWidth=2.2*u; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-34*u,-105.2*u); ctx.lineTo(34*u,-105.2*u); ctx.stroke(); // belt top catch-light: bright band across the coat
+    ctx.strokeStyle='rgba(30,18,6,0.85)'; ctx.lineWidth=1.8*u;
+    ctx.beginPath(); ctx.moveTo(-34*u,-95.8*u); ctx.lineTo(34*u,-95.8*u); ctx.stroke(); }
+  ctx.strokeStyle=opts.captain?'#ffd98a':'#c9a45c'; ctx.lineWidth=opts.captain?3.2*u:2.6*u; ctx.strokeRect(-9*u,-105*u,18*u,9*u);
   ctx.strokeStyle='rgba(201,164,92,0.95)'; ctx.lineWidth=1.8*u; // keys on a ring at his hip
   ctx.beginPath(); ctx.arc(-26*u,-88*u,5.5*u,0,7); ctx.stroke();
   for(const [kx,kl] of [[-29,15],[-23,11]]){ ctx.beginPath(); ctx.moveTo(kx*u,-84*u); ctx.lineTo(kx*u,(-84+kl)*u);
@@ -5278,7 +5301,7 @@ function drawGhost(x,y,h,opts){
   }
   /* scarf: a narrow strip of drowned madder, salt-faded — a memory of red,
      small enough that the eye leaves the captain for the route and temple */
-  ctx.fillStyle='rgba(124,54,46,0.96)'; ctx.beginPath();
+  ctx.fillStyle=opts.captain?'rgba(186,82,58,0.97)':'rgba(124,54,46,0.96)'; ctx.beginPath(); // round 40: sash-scarf brighter in the hall, cuts shoulder from coat
   ctx.moveTo(-10*u,-198*u);
   ctx.quadraticCurveTo(-36*u,-194*u+Math.sin(t*3.0)*4*u,-52*u,-172*u+Math.sin(t*2.6)*6*u);
   ctx.quadraticCurveTo(-38*u,-166*u,-24*u,-176*u);
@@ -8449,18 +8472,18 @@ function drawTempleInterior(){
       ctx.moveTo(xTop-wTop,652); ctx.lineTo(xTop+wTop,652);
       ctx.lineTo(xBot+wBot,VH); ctx.lineTo(xBot-wBot,VH);
       ctx.closePath(); ctx.fill(); }
-    for(const [sa,sw] of [[0.17,54],[0.23,38],[0.31,22]]){ // captain shadow, three feathered layers SE
-      /* round 39: longer and a step denser across the wood
-         planks (low west lantern throws him east), three
-         feathered layers only — a hard core line read as a
-         scroll on the floor and was cut; tip dies under
-         the bottom banner, runner/ledger untouched */
+    for(const [sa,sw] of [[0.18,54],[0.27,37],[0.41,20]]){ // captain shadow, three feathered layers SE
+      /* round 40: core one step denser and a touch narrower so
+         it separates from the floor sheen streaks, still three
+         feathered round-cap layers — never a hard scroll edge;
+         tip dies under the bottom banner, runner/crescents/
+         ledger untouched, captain stays support */
       ctx.strokeStyle='rgba(24,11,3,'+sa+')'; ctx.lineWidth=sw; ctx.lineCap='round';
       ctx.beginPath(); ctx.moveTo(334,722);
       ctx.quadraticCurveTo(456,744,594,774); ctx.stroke(); }
-    ctx.fillStyle='rgba(24,11,3,0.20)'; ctx.beginPath(); // head shade at the shadow's far end, feathered into the layers
+    ctx.fillStyle='rgba(24,11,3,0.29)'; ctx.beginPath(); // head shade at the shadow's far end, feathered into the layers
     ctx.ellipse(592,774,26,11,0.18,0,7); ctx.fill();
-    ctx.fillStyle='rgba(24,11,3,0.26)'; ctx.beginPath(); // contact shade under the boots
+    ctx.fillStyle='rgba(24,11,3,0.33)'; ctx.beginPath(); // contact shade under the boots
     ctx.ellipse(340,730,48,9.5,0,0,7); ctx.fill(); }
   drawRegionPlaques(); // AFTER floor steps + pool: chip text whole, no step line cuts it
   // the altar: stepped plinth, slab, glowing relic slot, carved tide glyphs
@@ -9880,37 +9903,45 @@ function drawWorld(){
           ctx.beginPath(); ctx.arc(qx,qy,r,0,7); ctx.fill();
           ctx.fillStyle='rgba(232,214,255,'+(0.50+0.45*t).toFixed(3)+')';   // hot core grows east, under sail value
           ctx.beginPath(); ctx.arc(qx-r*0.22,qy-r*0.26,r*0.48,0,7); ctx.fill();
-          if(i%2===0){ const od=r*0.42, oy=qy+r*1.35;      // gold oil drop riding under the violet stream
-            ctx.fillStyle='rgba(58,34,4,0.55)';
-            ctx.beginPath(); ctx.arc(qx+od*0.3,oy+od*0.35,od*1.22,0,7); ctx.fill();
-            ctx.fillStyle='rgba(255,199,82,'+(0.80+0.20*t).toFixed(3)+')';
-            ctx.beginPath(); ctx.moveTo(qx,oy-od*1.5);
+          if(i%3===0){ const od=r*0.66+0.8, oy=qy+r*1.62;  // round 40: gold oil drops fewer, larger, hotter — read at thumb25, not only 768
+            ctx.fillStyle='rgba(46,26,2,0.72)';
+            ctx.beginPath(); ctx.arc(qx+od*0.3,oy+od*0.35,od*1.24,0,7); ctx.fill();
+            ctx.fillStyle='rgba(255,214,92,'+(0.92+0.08*t).toFixed(3)+')';
+            ctx.beginPath(); ctx.moveTo(qx,oy-od*1.55);
             ctx.quadraticCurveTo(qx+od,oy-od*0.2,qx+od*0.82,oy+od*0.55);
             ctx.quadraticCurveTo(qx,oy+od*1.15,qx-od*0.82,oy+od*0.55);
-            ctx.quadraticCurveTo(qx-od,oy-od*0.2,qx,oy-od*1.5); ctx.fill();
-            ctx.fillStyle='rgba(255,246,214,0.9)';
-            ctx.beginPath(); ctx.arc(qx-od*0.3,oy+od*0.25,od*0.30,0,7); ctx.fill(); }
+            ctx.quadraticCurveTo(qx-od,oy-od*0.2,qx,oy-od*1.55); ctx.fill();
+            ctx.fillStyle='rgba(255,252,230,0.98)';
+            ctx.beginPath(); ctx.arc(qx-od*0.3,oy+od*0.25,od*0.34,0,7); ctx.fill(); }
           if(t>0.55&&i%2===0){ const so=(hash2(i,2711)-0.5)*26*(t-0.4);  // satellite droplets torn off near the lamp
             ctx.fillStyle='rgba(198,150,255,'+(0.45+0.45*t).toFixed(3)+')';
             ctx.beginPath(); ctx.arc(qx+so*0.4,qy+so,r*0.40,0,7); ctx.fill(); } }
-        { const lg39=ctx.createRadialGradient(x1,y1,4,x1,y1,96); // local violet glow round lantern + hand
-          lg39.addColorStop(0,'rgba(176,116,255,0.36)');
-          lg39.addColorStop(0.45,'rgba(160,96,255,0.18)');
-          lg39.addColorStop(1,'rgba(150,96,255,0)');
-          ctx.fillStyle=lg39; ctx.beginPath(); ctx.arc(x1,y1,96,0,7); ctx.fill(); }
-        /* suction arcs round the Warden lamp: broken violet rings
-           opening west toward the stream, inward ticks showing the
-           pull; the lamp glass itself stays uncovered */
-        for(const [rr3,ra3,rw3,off3] of [[30,0.78,4.2,0],[47,0.56,3.4,0.55],[66,0.34,2.6,1.15]]){
-          ctx.strokeStyle='rgba(198,152,255,'+ra3+')'; ctx.lineWidth=rw3;
-          ctx.beginPath(); ctx.arc(x1,y1,rr3,Math.PI*0.58+off3*0.35,Math.PI*1.52+off3*0.35); ctx.stroke();
-          ctx.strokeStyle='rgba(198,152,255,'+(ra3*0.55).toFixed(3)+')';
-          ctx.beginPath(); ctx.arc(x1,y1,rr3,-Math.PI*0.30+off3*0.35,Math.PI*0.34+off3*0.35); ctx.stroke(); }
-        ctx.strokeStyle='rgba(224,196,255,0.92)'; ctx.lineWidth=3.4;   // inward pull ticks, west mouth
+        { const lg40=ctx.createRadialGradient(x1,y1,4,x1,y1,60); // round 40: glow pulled in tight round lantern + hand, no broad violet wash for the rings to drown in
+          lg40.addColorStop(0,'rgba(176,116,255,0.22)');
+          lg40.addColorStop(0.45,'rgba(160,96,255,0.10)');
+          lg40.addColorStop(1,'rgba(150,96,255,0)');
+          ctx.fillStyle=lg40; ctx.beginPath(); ctx.arc(x1,y1,60,0,7); ctx.fill(); }
+        /* round 40: TWO suction rings only, each a bright violet
+           core seated on a wider dark-violet under-stroke so the
+           ring edge separates from sail, cloak and glow alike at
+           thumb25; broken arcs opening west, lamp glass uncovered,
+           drain/OIL/banked clear, east leech still brightest gray */
+        for(const [rr3,ra3,rw3,off3] of [[32,0.96,4.6,0],[52,0.88,4.0,0.55]]){
+          for(const [a0,a1,dim] of [[Math.PI*0.58,Math.PI*1.52,1],[-Math.PI*0.30,Math.PI*0.34,0.62]]){
+            ctx.strokeStyle='rgba(38,16,74,'+(0.66*dim).toFixed(3)+')'; ctx.lineWidth=rw3+3.4;
+            ctx.beginPath(); ctx.arc(x1,y1,rr3,a0+off3*0.35,a1+off3*0.35); ctx.stroke();
+            ctx.strokeStyle='rgba(216,172,255,'+(ra3*dim).toFixed(3)+')'; ctx.lineWidth=rw3;
+            ctx.beginPath(); ctx.arc(x1,y1,rr3,a0+off3*0.35,a1+off3*0.35); ctx.stroke(); } }
+        ctx.strokeStyle='rgba(38,16,74,0.66)'; ctx.lineWidth=6.4;      // tick seats, same separation
         for(const ta of [Math.PI*0.78,Math.PI,Math.PI*1.22]){
           ctx.beginPath();
-          ctx.moveTo(x1+Math.cos(ta)*62,y1+Math.sin(ta)*62);
-          ctx.lineTo(x1+Math.cos(ta)*42,y1+Math.sin(ta)*42); ctx.stroke(); } }
+          ctx.moveTo(x1+Math.cos(ta)*60,y1+Math.sin(ta)*60);
+          ctx.lineTo(x1+Math.cos(ta)*40,y1+Math.sin(ta)*40); ctx.stroke(); }
+        ctx.strokeStyle='rgba(236,214,255,0.98)'; ctx.lineWidth=3.6;   // inward pull ticks, west mouth
+        for(const ta of [Math.PI*0.78,Math.PI,Math.PI*1.22]){
+          ctx.beginPath();
+          ctx.moveTo(x1+Math.cos(ta)*60,y1+Math.sin(ta)*60);
+          ctx.lineTo(x1+Math.cos(ta)*40,y1+Math.sin(ta)*40); ctx.stroke(); } }
     }}); }
   // the captain (and his boat under him when sailing)
   ents.push({y:st.y+1,f:()=>{
@@ -10288,6 +10319,14 @@ function drawForkStrip(){
     if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; rr(x,y,cardW,cardH,12); ctx.stroke();
       ctx.fillStyle='#9fe8df'; rr(x+cardW-96,y+6,84,19,9); ctx.fill();
       text('CHEAPEST',x+cardW-54,y+19.5,11,'#0a2a30','center','800','system-ui,sans-serif'); }
+    /* round 40: title holds contrast on the bright card top —
+       dark outline + cast shadow seat the white caps, card top
+       plane itself stays bright (it pays 1v2); label, prices,
+       keys and formula unmoved */
+    ctx.font='800 13.5px system-ui,sans-serif'; ctx.textAlign='left'; ctx.lineJoin='round';
+    ctx.fillStyle='rgba(1,10,14,0.88)'; ctx.fillText((i+1)+'  '+o.label,x+15.3,y+18.5);
+    ctx.strokeStyle='rgba(2,16,22,0.96)'; ctx.lineWidth=3.4;
+    ctx.strokeText((i+1)+'  '+o.label,x+14,y+17);
     text((i+1)+'  '+o.label,x+14,y+17,13.5,'#ffffff','left','800','system-ui,sans-serif');
     text('−'+o.dawn,x+14,y+43,30,'#ffd682','left','800','system-ui,sans-serif');
     ctx.font='800 30px system-ui,sans-serif';
@@ -10310,13 +10349,16 @@ function drawForkStrip(){
     const pw=ctx.measureText(pill).width+22;
     /* pill floats wholly ABOVE the cards: riding the top edge it
        overprinted card 1's title (parent eye, shot1) */
-    const pill39=ctx.createLinearGradient(0,y-24,0,y-2); // round 39: header pill one plane lighter, less slab
-    pill39.addColorStop(0,'rgba(58,98,110,0.94)'); pill39.addColorStop(1,'rgba(24,52,64,0.94)');
-    ctx.fillStyle=pill39; rr(x0+10,y-24,pw,22,11); ctx.fill();
-    ctx.strokeStyle='rgba(255,214,130,0.82)'; ctx.lineWidth=1.4; rr(x0+10,y-24,pw,22,11); ctx.stroke();
-    ctx.strokeStyle='rgba(220,246,246,0.55)'; ctx.lineWidth=1.3; ctx.lineCap='round';
+    const pill40=ctx.createLinearGradient(0,y-24,0,y-2); // round 40: header pill plane a full step brighter so it lifts off the dark reeds, gold rim bold
+    pill40.addColorStop(0,'rgba(104,152,160,0.96)'); pill40.addColorStop(0.55,'rgba(66,112,124,0.96)');
+    pill40.addColorStop(1,'rgba(38,78,92,0.96)');
+    ctx.fillStyle='rgba(2,10,12,0.55)'; rr(x0+12,y-21,pw,22,11); ctx.fill(); // cast seat on the reeds
+    ctx.fillStyle=pill40; rr(x0+10,y-24,pw,22,11); ctx.fill();
+    ctx.strokeStyle='rgba(255,214,130,0.98)'; ctx.lineWidth=2.3; rr(x0+10,y-24,pw,22,11); ctx.stroke();
+    ctx.strokeStyle='rgba(235,252,252,0.80)'; ctx.lineWidth=1.5; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(x0+22,y-22.4); ctx.lineTo(x0+pw-2,y-22.4); ctx.stroke();
-    text(pill,x0+10+pw/2,y-8.5,12,'#ffe2a0','center','800','system-ui,sans-serif'); }
+    text(pill,x0+10+pw/2+1,y-7.4,12,'rgba(4,20,24,0.90)','center','800','system-ui,sans-serif');
+    text(pill,x0+10+pw/2,y-8.5,12,'#fff0c0','center','800','system-ui,sans-serif'); }
 }
 /* ---- UI module: debt ledger + the next leg's fork ----
    The ledger sums every decision the player has priced; below it, the fork
@@ -11510,10 +11552,13 @@ function drawChartScreen(){
     if(owned){ const bx3=x+cw-13, by3=y+17; // round 26: owned badge — gold disc r10 with a bold dark check, reads at thumb25; clear of name (ends <x+83), price band (y+35) and cell edge
       ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(bx3,by3+1.6,10,0,7); ctx.fill();
       const badgeG=ctx.createRadialGradient(bx3-3.6,by3-4,1.5,bx3,by3,10.5);
-      badgeG.addColorStop(0,'#ffeeb4'); badgeG.addColorStop(0.55,'#f2c14e'); badgeG.addColorStop(1,'#b97e1e');
+      /* round 40: badge one step desaturated + thin dark rim so
+         the price digit wins on value in owned rows; badge size,
+         check, numbers and names unchanged */
+      badgeG.addColorStop(0,'#f0e0b4'); badgeG.addColorStop(0.55,'#d8b96c'); badgeG.addColorStop(1,'#a37a38');
       ctx.fillStyle=badgeG; ctx.beginPath(); ctx.arc(bx3,by3,10,0,7); ctx.fill();
-      ctx.strokeStyle='rgba(74,44,8,0.95)'; ctx.lineWidth=1.6; ctx.stroke();
-      ctx.strokeStyle='rgba(255,250,224,0.75)'; ctx.lineWidth=1.1; ctx.beginPath();
+      ctx.strokeStyle='rgba(46,30,8,0.98)'; ctx.lineWidth=1.7; ctx.stroke();
+      ctx.strokeStyle='rgba(255,250,224,0.42)'; ctx.lineWidth=1.1; ctx.beginPath();
       ctx.arc(bx3,by3,8.2,Math.PI*1.05,Math.PI*1.65); ctx.stroke(); // NW rim catch-light
       ctx.strokeStyle='#3a2408'; ctx.lineWidth=3.4; ctx.lineCap='round'; ctx.lineJoin='round';
       ctx.beginPath(); ctx.moveTo(bx3-4.6,by3+0.4); ctx.lineTo(bx3-1.2,by3+3.9);
@@ -11567,9 +11612,15 @@ function drawChartScreen(){
     ctx.strokeStyle='rgba(24,12,0,0.96)'; ctx.lineWidth=2.7; ctx.lineJoin='round';
     ctx.strokeText(priceStr,0,0);                                      // dark outline
     ctx.fillStyle='#fff8dc'; ctx.fillText(priceStr,0,0);
-    ctx.save(); ctx.beginPath(); ctx.rect(-3,-27,priceW+6,11); ctx.clip(); // highlight, cap tops only
-    ctx.fillStyle='rgba(255,255,255,0.92)'; ctx.fillText(priceStr,0,-1.1);
-    ctx.restore();
+    /* round 40: highlight soft, not two-tone — low-alpha white
+       fading down the cap by gradient, no hard clip edge at
+       full size; digit34/glyph1.12/m x+54.5/oil30.5/name16px/
+       54 cells and every number untouched */
+    const digitHi40=ctx.createLinearGradient(0,-27,0,-4);
+    digitHi40.addColorStop(0,'rgba(255,255,255,0.40)');
+    digitHi40.addColorStop(0.55,'rgba(255,255,255,0.16)');
+    digitHi40.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=digitHi40; ctx.fillText(priceStr,0,0);
     ctx.restore();
     ctx.font='700 20px Georgia,serif';
     const mSize=Math.min(20,20*18.5/ctx.measureText('m').width);

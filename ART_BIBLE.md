@@ -2851,3 +2851,87 @@ buffers than round 38; grade A81<A89, paid4/6, 2D
 painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy
 are the gains. NOT submitted.
+
+## Round 40 25/12 (this commit)
+Shot2 the suction rings stop merging into the lantern
+glow at thumb25: the broad violet glow is pulled in
+tight (radius 96 to 60, alpha roughly halved) and the
+three faint rings become TWO sharp rings (32/52), each
+a bright violet core seated on a wider dark-violet
+under-stroke so the edge separates from sail, cloak
+and glow alike; inward ticks get the same dark seat.
+Gold oil drops under the stream are fewer, larger and
+hotter (every third mote, radius up ~60%, brighter gold
+with a near-white core on a dark seat) so the stolen
+oil reads as gold specks at thumb25 and clearly at 768.
+Motes, drain text, OIL plate and banked sign uncovered;
+east leech still the brightest grayscale mass.
+1v2 43.693, 2v3 43.619 after this change alone.
+Shot1 fork titles hold contrast on the bright card top:
+dark outline plus cast shadow seat the white caps, card
+top plane stays bright (it pays 1v2). THE FORK header
+pill is a full plane brighter (teal lift, cast seat on
+the reeds) with a bold gold rim, so it separates from
+the dark reeds at thumb25; pill text keeps a dark
+shadow seat. Prices, keys, formula lines, hero and
+causeway untouched. 1v2 43.699 after.
+Shot3 the captain's coat breaks into masses instead of
+one blue block at thumb25: east dawn plane brighter
+and warmer and carried down the east skirt where arm
+and lapel no longer cover it, west side sunk deeper
+(shade plane shoulder to skirt, lantern warmth thinned),
+centre shade between them. Waistcoat-sash, belt band
+with bright top catch-light and buckle, and the sash
+scarf are a value step brighter (captain pose only) so
+a warm band cuts the coat in two. Floor shadow core
+one step denser and a touch narrower (0.41/20 over
+0.27/37 over 0.18/54, head/contact shade up) so it
+separates from the sheen streaks without a hard scroll
+edge. Captain stays support; runner, crescents, altar
+and ledger untouched, nothing covered.
+2v3 43.626 >= 43.50 held.
+Shot4 codex digit highlight is soft, not two-tone:
+the hard-clipped white cap band becomes a low-alpha
+white gradient fading down the digit (0.40 to 0), no
+clip edge at full size. Owned badge one step
+desaturated with a thin dark rim and a fainter rim
+catch-light, so the digit wins on value in owned rows.
+Numbers and names unchanged; codex glyph1.12, digit34,
+m x+54.5, oil30.5, name16px and all 54 cells
+untouched. Shot4 JPEG 230.0KiB (<=238),
+1v4 48.230 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.699
+>=43.35, 1v3 47.277, 1v4 48.230, 2v3 43.626 >=43.50,
+2v4 56.147, 3v4 60.612), numbers frozen (paid4/6 night3
+codex18/54 banked+430 shot2+352 sighted148/163
+quests97/248 posts21/46 sites9/24 soundings20/62
+confluences1/6 ledger-620/+6 grade A81 fork-15/-23/-42
+drift0), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 231.4/228.9/236.7/230.0KiB (<=245), full +
+768 + thumb25 + grayscale + rings/fork/captain/codex
+before-after crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot2 the two rings now
+read as a violet target at thumb25 and the glow no
+longer swallows them, but the gold oil drops are still
+specks at thumb25 (clear at 768/crop) and the ring
+east arc crosses the lantern glass; shot1 title
+contrast and pill separation hold at thumb25, yet the
+bright teal pill is now the lightest HUD element at the
+frame foot and the title outline is heavy at full size;
+shot3 east-warm/west-deep planes, bright belt band and
+denser shadow core read at crop and 768, but the coat
+is still mostly one blue mass at thumb25 (east plane
+partly covered by arm/orb) and the sheen streaks keep
+their parallel rhythm beside the shadow; shot4 digit
+highlight is soft at full size and digits win value
+over the muted badge, badge check still reads gold in
+owned rows; 1v2 buffer over 43.35 is 0.349, 2v3 buffer
+over 43.50 is 0.126. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231,
+sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, suction rings, fork contrast, captain
+plane split and codex digit value all read at their
+target sizes and every MAD floor held; grade A81<A89,
+paid4/6, 2D painterly vs his 3D foreground — still
+NOT_WINNING on grade/art depth, completion + banked +
+focal hierarchy are the gains. NOT submitted.
