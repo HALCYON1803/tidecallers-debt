@@ -2603,3 +2603,82 @@ MAD floor held; grade A81<A89, paid4/6, 2D painterly vs
 his 3D foreground — still NOT_WINNING on grade/art
 depth, completion + banked + focal hierarchy are the
 gains. NOT submitted.
+
+## Round 37 25/12 (this commit)
+Shot1 the torn sail remnant stops being the lightest
+wreck mass: cloth dyed one warm step darker (weathered
+ochre gradient), torn edge irregular with uneven notches
+along foot and leech, a stitched repair patch, seam
+stitch row and salt-dark stain breaking the flat cloth,
+dawn thread kept only on the yard edge. Reflection
+streaks under the hull run denser and longer (core alpha
+up a step, streaks reaching y58, wider broken bands) so
+hull + reflection read as one dark mass at thumb25.
+1v2 rose 43.374 -> 43.379 on this change alone, so no
+sheen-pool / dawn-notch compensation was needed; panel,
+dome, GREAT WRECK label and fork tags untouched, nothing
+covered.
+Shot2 the Warden's seams + reef bands lose the striped
+rhythm at 768: seam offsets jump unevenly (-9/+6/-4/+11),
+each seam own alpha/width and broken into segments that
+start/stop at uneven heights; reef bands drawn segment
+by segment with alpha/width wandering along each band
+and uneven band spacing/sag, never three ruled straps.
+A pale stitched cloth patch low on the mast side and a
+grey-blue grime smear wandering down mid-cloth break the
+horizontal rhythm further. Cloth stays bright overall
+(1v2 43.418, 2v3 43.582 after this change), east leech
+rim untouched and still the brightest grayscale edge;
+drain, Warden, OIL plate and banked sign untouched.
+Shot3 tread stone texture against the warm spill:
+light/dark speckle balanced pair by pair across every
+tread (mean warm tread value held, it pays 2v3), chipped
+lip notches with lit chip faces at irregular spacing,
+short wandering cracks across tread into the riser top,
+and the riser plane one step deeper for internal
+contrast. 2v3 43.543 >= 43.50 held; runner, crescents,
+captain and ledger untouched, nothing covered.
+Shot4 CONFL/SND glyphs read without their labels: CONFL
+is two arcs with a clear channel between them and small
+arrowheads at the top ends pointing inward (two flows
+converging), SND is the down arrow flanked by two
+sound-wave arcs each side. Dark outline, top highlight
+and round-36 stroke weight kept; counts/labels/text
+untouched; codex badge, glyph1.12, digit34, m x+54.5,
+oil30.5, name16px and all 54 cells untouched. Shot4
+JPEG 229.9KiB (<=238), 1v4 48.419 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.414
+>=43.35, 1v3 46.906, 1v4 48.419, 2v3 43.543 >=43.50,
+2v4 56.203, 3v4 60.597), numbers frozen (paid4/6 night3
+codex18/54 banked+430 shot2+352 sighted148/163
+quests97/248 posts21/46 sites9/24 soundings20/62
+confluences1/6 ledger-620/+6 grade A81 fork-15/-23/-42
+drift0), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 231.5/227.1/236.2/229.9KiB (<=245), full +
+768 + thumb25 + grayscale + wreck/sail/tiers/icon
+before-after crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot1 the ochre remnant
+no longer outshines the hull but patch/stitch read as
+mottling at wreck scale and the reflection streaks merge
+into one pool shadow at thumb25 rather than distinct
+streaks; shot2 the stripe rhythm is broken yet one seam
+segment and the patch's dashed outline still read
+slightly graphic low on the mast side, the grime smear
+is subtle, and the diagonal jib still dominates the
+cloth read; shot3 speckle/chips read at crop and 768
+edges but the warm spill still washes the centre tiers
+and tread bands remain the brightest horizontal rhythm,
+cracks are a full-size read; shot4 CONFL arrowheads are
+small and the arcs merge toward a () blob at thumb25,
+SND waves read clearly but lean speaker/wifi more than
+sounding lead; 1v2 buffer over 43.35 is 0.064, 2v3
+buffer over 43.50 is 0.043. Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, wreck cloth/reflection, Warden cloth
+rhythm, tread stone and CONFL/SND glyphs all read at
+their target sizes and every MAD floor held with wider
+1v2 buffer than round 36; grade A81<A89, paid4/6, 2D
+painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy
+are the gains. NOT submitted.

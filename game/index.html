@@ -3710,17 +3710,23 @@ function drawPlace(P,x,y,scale){
        face, broken into water streaks, so hull + reflection
        read as one dark mass at thumb25. Pool, panel, dome,
        GREAT WRECK label and fork tags untouched. */
-    const refl36=ctx.createRadialGradient(2,20,4,2,20,142);
-    refl36.addColorStop(0,'rgba(6,12,9,0.51)');
-    refl36.addColorStop(0.62,'rgba(6,14,11,0.36)');
+    /* round 37: reflection streaks under the hull run
+       denser and longer so the dark mass reads at thumb25
+       (streaks reach y58, core alpha up a step); the torn
+       sail below drops a warm step so it stops being the
+       lightest wreck mass. Bright west pool / dawn notch
+       compensate MAD if 1v2 slips (measured after). */
+    const refl36=ctx.createRadialGradient(2,24,4,2,24,150);
+    refl36.addColorStop(0,'rgba(6,12,9,0.58)');
+    refl36.addColorStop(0.62,'rgba(6,14,11,0.42)');
     refl36.addColorStop(1,'rgba(6,14,11,0)');
     ctx.fillStyle=refl36; ctx.beginPath();
-    ctx.ellipse(2,20,126,16,0,0,7); ctx.fill();
+    ctx.ellipse(2,24,130,20,0,0,7); ctx.fill();
     ctx.lineCap='round';
-    for(const [rx36,ry36,rw36,ra36] of [[-88,30,74,0.4],[-34,38,96,0.34],[28,31,82,0.38],[-58,46,58,0.26],[6,47,70,0.24],[64,42,46,0.28]]){
-      ctx.strokeStyle='rgba(5,11,8,'+ra36+')'; ctx.lineWidth=3.4;
+    for(const [rx36,ry36,rw36,ra36] of [[-88,32,88,0.52],[-30,40,112,0.46],[34,33,96,0.5],[-62,50,74,0.38],[4,52,88,0.36],[70,46,58,0.4],[-16,60,64,0.3],[52,58,44,0.28]]){
+      ctx.strokeStyle='rgba(5,11,8,'+ra36+')'; ctx.lineWidth=4.2;
       ctx.beginPath(); ctx.moveTo(rx36-rw36/2,ry36);
-      ctx.quadraticCurveTo(rx36,ry36+2.6,rx36+rw36/2,ry36-1); ctx.stroke(); }
+      ctx.quadraticCurveTo(rx36,ry36+3,rx36+rw36/2,ry36-1); ctx.stroke(); }
     const hg=ctx.createLinearGradient(0,-70,0,10);
     hg.addColorStop(0,'#38260f'); hg.addColorStop(0.55,'#241708'); hg.addColorStop(1,'#120a03');
     ctx.fillStyle=hg; ctx.beginPath(); ctx.moveTo(-118,-16); ctx.quadraticCurveTo(-60,22,30,18);
@@ -3741,9 +3747,34 @@ function drawPlace(P,x,y,scale){
     ctx.quadraticCurveTo(84,-24,104,-40); ctx.stroke();
     ctx.strokeStyle='#2c1e0e'; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(-6,-18); ctx.lineTo(-26,-168); ctx.stroke();
     ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-58,-128); ctx.lineTo(16,-142); ctx.stroke();
-    ctx.fillStyle='rgba(216,204,178,0.82)'; ctx.beginPath(); // torn sail remnant
-    ctx.moveTo(-24,-166); ctx.quadraticCurveTo(14,-140,10,-96); ctx.quadraticCurveTo(-8,-118,-20,-104);
-    ctx.quadraticCurveTo(-14,-136,-24,-166); ctx.fill();
+    /* round 37: torn remnant dyed one warm step darker
+       (weathered ochre, no longer the lightest wreck mass),
+       torn edge irregular — notches of uneven depth along
+       the foot and leech, one stitched patch + seam dashes
+       and a salt-dark stain breaking the flat cloth */
+    const torn37=ctx.createLinearGradient(-24,-166,12,-96);
+    torn37.addColorStop(0,'rgba(198,168,124,0.9)');
+    torn37.addColorStop(0.55,'rgba(176,144,100,0.92)');
+    torn37.addColorStop(1,'rgba(146,114,76,0.94)');
+    ctx.fillStyle=torn37; ctx.beginPath(); // torn sail remnant, irregular edge
+    ctx.moveTo(-24,-166); ctx.quadraticCurveTo(-6,-152,6,-140);
+    ctx.lineTo(1,-131); ctx.lineTo(11,-122); ctx.lineTo(4,-114);
+    ctx.lineTo(10,-104); ctx.lineTo(2,-108); ctx.lineTo(-3,-97);
+    ctx.lineTo(-9,-110); ctx.lineTo(-16,-101); ctx.lineTo(-18,-114);
+    ctx.quadraticCurveTo(-13,-138,-24,-166); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(74,52,28,0.75)'; ctx.lineWidth=1.6; ctx.stroke(); // dark torn rim
+    ctx.fillStyle='rgba(120,92,58,0.85)'; ctx.beginPath(); // stitched repair patch
+    ctx.moveTo(-17,-148); ctx.lineTo(-4,-143); ctx.lineTo(-6,-130); ctx.lineTo(-18,-134);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(52,36,18,0.9)'; ctx.lineWidth=1.3; ctx.setLineDash([3,2.4]);
+    ctx.beginPath(); ctx.moveTo(-16.4,-146.6); ctx.lineTo(-5.4,-141.8);
+    ctx.lineTo(-7.2,-131.6); ctx.lineTo(-17.2,-135.4); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-20,-122); ctx.quadraticCurveTo(-8,-116,3,-111); ctx.stroke(); // seam stitch row
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(96,72,44,0.4)'; ctx.beginPath(); // salt-dark stain, irregular
+    ctx.ellipse(-6,-118,7,11,0.35,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(255,226,172,0.5)'; ctx.lineWidth=1.6; // dawn thread on the yard edge only
+    ctx.beginPath(); ctx.moveTo(-24,-166); ctx.quadraticCurveTo(-8,-154,5,-141); ctx.stroke();
     for(let i=0;i<6;i++){ ctx.strokeStyle='#1d1206'; ctx.lineWidth=5.6; // exposed ribs, near-black against the pool
       ctx.beginPath(); ctx.moveTo(-88+i*30,-8); ctx.quadraticCurveTo(-96+i*30,-52,-78+i*30,-66); ctx.stroke();
       ctx.strokeStyle='rgba(255,224,168,0.5)'; ctx.lineWidth=1.3; // rib top catches dawn
@@ -4100,26 +4131,76 @@ function drawBoat(x,y,w,dir,opts){
       bellyG.addColorStop(0,opts.warden?'rgba(240,248,255,0.50)':'rgba(255,240,200,0.42)');
       bellyG.addColorStop(1,'rgba(240,248,255,0)');
       ctx.fillStyle=bellyG; ctx.fillRect(0,-240,110,200); }
-    ctx.strokeStyle=opts.warden?'rgba(228,240,252,0.62)':'rgba(128,100,62,0.26)';
+    /* round 37: Warden seams + reef bands lose the striped
+       rhythm at 768 — seam offsets jump unevenly, each seam
+       own alpha/width and broken into segments that start/
+       stop at uneven heights; reef bands drawn segment by
+       segment with alpha/width wandering along the band and
+       one band sagging deeper, never three ruled straps.
+       Cloth stays bright overall (pays 1v2+2v3), east leech
+       untouched and still the brightest grayscale edge. */
+    if(opts.warden){
+      const seam37=[[-9,0.34,1.7,-228,-92],[6,0.44,2.6,-216,-58],[-4,0.4,2.1,-234,-118],[11,0.3,1.5,-204,-66]];
+      seam37.forEach(([so37,sa37,sw37,sy037,sy137],idx37)=>{ const i=idx37+1;
+        for(const [fy37,ty37] of [[sy037,sy037+(sy137-sy037)*0.58],[sy037+(sy137-sy037)*0.66,sy137]]){
+          const t37a=(fy37+232)/176, t37b=(ty37+232)/176;
+          const px37=t=>4+i*15+so37+(26+i*14+so37-(4+i*15+so37))*t+Math.sin(t*3.1)*belly*0.32;
+          ctx.strokeStyle='rgba(228,240,252,'+(sa37+0.14)+')'; ctx.lineWidth=sw37;
+          ctx.beginPath(); ctx.moveTo(px37(t37a),fy37);
+          ctx.quadraticCurveTo(px37((t37a+t37b)/2), (fy37+ty37)/2, px37(t37b),ty37); ctx.stroke();
+          ctx.strokeStyle='rgba(20,28,40,'+sa37+')'; ctx.lineWidth=Math.max(0.9,sw37*0.55);
+          ctx.beginPath(); ctx.moveTo(px37(t37a)+3,fy37);
+          ctx.quadraticCurveTo(px37((t37a+t37b)/2)+3,(fy37+ty37)/2,px37(t37b)+3,ty37); ctx.stroke(); } });
+      const reef37=[[-180,0.62,5.6,10],[-126,0.44,3.8,22],[-86,0.7,6.4,6]];
+      reef37.forEach(([ry37,ra37,rw37,sag37],bi37)=>{
+        const seg37=[[0,0.3,1,1],[0.3,0.55,0.55,0.62],[0.55,0.8,1.15,1.25],[0.8,1,0.7,0.8]];
+        for(const [t0,t1,af37,wf37] of seg37){
+          const rp37=t=>{ const cx37=48+belly*0.7, cy37=ry37+16+sag37-10, ex37=85-bi37*3, ey37=-96-bi37*38;
+            return [(1-t)*(1-t)*2+2*(1-t)*t*cx37+t*t*ex37,
+                    (1-t)*(1-t)*ry37+2*(1-t)*t*cy37+t*t*ey37]; };
+          const [x0,y0]=rp37(t0),[xm,ym]=rp37((t0+t1)/2),[x1,y1]=rp37(t1);
+          ctx.strokeStyle='rgba(20,28,42,'+(ra37*af37).toFixed(3)+')'; ctx.lineWidth=rw37*wf37;
+          ctx.beginPath(); ctx.moveTo(x0,y0); ctx.quadraticCurveTo(xm,ym,x1,y1); ctx.stroke();
+          ctx.strokeStyle='rgba(235,245,255,'+(0.5*af37).toFixed(3)+')'; ctx.lineWidth=1.6*wf37;
+          ctx.beginPath(); ctx.moveTo(x0,y0+4.4); ctx.quadraticCurveTo(xm,ym+4.4,x1,y1+4.4); ctx.stroke(); } });
+      /* cloth patch + dirty streaks break the horizontal
+         rhythm: one pale repair patch low-west with stitch
+         dashes, one grey-blue grime smear wandering down
+         mid-cloth, both irregular, mean cloth stays bright */
+      ctx.fillStyle='rgba(226,234,244,0.34)'; ctx.beginPath();
+      ctx.moveTo(14,-104); ctx.lineTo(34,-110); ctx.lineTo(38,-88); ctx.lineTo(20,-80);
+      ctx.lineTo(12,-92); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(30,42,58,0.38)'; ctx.lineWidth=1.1; ctx.setLineDash([2.6,2.8]);
+      ctx.beginPath(); ctx.moveTo(15.5,-102.5); ctx.lineTo(32.8,-108.2);
+      ctx.lineTo(36.2,-89.5); ctx.lineTo(20.8,-82.6); ctx.lineTo(13.8,-92.4);
+      ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='rgba(96,112,132,0.26)'; ctx.beginPath(); // grime smear, wandering edge
+      ctx.moveTo(46,-196); ctx.quadraticCurveTo(56,-168,49,-142);
+      ctx.quadraticCurveTo(58,-120,52,-98); ctx.quadraticCurveTo(44,-122,42,-148);
+      ctx.quadraticCurveTo(40,-174,46,-196); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(120,134,152,0.2)'; ctx.beginPath();
+      ctx.ellipse(24,-162,9,20,0.28,0,7); ctx.fill();
+    } else {
+    ctx.strokeStyle='rgba(128,100,62,0.26)';
     ctx.lineWidth=2.6;
-    for(let i=1;i<5;i++){ const so36=opts.warden?[-6,5,-3,3][i-1]:0; // round 36: Warden seams land irregular, never a ruled stripe set
+    for(let i=1;i<5;i++){
       ctx.beginPath();                    // vertical cloth seams, readable at 768
-      ctx.moveTo(4+i*15+so36,-232+i*8);
-      ctx.quadraticCurveTo(30+i*13+belly*0.5+so36*0.7,-150,26+i*14+so36,-56); ctx.stroke();
-      ctx.strokeStyle=opts.warden?'rgba(20,28,40,0.45)':'rgba(128,100,62,0.26)';
+      ctx.moveTo(4+i*15,-232+i*8);
+      ctx.quadraticCurveTo(30+i*13+belly*0.5,-150,26+i*14,-56); ctx.stroke();
+      ctx.strokeStyle='rgba(128,100,62,0.26)';
       ctx.lineWidth=1.4; ctx.beginPath();
-      ctx.moveTo(7+i*15+so36,-232+i*8);
-      ctx.quadraticCurveTo(33+i*13+belly*0.5+so36*0.7,-150,29+i*14+so36,-56); ctx.stroke();
-      ctx.strokeStyle=opts.warden?'rgba(228,240,252,0.62)':'rgba(128,100,62,0.26)'; ctx.lineWidth=2.6; }
-    ctx.strokeStyle=opts.warden?'rgba(20,28,42,0.72)':'rgba(110,86,52,0.22)';
+      ctx.moveTo(7+i*15,-232+i*8);
+      ctx.quadraticCurveTo(33+i*13+belly*0.5,-150,29+i*14,-56); ctx.stroke();
+      ctx.strokeStyle='rgba(128,100,62,0.26)'; ctx.lineWidth=2.6; }
+    ctx.strokeStyle='rgba(110,86,52,0.22)';
     ctx.lineWidth=5;
     for(let i=1;i<4;i++){ ctx.beginPath();                    // reef bands: dark cloth straps over lit canvas
       const ry2=-226+i*46;
       ctx.moveTo(2,ry2); ctx.quadraticCurveTo(48+belly*0.7,ry2+16,88-i*3,-58-i*38); ctx.stroke();
-      ctx.strokeStyle=opts.warden?'rgba(235,245,255,0.65)':'rgba(110,86,52,0.22)';
+      ctx.strokeStyle='rgba(110,86,52,0.22)';
       ctx.lineWidth=1.8; ctx.beginPath();
       ctx.moveTo(2,ry2+4); ctx.quadraticCurveTo(48+belly*0.7,ry2+20,88-i*3,-54-i*38); ctx.stroke();
-      ctx.strokeStyle=opts.warden?'rgba(20,28,42,0.72)':'rgba(110,86,52,0.22)'; ctx.lineWidth=5; }
+      ctx.strokeStyle='rgba(110,86,52,0.22)'; ctx.lineWidth=5; } }
     for(let i=0;i<6;i++){ const sx3=10+hash2(i,71)*72;      // salt + rain streaks down the cloth
       ctx.strokeStyle=opts.warden?'rgba(170,150,220,'+(0.10+hash2(i,73)*0.16)+')'
         :'rgba(120,96,60,'+(0.14+hash2(i,73)*0.2)+')';
@@ -8300,8 +8381,8 @@ function drawTempleInterior(){
     tread35.addColorStop(1,'rgba(255,206,132,'+(0.46-i*0.05)+')');
     ctx.fillStyle=tread35; ctx.fillRect(ax-tw2/2,ty2,tw2,6);
     const riser35=ctx.createLinearGradient(0,ty2+6,0,ty2+17);
-    riser35.addColorStop(0,'rgba(24,12,3,0.18)');
-    riser35.addColorStop(1,'rgba(14,7,2,0.52)');
+    riser35.addColorStop(0,'rgba(24,12,3,0.27)'); // round 37: riser one step deeper, internal contrast up
+    riser35.addColorStop(1,'rgba(14,7,2,0.62)');
     ctx.fillStyle=riser35; ctx.fillRect(ax-tw2/2,ty2+6,tw2,11);
     ctx.fillStyle='rgba(16,8,2,0.34)'; ctx.fillRect(ax-tw2/2,ty2,14,17);       // west end plane in shade
     ctx.fillStyle='rgba(255,216,152,0.20)'; ctx.fillRect(ax+tw2/2-14,ty2,14,17); // east end plane catches dawn
@@ -8336,7 +8417,40 @@ function drawTempleInterior(){
     scuff36.addColorStop(1,'rgba(255,240,200,0)');
     ctx.fillStyle=scuff36; ctx.beginPath();
     ctx.ellipse(scuffCx36,ty2+4,34,3.6,0,0,7); ctx.fill();
-    ctx.fillStyle='rgba(255,222,160,'+(0.5-i*0.13)+')'; ctx.fillRect(ax-tw2/2,ty2,tw2,3); }
+    ctx.fillStyle='rgba(255,222,160,'+(0.5-i*0.13)+')'; ctx.fillRect(ax-tw2/2,ty2,tw2,3);
+    /* round 37: tread stone texture so the warm spill stops
+       washing the middle tiers into one bright rhythm —
+       light/dark speckle balanced pair by pair (mean warm
+       tread value held, it pays 2v3), chipped lip notches
+       at irregular spacing, short wandering cracks across
+       tread into the riser top. Runner/crescents/captain/
+       ledger draw over or stand clear, nothing covered. */
+    for(let k37=0;k37<44;k37++){
+      const sx37=ax-tw2/2+8+hash2(k37*3+i*57,311)*(tw2-16);
+      const sy37=ty2+0.8+hash2(k37*5+i*31,313)*4.6;
+      const sw37=2+hash2(k37*7+i*17,317)*4.5;
+      ctx.fillStyle=k37%2?'rgba(255,242,208,0.52)':'rgba(74,44,16,0.46)';
+      ctx.fillRect(sx37,sy37,sw37,1.25);
+      ctx.fillStyle=k37%2?'rgba(74,44,16,0.4)':'rgba(255,242,208,0.44)';
+      ctx.fillRect(sx37+sw37+1.6,sy37+0.7,sw37*0.72,1.1); }
+    for(let k37=0;k37<7;k37++){ // chipped lip: dark notch + lit chip face beside it
+      const cx37=ax-tw2/2+26+hash2(k37*11+i*41,331)*(tw2-52);
+      const cw37=4+hash2(k37*13+i*7,337)*7;
+      ctx.fillStyle='rgba(30,16,4,0.72)'; ctx.beginPath();
+      ctx.moveTo(cx37,ty2+5.6); ctx.lineTo(cx37+cw37,ty2+5.6);
+      ctx.lineTo(cx37+cw37*0.55,ty2+8.6+hash2(k37,i*3+349)*2.4);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,238,198,0.6)';
+      ctx.fillRect(cx37+cw37+0.8,ty2+5.2,2.6,1.3); }
+    ctx.strokeStyle='rgba(36,20,6,0.58)'; ctx.lineCap='round';
+    for(let k37=0;k37<5;k37++){ // short irregular cracks, never ruled
+      const cx37=ax-tw2/2+34+hash2(k37*19+i*61,353)*(tw2-68);
+      const cl37=9+hash2(k37*23+i*5,359)*17, ca37=(hash2(k37*29+i*13,367)-0.5)*7;
+      ctx.lineWidth=1.15+hash2(k37*31,373)*0.7;
+      ctx.beginPath(); ctx.moveTo(cx37,ty2+1.6);
+      ctx.lineTo(cx37+cl37*0.45,ty2+4.2+ca37*0.3);
+      ctx.lineTo(cx37+cl37*0.72,ty2+3.4+ca37*0.5);
+      ctx.lineTo(cx37+cl37,ty2+6.8+ca37*0.4); ctx.stroke(); } }
   { /* round 36: basin + runner shadows read at full size
        AND 768 — warm brown, a full step denser, raking
        west across every tier with a harder core edge where
@@ -10079,16 +10193,46 @@ function drawKindIcon(kind,gx,gy,s){
     ctx.fillStyle='rgba(40,22,6,0.55)'; ctx.fillRect(-7,5.8,14,1.2);         // shaded foot
     ctx.fillStyle=bevel35('#fff6cc','#e0aa4e'); ctx.fillRect(-2.4,0,4.8,7);
     ctx.fillStyle='rgba(255,255,246,0.98)'; ctx.fillRect(-2.4,0,4.8,1.6); }  // lit door head
-  else if(kind==='confl'){ ctx.strokeStyle='rgba(4,16,22,0.88)'; ctx.lineWidth=6;
-    ctx.beginPath(); ctx.arc(-4,0,6.6,Math.PI*0.4,Math.PI*1.5); ctx.stroke(); // arc dark outline
-    ctx.beginPath(); ctx.arc(4,0,6.6,Math.PI*1.4,Math.PI*0.5); ctx.stroke();
+  else if(kind==='confl'){ /* round 37: two arcs with a
+       clear channel between them and small arrowheads at
+       the top ends pointing inward — two flows converging,
+       readable without the CONFL label. Outline/highlight/
+       stroke weight keep round 36; bounds/counts unchanged */
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(4,16,22,0.88)'; ctx.lineWidth=6;
+    ctx.beginPath(); ctx.arc(-4.5,0,5.8,Math.PI*0.55,Math.PI*1.45); ctx.stroke(); // west arc dark outline
+    ctx.beginPath(); ctx.arc(4.5,0,5.8,Math.PI*-0.45,Math.PI*0.45); ctx.stroke(); // east arc dark outline
     ctx.lineWidth=3.8;
-    ctx.strokeStyle='#9fe8df'; ctx.beginPath(); ctx.arc(-4,0,6.6,Math.PI*0.4,Math.PI*1.5); ctx.stroke();
-    ctx.strokeStyle='#cdb2ff'; ctx.beginPath(); ctx.arc(4,0,6.6,Math.PI*1.4,Math.PI*0.5); ctx.stroke();
+    ctx.strokeStyle='#9fe8df'; ctx.beginPath(); ctx.arc(-4.5,0,5.8,Math.PI*0.55,Math.PI*1.45); ctx.stroke();
+    ctx.strokeStyle='#cdb2ff'; ctx.beginPath(); ctx.arc(4.5,0,5.8,Math.PI*-0.45,Math.PI*0.45); ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,0.98)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(-4,-1.1,6.6,Math.PI*0.92,Math.PI*1.45); ctx.stroke(); // top highlight thread
-    ctx.beginPath(); ctx.arc(4,-1.1,6.6,Math.PI*1.45,Math.PI*1.98); ctx.stroke(); }
-  else { ctx.strokeStyle='rgba(4,20,26,0.9)'; ctx.lineWidth=6;
+    ctx.beginPath(); ctx.arc(-4.5,-1,5.8,Math.PI*1.05,Math.PI*1.42); ctx.stroke(); // top highlight thread
+    ctx.beginPath(); ctx.arc(4.5,-1,5.8,Math.PI*-0.42,Math.PI*-0.05); ctx.stroke();
+    for(const [ax37,dir37,col37] of [[-5.4,1,'#9fe8df'],[5.4,-1,'#cdb2ff']]){ // arrowheads converging at top
+      ctx.fillStyle='rgba(4,16,22,0.9)'; ctx.beginPath();
+      ctx.moveTo(ax37+dir37*4.6,-5.7); ctx.lineTo(ax37-dir37*1.2,-9); ctx.lineTo(ax37-dir37*1.2,-2.4);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle=col37; ctx.beginPath();
+      ctx.moveTo(ax37+dir37*3.6,-5.7); ctx.lineTo(ax37-dir37*0.8,-8.1); ctx.lineTo(ax37-dir37*0.8,-3.3);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.beginPath();
+      ctx.moveTo(ax37+dir37*3.6,-5.7); ctx.lineTo(ax37-dir37*0.8,-8.1); ctx.lineTo(ax37+dir37*0.4,-5.9);
+      ctx.closePath(); ctx.fill(); } }
+  else { /* round 37: SND = down arrow (sounding lead)
+       flanked by two sound-wave arcs each side, clear
+       shape without the label; outline/highlight/weight
+       keep round 36, bounds/counts unchanged */
+    ctx.lineCap='round';
+    for(const sgn37 of [-1,1]) for(const r37 of [5.6,8.6]){
+      const a037=sgn37>0?-0.75:Math.PI-0.75, a137=sgn37>0?0.75:Math.PI+0.75;
+      ctx.strokeStyle='rgba(4,20,26,0.88)'; ctx.lineWidth=4.6;
+      ctx.beginPath(); ctx.arc(0,-3,r37,a037,a137); ctx.stroke(); // wave dark outline
+      ctx.strokeStyle=r37<7?'#a8e6ee':'#7fd4de'; ctx.lineWidth=2.7;
+      ctx.beginPath(); ctx.arc(0,-3,r37,a037,a137); ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=1.5;
+      const h037=sgn37>0?-0.72:Math.PI-0.72, h137=sgn37>0?-0.18:Math.PI-0.18;
+      ctx.beginPath(); ctx.arc(0,-3.7,r37,h037,h137); ctx.stroke(); } // wave top highlight
+    ctx.strokeStyle='rgba(4,20,26,0.9)'; ctx.lineWidth=6;
     ctx.beginPath(); ctx.moveTo(0,-11); ctx.lineTo(0,3.4); ctx.stroke();     // shaft dark outline
     ctx.strokeStyle='#7fd4de'; ctx.lineWidth=3.6;
     ctx.beginPath(); ctx.moveTo(0,-11); ctx.lineTo(0,3); ctx.stroke();
