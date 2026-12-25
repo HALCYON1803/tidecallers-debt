@@ -1200,3 +1200,79 @@ ledger labels + minus clear of medallion; grade A81<A89,
 paid4/6, 2D painterly vs his 3D foreground — still
 NOT_WINNING on grade/art depth, completion + banked + focal
 hierarchy are the gains. NOT submitted.
+
+## Round 18 25/12 (this commit)
+ART POLISH on candidate 3f3b630, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 vendor
+neckerchief red -> deep teal/navy (#8c3d30 -> #1c4653, knot
+#12323e, beard-notch show-through follows) so it stops hinting
+a second mouth under the beard, with cloth folds fanning from
+the knot (dark 0.9s + lit teal 0.75s edges, knot wrap line;
+fold width raised after crop check showed 0.7s vanishing into
+the teal torso); thin warm counter bounce on the lower face
+(alpha 0.15 ellipse + 0.10 cheek plane, mouth/moustache/eyes
+draw over it, no artificial glow); round 17 head +6%, cheek/
+jaw planes, beard notches, eye/brow, stall size held, fork/
+hero/minimap/signpost uncovered; shot1 alone MAD 1v2
+42.567 -> 42.566. Shot2 lower prong one value step down
+(slate gradient 0.06 -> 0.34 toward the fray, clipped to the
+lower-prong outline, root barely touched) + second lengthwise
+fold pair parallel below the round 15 band (dark 0.32/3.0 +
+lit crease 0.26/1.3, same sag) + both notches between lower
+strands one notch deeper (apexes ~3 east in cloak outline and
+wedge fill alike) so the fray reads torn cloth; round 17 east
+halo dim + root scrim, upper-prong gradient, 3 strands/prong,
+wedge, lantern position, sparkle arch, storm MG luminance
+held, sails still brightest grayscale, hull/OIL uncovered;
+shot2 MAD 1v2 back to 42.567, no east-soak compensation spent
+(soaks52 deep0.70 held). Shot3 orb glow cast on the inner
+(orb-facing) side of every finger pad + thumb pad (soft plane
+alpha 0.52 shifted toward the orb centre + hotter core 0.45,
+inside the round 17 warm rim) and a soft orb-light stroke
+down each finger's inner upper shaft (0.34/1.7u, inside both
+dark edges); size, spacing 9.3u, wedge 2.0u, pads 4.0x4.9u,
+thumb pad below/separate, orb clear of flame, lantern low
+west, face/body uncovered. Ledger label colour one contrast
+notch brighter on the panel (count #b4d2d6 -> #c9e6ea,
+entries #eef6f1 -> #ffffff); font 14.5, pitch 17, dotted
+leader, weight 600/800 + 0.35px letter-spacing and every
+figure unmoved, no label touches its number. Shot4 owned
+cell ground one very light notch up (gradient 104,140,88 ->
+116,152,96 top, 52,80,48 -> 60,88,54 foot) + faint light pool
+behind the owned medallion only (radial alpha 0.20 -> 0,
+r15) so disc/glyph separate at thumb25; unowned cells held,
+digit weight900 34px cap0.78 right-aligned x+53.5, m straight
+column x+54.5, medallion centre x+9.7 disc clear of price
+band x+19.5 + name band, oil chip 30.5, name 16px, glyph
+stroke 4.8 scale 1.10, 54 cells no overflow/cut. MAD
+42.6-62.0 all pairs >40 (1v2 42.567, target >=42.50 met,
+round 17 42.567; 1v3 48.730, 1v4 47.234, 2v3 43.799, 2v4
+54.873, 3v4 61.964), sim 257/257, playtest 57/57, main.ts
+from / exit 0, shots 223.8-242.4KiB (<=245), full + 768 +
+thumb25 + grayscale + vendor/lower-tail/orb-hand/ledger/
+medallion before-after crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 vendor face
+still tiny and shadowed under the awning (bounce barely
+perceptible at full size, teal neckerchief now merges with
+the teal torso and its folds/knot read at crop zoom only —
+but no second mouth); shot2 lower prong darker/fold-banded
+with deeper notches, yet upper strand tips east of the
+lantern still hint pale fingers at crop zoom, storm still
+dark overall by design; shot3 hand still small at 768
+(inner pad glow + rim carry it, size held), ledger labels
+brighter and readable at 768, not thumb25; shot4 owned
+medallions separate a touch better, glyphs still small in
+cell (disc-bound). Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, quests 97/248, routes 1296>804,
+teal neckerchief + bounced vendor face + darker folded
+lower prong with deeper fray notches + orb-lit inner pads +
+brighter ledger labels + lifted owned medallions; grade
+A81<A89, paid4/6, 2D painterly vs his 3D foreground —
+still NOT_WINNING on grade/art depth, completion + banked +
+focal hierarchy are the gains. NOT submitted.

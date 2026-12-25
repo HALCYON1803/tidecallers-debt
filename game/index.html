@@ -2717,7 +2717,7 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
      and a lit jaw plane on the east side one value step up so
      cheek, jaw and beard read as three planes, not one crescent.
      Eyes/brows keep round 15 contrast, stall size unchanged */
-  ctx.fillStyle=seed<=0.5?'#8c3d30':'rgba(20,14,8,0.85)';
+  ctx.fillStyle=seed<=0.5?'#1c4653':'rgba(20,14,8,0.85)'; // round 18: notch show-through follows the neckerchief to deep teal/navy — no red triangles left under the beard
   for(const [nx,nh,nw] of [[-3.7,1.7,0.85],[0.3,2.3,0.95],[3.9,1.4,0.8]]){
     ctx.beginPath(); ctx.moveTo(vx+(nx-nw)*s,y-41.55*s);
     ctx.lineTo(vx+nx*s,y-(41.55+nh)*s);
@@ -2728,6 +2728,10 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
     ctx.quadraticCurveTo(vx+(sx2*1.15)*s,y-43.2*s,vx+(sx2*1.3)*s,y-42.1*s); ctx.stroke(); }
   ctx.fillStyle='rgba(255,222,172,0.33)'; ctx.beginPath();        // lit jaw plane, east, over the beard's top edge (round 17 one notch up, still under cheek value so it never reads as a pale patch)
   ctx.ellipse(vx+4.1*s,y-44.9*s,2.0*s,1.2*s,-0.55,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,205,150,0.15)'; ctx.beginPath();        // round 18: thin warm bounce off the counter board onto the lower face/beard underside, under the awning shade — face reads at full size, no artificial glow, mouth/moustache draw over it
+  ctx.ellipse(vx,y-43.4*s,4.9*s,2.0*s,0,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,214,166,0.10)'; ctx.beginPath();        // fainter second bounce plane across the cheeks, same source
+  ctx.ellipse(vx,y-46.2*s,5.2*s,2.6*s,0,0,7); ctx.fill();
   ctx.strokeStyle='rgba(255,226,170,0.48)'; ctx.lineWidth=0.9*s;  // dawn rim on the beard's east edge (round 15)
   ctx.beginPath(); ctx.moveTo(vx+5.9*s,y-46.4*s);
   ctx.quadraticCurveTo(vx+6.3*s,y-43.4*s,vx+3.6*s,y-42.2*s); ctx.stroke();
@@ -2755,11 +2759,21 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
     ctx.fillStyle='rgba(255,240,210,0.44)'; ctx.beginPath();   // catchlight dimmed round 10: at crop the eyes glinted too hard for stall scale
     ctx.arc(vx+(exs+0.32)*s,y-48.0*s,0.22*s,0,7); ctx.fill(); }
   ctx.restore(); // end round 17 head +6% (torso, arm, awning, counter unscaled)
-  if(seed<=0.5){ ctx.fillStyle='#8c3d30'; ctx.beginPath();        // neckerchief at the throat (round 15 deepened so it stops reading as a second mouth under the beard)
+  if(seed<=0.5){ ctx.fillStyle='#1c4653'; ctx.beginPath();        // round 18: neckerchief red -> deep teal/navy one notch — the red triangle under the beard still hinted a second mouth; teal reads as cloth against skin/beard and sits with the awning stripes
     ctx.moveTo(vx-4.6*s,y-42.6*s); ctx.lineTo(vx+4.6*s,y-42.6*s);
     ctx.lineTo(vx+0.6*s,y-38.2*s); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#7c3527'; ctx.beginPath();
-    ctx.arc(vx+0.4*s,y-41.9*s,1.15*s,0,7); ctx.fill(); }          // knot
+    ctx.strokeStyle='rgba(6,22,30,0.62)'; ctx.lineWidth=0.9*s; ctx.lineCap='round'; // cloth folds fanning from the knot to the corners (width up after crop check: 0.7s vanished into the teal torso)
+    ctx.beginPath(); ctx.moveTo(vx+0.4*s,y-41.7*s); ctx.lineTo(vx-3.9*s,y-42.3*s);
+    ctx.moveTo(vx+0.5*s,y-41.4*s); ctx.lineTo(vx+3.9*s,y-42.3*s);
+    ctx.moveTo(vx+0.5*s,y-41.0*s); ctx.lineTo(vx+0.65*s,y-38.7*s); ctx.stroke();
+    ctx.strokeStyle='rgba(140,208,214,0.55)'; ctx.lineWidth=0.75*s; // lit fold edges beside the dark ones, same fan
+    ctx.beginPath(); ctx.moveTo(vx+0.2*s,y-41.2*s); ctx.lineTo(vx-3.4*s,y-41.7*s);
+    ctx.moveTo(vx+0.8*s,y-40.9*s); ctx.lineTo(vx+3.5*s,y-41.8*s); ctx.stroke();
+    ctx.fillStyle='#12323e'; ctx.beginPath();                      // knot, one value deeper than the cloth
+    ctx.ellipse(vx+0.4*s,y-41.9*s,1.25*s,1.05*s,0.2,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(150,215,220,0.60)'; ctx.lineWidth=0.7*s; // wrap line over the knot so it reads tied, not a dot
+    ctx.beginPath(); ctx.moveTo(vx-0.6*s,y-42.4*s);
+    ctx.quadraticCurveTo(vx+0.4*s,y-41.5*s,vx+1.4*s,y-42.2*s); ctx.stroke(); }
   else { ctx.strokeStyle='rgba(20,14,8,0.6)'; ctx.lineWidth=1.6*s; // open collar V
     ctx.beginPath(); ctx.moveTo(vx-4.4*s,y-42.6*s);
     ctx.lineTo(vx,y-39.4*s); ctx.lineTo(vx+4.4*s,y-42.6*s); ctx.stroke(); }
@@ -3521,11 +3535,11 @@ function drawBoat(x,y,w,dir,opts){
     ctx.quadraticCurveTo(-142,-59,-149,-53);                  // lower prong underside, sagging like wet cloth (round 14: every strand underside bows down mid-span, wet hem weight, not a straight finger edge)
     ctx.quadraticCurveTo(-156,-48.5,-160,-52);                // strand 1 bottom edge sagging, lowest + longest
     ctx.quadraticCurveTo(-164,-56,-160,-60);                  // strand 1 blunt rounded end
-    ctx.quadraticCurveTo(-156,-62,-153,-63);                  // shallow notch between strands
-    ctx.quadraticCurveTo(-158,-62.5,-160,-66);                // strand 2 bottom edge sagging
+    ctx.quadraticCurveTo(-155,-62.5,-150,-64);                // round 18: notch between lower strands one notch deeper (apex ~3 east) so the fray reads torn cloth, not fingers, at crop zoom
+    ctx.quadraticCurveTo(-156,-63,-160,-66);                  // strand 2 bottom edge sagging
     ctx.quadraticCurveTo(-164,-70,-160,-74);                  // strand 2 blunt end
-    ctx.quadraticCurveTo(-155,-76,-152,-77);                  // shallow notch
-    ctx.quadraticCurveTo(-155,-76.5,-156,-79);                // strand 3 bottom edge sagging, short + lifted
+    ctx.quadraticCurveTo(-153,-76.5,-149,-78);                // round 18: second lower notch deeper with it
+    ctx.quadraticCurveTo(-153,-77,-156,-79);                  // strand 3 bottom edge sagging, short + lifted
     ctx.quadraticCurveTo(-159,-83,-155,-85);                  // strand 3 blunt end
     ctx.quadraticCurveTo(-151,-85,-148,-84);                  // deep notch between the prongs
     ctx.quadraticCurveTo(-156,-85,-163,-87);                  // upper prong underside, sagging curve
@@ -3551,11 +3565,11 @@ function drawBoat(x,y,w,dir,opts){
     ctx.moveTo(-130,-84); ctx.quadraticCurveTo(-142,-59,-149,-53);
     ctx.quadraticCurveTo(-156,-48.5,-160,-52);
     ctx.quadraticCurveTo(-164,-56,-160,-60);
-    ctx.quadraticCurveTo(-156,-62,-153,-63);
-    ctx.quadraticCurveTo(-158,-62.5,-160,-66);
+    ctx.quadraticCurveTo(-155,-62.5,-150,-64);                // round 18: wedge fill follows the deeper lower notches above, same apexes
+    ctx.quadraticCurveTo(-156,-63,-160,-66);
     ctx.quadraticCurveTo(-164,-70,-160,-74);
-    ctx.quadraticCurveTo(-155,-76,-152,-77);
-    ctx.quadraticCurveTo(-155,-76.5,-156,-79);
+    ctx.quadraticCurveTo(-153,-76.5,-149,-78);
+    ctx.quadraticCurveTo(-153,-77,-156,-79);
     ctx.quadraticCurveTo(-159,-83,-155,-85);
     ctx.quadraticCurveTo(-151,-85,-148,-84);
     ctx.quadraticCurveTo(-156,-85,-163,-87);
@@ -3601,6 +3615,31 @@ function drawBoat(x,y,w,dir,opts){
     ctx.quadraticCurveTo(-172,-113,-166,-113);
     ctx.quadraticCurveTo(-154,-112,-140,-110);
     ctx.quadraticCurveTo(-135,-100,-136,-88); ctx.closePath(); ctx.fill();
+    /* round 18: lower prong one value step down, like the upper
+       segment past the lantern in round 16 — its pale diagonal
+       strands still hinted fingers at crop zoom. Slate gradient
+       deepening toward the fray, clipped to the lower-prong
+       outline (deeper notches included), root barely touched;
+       fold bands + per-strand modelling draw over it below,
+       3 strands/prong, wedge, lantern, halo/scrim round 17 and
+       storm MG luminance all stand */
+    const lowShade=ctx.createLinearGradient(-134,0,-164,0);
+    lowShade.addColorStop(0,'rgba(14,26,44,0.06)');
+    lowShade.addColorStop(0.5,'rgba(14,26,44,0.20)');
+    lowShade.addColorStop(1,'rgba(12,22,40,0.34)');
+    ctx.fillStyle=lowShade; ctx.beginPath();
+    ctx.moveTo(-132,-82);
+    ctx.quadraticCurveTo(-142,-59,-149,-53);
+    ctx.quadraticCurveTo(-156,-48.5,-160,-52);
+    ctx.quadraticCurveTo(-164,-56,-160,-60);
+    ctx.quadraticCurveTo(-155,-62.5,-150,-64);
+    ctx.quadraticCurveTo(-156,-63,-160,-66);
+    ctx.quadraticCurveTo(-164,-70,-160,-74);
+    ctx.quadraticCurveTo(-153,-76.5,-149,-78);
+    ctx.quadraticCurveTo(-153,-77,-156,-79);
+    ctx.quadraticCurveTo(-159,-83,-155,-85);
+    ctx.quadraticCurveTo(-151,-85,-148,-84);
+    ctx.quadraticCurveTo(-140,-83,-132,-82); ctx.closePath(); ctx.fill();
     /* fold shading: three longitudinal shadow bands fly out into
        the prongs, lit fold lines between them — cloth with
        structure at 768, not a flat lit streak */
@@ -3665,6 +3704,16 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='rgba(226,238,252,0.28)'; ctx.lineWidth=1.3;
     ctx.beginPath(); ctx.moveTo(-147,-93.5);
     ctx.quadraticCurveTo(-157,-96,-168,-99.5); ctx.stroke();   // lit crease above it, same sag
+    /* round 18: second lengthwise fold pair on the lower prong,
+       parallel below the round 15 band toward the sagging
+       underside — same cloth-band language as the upper prong
+       (rounds 15/16), so no smooth pale strand survives */
+    ctx.strokeStyle='rgba(10,20,36,0.32)'; ctx.lineWidth=3.0; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-133,-72.5);
+    ctx.quadraticCurveTo(-145,-65,-153,-57); ctx.stroke();     // lower fold band 2, root to near the fray
+    ctx.strokeStyle='rgba(226,238,252,0.26)'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(-133,-75.5);
+    ctx.quadraticCurveTo(-145,-68,-152,-60.5); ctx.stroke();   // lit crease between the two dark bands, same sag
     ctx.strokeStyle='rgba(198,180,242,0.78)'; ctx.lineWidth=3; // ghost-violet folds converging at the waist, diverging to the hem
     for(const [fx0,fx1,fx2] of [[-112,-104,-112],[-97,-97,-97],[-83,-90,-81]]){ ctx.beginPath();
       ctx.moveTo(fx0,-137); ctx.quadraticCurveTo(fx1,-108,fx2,-70); ctx.stroke(); }
@@ -4577,11 +4626,18 @@ function drawGhost(x,y,h,opts){
         ctx.quadraticCurveTo(fx-2.6*u,oHaY-4*u,fx+1.2*u,ty); ctx.stroke(); }
       ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();     // fingertip pad pressed to the orb glass, own oval per finger
       ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,238,200,0.52)'; ctx.beginPath();     // round 18: orb glow cast on the pad's inner (orb-facing) side — soft bright plane shifted up toward the orb centre, inside the round 17 rim, pad size/spacing/wedge unmoved so the hand reads at 768 by value
+      ctx.ellipse(fx+1.0*u,ty-1.7*u,2.5*u,3.1*u,0.25,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,250,230,0.45)'; ctx.beginPath();     // hotter core where pad meets glass
+      ctx.ellipse(fx+1.0*u,ty-2.6*u,1.4*u,1.8*u,0.25,0,7); ctx.fill();
       ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.6*u; ctx.beginPath(); // round 17 warm rim round the pad one notch up (alpha+width): pads read at 768, size/spacing/wedge unmoved
       ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
       ctx.strokeStyle='rgba(255,214,160,0.50)'; ctx.lineWidth=1.0*u; ctx.beginPath(); // round 17 thin warm rim down the finger's east edge, inside the dark edge so the 2.0u light wedge keeps its width
       ctx.moveTo(fx+1.9*u,oHaY+4*u);
-      ctx.quadraticCurveTo(fx+0.2*u,oHaY-4*u,fx+2.6*u,ty+2.5*u); ctx.stroke(); }
+      ctx.quadraticCurveTo(fx+0.2*u,oHaY-4*u,fx+2.6*u,ty+2.5*u); ctx.stroke();
+      ctx.strokeStyle='rgba(255,232,190,0.34)'; ctx.lineWidth=1.7*u; ctx.beginPath(); // round 18: soft orb light down the finger's inner upper shaft into the pad glow, inside both dark edges — wedge width kept
+      ctx.moveTo(fx+0.6*u,oHaY-2*u);
+      ctx.quadraticCurveTo(fx+0.2*u,oHaY-6*u,fx+1.4*u,ty+3.2*u); ctx.stroke(); }
     /* round 15: thumb pad one notch west+down (16.0,-11.5 ->
        13.6,-6.8) so it drops below the finger row and braces the
        orb's near underside instead of merging with the east
@@ -4594,6 +4650,10 @@ function drawGhost(x,y,h,opts){
       ctx.quadraticCurveTo(oHaX+17.5*u,oHaY-1*u,oHaX+13.6*u,oHaY-6.8*u); ctx.stroke(); }
     ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();       // thumb pad, same 4.0x5.0u
     ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,238,200,0.52)'; ctx.beginPath();       // round 18: same orb glow on the thumb pad's inner side, shifted north-west toward the orb centre; pad still below/separate from the finger row
+    ctx.ellipse(oHaX+12.4*u,oHaY-8.6*u,2.5*u,3.2*u,-0.45,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,250,230,0.45)'; ctx.beginPath();
+    ctx.ellipse(oHaX+11.9*u,oHaY-9.5*u,1.4*u,1.8*u,-0.45,0,7); ctx.fill();
     ctx.strokeStyle='rgba(88,52,34,0.90)'; ctx.lineWidth=1.1*u; ctx.beginPath(); // dark edge round the thumb pad: the crescent that separates it from the east finger pad at 768
     ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,0,7); ctx.stroke();
     ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.6*u; ctx.beginPath(); // round 17 thumb pad warm rim up with the finger pads, pad still below/separate from the finger row
@@ -8147,7 +8207,7 @@ function drawLedgerPanel(x,y,w,h,withFork){
     while(ctx.measureText(e.label).width>labBox&&labSize>9.5){ labSize-=0.5;
       ctx.font=(e.count?'800 ':'600 ')+labSize+'px system-ui,sans-serif'; }
     const labW=Math.min(labBox,ctx.measureText(e.label).width);
-    ctx.fillStyle=e.count?'#b4d2d6':'#eef6f1'; ctx.textAlign='left';
+    ctx.fillStyle=e.count?'#c9e6ea':'#ffffff'; ctx.textAlign='left'; // round 18: label colour one contrast notch brighter on the panel (count #b4d2d6 -> #c9e6ea, entries #eef6f1 -> #ffffff); font 14.5, pitch 17, dotted leader, weight/letter-spacing and every figure unmoved, no label touches its number
     ctx.save(); ctx.translate(x+13,yy);
     ctx.scale(Math.min(1,labBox/ctx.measureText(e.label).width),1); // condense whole label, never touch the dawn column
     ctx.fillText(e.label,0,0); ctx.restore(); ctx.letterSpacing='0px';
@@ -8839,7 +8899,7 @@ function drawChartScreen(){
     const col=i%6,row=Math.floor(i/6), x=cx0+col*cw, y=cy0+row*chh;
     const owned=st.codexOwned.has(i);
     const cellG=ctx.createLinearGradient(x,y,x,y+chh); // pictured card depth: lit top, inked foot, medallion shadow
-    if(owned){ cellG.addColorStop(0,'rgba(104,140,88,0.92)'); cellG.addColorStop(1,'rgba(52,80,48,0.92)'); }
+    if(owned){ cellG.addColorStop(0,'rgba(116,152,96,0.92)'); cellG.addColorStop(1,'rgba(60,88,54,0.92)'); } // round 18: owned cell ground one very light notch up so the dark medallion/glyph separate at thumb25; unowned rows below unmoved
     else if(row<3){ cellG.addColorStop(0,'rgba(30,76,94,0.92)'); cellG.addColorStop(1,'rgba(12,38,52,0.92)'); }
     else if(row<6){ cellG.addColorStop(0,'rgba(104,78,42,0.92)'); cellG.addColorStop(1,'rgba(58,42,22,0.92)'); }
     else { cellG.addColorStop(0,'rgba(52,70,84,0.92)'); cellG.addColorStop(1,'rgba(24,36,46,0.92)'); }
@@ -8863,6 +8923,9 @@ function drawChartScreen(){
     if(l2){ ctx.fillText(l1,x+9,y+16.5); ctx.fillText(l2,x+9,y+30.5); }
     else ctx.fillText(l1,x+9,y+24);
     if(owned) text('✓',x+cw-12,y+17,15,'#9fe8df','center','800','system-ui,sans-serif');
+    if(owned){ const mh=ctx.createRadialGradient(x+9.7,y+48,2,x+9.7,y+48,15); // round 18: faint light pool behind the owned medallion only, clipped by its own falloff — disc/glyph lift at thumb25, price band x+19.5 and name band untouched
+      mh.addColorStop(0,'rgba(255,242,205,0.20)'); mh.addColorStop(1,'rgba(255,242,205,0)');
+      ctx.fillStyle=mh; ctx.beginPath(); ctx.arc(x+9.7,y+48,15,0,7); ctx.fill(); }
     ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.7,y+58,9,2.8,0,0,7); ctx.fill();
     drawCodexIcon(e,x+9.7,y+48,0.40,owned); // round 17: medallion centre 0.5px west (disc x+0.5..18.9, y+38.8..57.2) so the minus tip stops riding its rim; still clear of price band (x+19.5) and name band (ends y+34), glyph 4.8/1.10 unmoved
     /* poster price + oil chip, two dark zones that never touch.
