@@ -940,7 +940,7 @@ function tileTexture(tex,x,y,w,h,alpha,offx,offy){
 }
 function hash2(x,y){ let h=(Math.floor(x)*374761393+Math.floor(y)*668265263)|0;
   h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967296; }
-function w2s(x,y){ return [cam.ox+(x-cam.x)*cam.zoom, cam.oy+(y-cam.y)*cam.zoom*0.62]; }
+function w2s(x,y){ return [cam.ox+(x-cam.x)*cam.zoom, cam.oy+(y-cam.y)*cam.zoom*(cam.vs||0.62)]; }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
 function panel(x,y,w,h,alpha){ ctx.save(); ctx.shadowColor='rgba(0,0,0,0.55)'; ctx.shadowBlur=10; ctx.shadowOffsetY=4;
   rr(x,y,w,h,12); ctx.fillStyle='rgba(7,22,36,'+(alpha==null?0.88:alpha)+')'; ctx.fill();
@@ -1041,18 +1041,18 @@ function terrainRGB(e,w,x,y,dawn){
     /* bathymetry: depth contour bands + shallow reef glow — open sea is
        a drowned landscape with a channel, never a flat grey slab */
     const contour=0.5+0.5*Math.sin(d*3.1+n*4.0);
-    c=mix3(c,[24,96,116],contour*0.04*(d<2.4?1:0.4));
+    c=mix3(c,[24,96,116],contour*0.016*(d<2.4?1:0.4)); // whisper: strong bands read as wood grain at chase zoom
     c=mix3(c,[86,168,152],smooth01(0.62,0.92,fbm(x*0.16+517,y*0.16+913))*0.22*(d<1.4?1:0.25));
   } else {                                       // bared land: height ramp + living patches
     const sand=mix3(RAMP.wetSand,dawn>0.35?[148,120,80]:RAMP.drySand,smooth01(-0.1,0.75,ee));
     let grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
     /* muted sea-meadow: patch contrast kept LOW — high-contrast saturated
        patches at this scale read as confetti, not land (parent eye, 25/12) */
-    grass=mix3(grass,[66,104,60],smooth01(0.46,0.78,n2)*0.34);
-    grass=mix3(grass,[30,60,44],smooth01(0.55,0.88,1-n2)*0.38);
-    grass=mix3(grass,[84,96,58],smooth01(0.74,0.97,fbm(x*0.35+77,y*0.35+41))*0.20);
-    grass=mix3(grass,[44,80,66],smooth01(0.5,0.86,fbm(x*0.18+913,y*0.18+517))*0.30);
-    grass=mix3(grass,[58,98,74],smooth01(0.6,0.92,fbm(x*0.42+517,y*0.42+913))*0.26);
+    grass=mix3(grass,[66,104,60],smooth01(0.46,0.78,n2)*0.20);
+    grass=mix3(grass,[30,60,44],smooth01(0.55,0.88,1-n2)*0.22);
+    grass=mix3(grass,[84,96,58],smooth01(0.74,0.97,fbm(x*0.35+77,y*0.35+41))*0.12);
+    grass=mix3(grass,[44,80,66],smooth01(0.5,0.86,fbm(x*0.18+913,y*0.18+517))*0.18);
+    grass=mix3(grass,[58,98,74],smooth01(0.6,0.92,fbm(x*0.42+517,y*0.42+913))*0.15);
     const rock=mix3(RAMP.rock,RAMP.peak,smooth01(3.2,5.2,ee));
     /* meadow claims almost everything above the waterline: sand survives
        only as a damp rim at the shore, never a bleach field behind the
@@ -1069,15 +1069,15 @@ function terrainRGB(e,w,x,y,dawn){
     const sl=Math.abs(S.world.elevation(x-52,y)-S.world.elevation(x+52,y))
             +Math.abs(S.world.elevation(x,y-52)-S.world.elevation(x,y+52));
     if(sl>0.55){ const band=0.5+0.5*Math.sin(ee*8.5+n*4.0);
-      c=mix3(c,[52,58,62],clamp((sl-0.55)*0.9,0,0.72)*(0.45+0.55*band));
-      c=mix3(c,[126,132,128],clamp((sl-0.55)*0.5,0,0.4)*(1-band)); }
+      c=mix3(c,[52,58,62],clamp((sl-0.55)*0.9,0,0.40)*(0.45+0.55*band));
+      c=mix3(c,[126,132,128],clamp((sl-0.55)*0.5,0,0.20)*(1-band)); }
   }
   // foam lace exactly on the moving waterline
   const foam=Math.max(0,1-Math.abs(d)/0.06)*(0.4+0.5*n2);
   if(foam>0.03) c=mix3(c,[238,250,246],Math.min(0.55,foam));
   // directional moonlight from the elevation slope (light from upper right)
   const slope=(S.world.elevation(x-46,y-30)-S.world.elevation(x+46,y+30));
-  const li=clamp(1+slope*0.16,0.78,1.24);
+  const li=clamp(1+slope*0.09,0.85,1.15); // gentle modelling, never contour rings
   // dawn warmth kisses the land gold but never bleaches it beige:
   // green and damp patches must survive into the last hour of night
   const warm=dawn*(d>0.4?0.08:0.13);   // dawn gilds edges only; meadow green must survive
@@ -1098,6 +1098,7 @@ function drawTerrain(){
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.5)/0.5,0,1);
   const TW=560,TH=350,TOP=168; // finer cache: shoreline/cliff contours survive upscale, no grey mush
   const key=[Math.round(cam.x/26),Math.round(cam.y/26),Math.round(cam.zoom*40),
+             Math.round((cam.vs||0.62)*40),
              Math.round(w*22),Math.round(dawn*8),VW,VH].join(':');
   if(terrainCache.key!==key){
     if(!terrainCache.cv){ terrainCache.cv=document.createElement('canvas'); }
@@ -1105,7 +1106,7 @@ function drawTerrain(){
     const g=c.getContext('2d'), img=g.createImageData(TW,TH), px=img.data;
     for(let j=0;j<TH;j++){
       const sy=TOP+(j+0.5)/TH*(VH-TOP);
-      const wy=cam.y+(sy-cam.oy)/(cam.zoom*0.62);
+      const wy=cam.y+(sy-cam.oy)/(cam.zoom*(cam.vs||0.62));
       for(let i=0;i<TW;i++){
         const sx=(i+0.5)/TW*VW;
         const wx=cam.x+(sx-cam.ox)/cam.zoom;
@@ -1120,7 +1121,7 @@ function drawTerrain(){
   }
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
   const x0=cam.x-(cam.ox+60)/cam.zoom, x1=cam.x+(VW-cam.ox+60)/cam.zoom;
-  const y0=cam.y-(cam.oy-90)/(cam.zoom*0.62), y1=cam.y+(VH-cam.oy+60)/(cam.zoom*0.62);
+  const y0=cam.y-(cam.oy-90)/(cam.zoom*(cam.vs||0.62)), y1=cam.y+(VH-cam.oy+60)/(cam.zoom*(cam.vs||0.62));
   ctx.drawImage(terrainCache.cv,0,TOP,VW,VH-TOP);
   // distance haze: far water/land melts into the horizon, near ground stays
   // saturated — aerial perspective is what makes it a world, not a board
@@ -1136,10 +1137,10 @@ function drawTerrain(){
       const e=S.world.elevation(gx,gy), eS=S.world.elevation(gx,gy+stepC);
       if(e<w+1.15||e-eS<0.85) continue;
       const [sx,sy]=w2s(gx,gy); if(sy<TOP+6||sy>VH-8) continue;
-      const ww=stepC*cam.zoom*1.04, hh=clamp((e-eS)*20,12,52);
+      const ww=stepC*cam.zoom*1.04, hh=clamp((e-eS)*15,9,38);
       const cg=ctx.createLinearGradient(0,sy,0,sy+hh);
-      cg.addColorStop(0,'rgba(74,82,84,0.92)'); cg.addColorStop(0.5,'rgba(44,52,56,0.94)');
-      cg.addColorStop(1,'rgba(22,34,40,0.96)');
+      cg.addColorStop(0,'rgba(58,70,74,0.72)'); cg.addColorStop(0.5,'rgba(36,48,54,0.76)');
+      cg.addColorStop(1,'rgba(18,30,38,0.80)'); // cliff face, never a concrete block
       ctx.fillStyle=cg; ctx.beginPath();
       ctx.moveTo(sx-ww/2,sy); ctx.lineTo(sx+ww/2,sy);
       ctx.lineTo(sx+ww*0.38,sy+hh); ctx.lineTo(sx-ww*0.38,sy+hh); ctx.closePath(); ctx.fill();
@@ -1169,8 +1170,8 @@ function drawTerrain(){
        a filled value band reads as a wave face at any thumbnail. */
       if(h1<0.60) continue; // sparser sets: NE sea read as ruled horizontal bands (parent eye 25/12)
       const moon=Math.max(0,1-Math.abs(sx-VW*0.72)/(VW*0.30));
-      const ca=curAng+(hash2(gx,gy*3)-0.5)*0.52; // veer each set diagonally, never a ruled line
-      const wl=(150+h1*190)*(0.7+cam.zoom)*0.85, drift=Math.sin(animT*0.7+jx*0.008+jy*0.011)*6;
+      const ca=curAng+(hash2(gx,gy*3)-0.5)*0.95; // veer each set diagonally, never a ruled line
+      const wl=(110+h1*140)*(0.7+cam.zoom)*0.72, drift=Math.sin(animT*0.7+jx*0.008+jy*0.011)*6;
       ctx.save(); ctx.translate(sx+drift,sy); ctx.rotate(ca);
       ctx.fillStyle='rgba(2,16,34,'+(0.06+0.05*h1)+')';              // trough shadow, long and low
       ctx.beginPath(); ctx.ellipse(0,7,wl*0.52,wl*0.055,0,0,7); ctx.fill();
@@ -1236,6 +1237,44 @@ function drawTerrain(){
     const gw=(46+hash2(i,613)*90)*(0.5+(gy2-TOP)/(VH-TOP));
     ctx.fillStyle='rgba(238,246,228,'+(0.02+hash2(i,617)*0.045)+')';
     ctx.beginPath(); ctx.ellipse(gx2+Math.sin(animT*1.4+i*2.1)*4,gy2,gw,gw*0.09,0,0,7); ctx.fill(); }
+}
+/* distant shore layer: layered headlands + lit windows + channel lights
+   breaking the straight terrain horizon, heaviest in the NE quarter so
+   open sea is a receding coast, never an empty ruled band */
+function drawHorizonIsles(){
+  const storm=S.waterLevel(st.time)>1;
+  const dawn=clamp((st.nightT/S.NIGHT_SEC-0.5)/0.5,0,1);
+  const peaks=[[0.06,58,150],[0.20,86,190],[0.36,52,150],[0.52,96,210],[0.67,64,170],
+               [0.80,112,230],[0.92,78,190],[1.03,104,220]];
+  for(let layer=0;layer<2;layer++){
+    const base=layer?224:206, lift=layer?0.62:1;
+    ctx.fillStyle=layer?(storm?'rgba(10,30,48,0.92)':'rgba(22,54,66,0.90)')
+                       :(storm?'rgba(26,56,80,0.62)':'rgba(66,104,112,0.58)');
+    ctx.beginPath(); ctx.moveTo(-20,base);
+    for(const [fx,ph,pw] of peaks){
+      const cx=fx*VW+(layer?46:-18)-((cam.x*(layer?0.045:0.022))%90);
+      const top=base-ph*lift*(0.8+hash2(fx*91,layer*7)*0.45);
+      ctx.quadraticCurveTo(cx-pw*0.52,base-6,cx-pw*0.20,top+ph*0.30);
+      ctx.quadraticCurveTo(cx,top,cx+pw*0.22,top+ph*0.34);
+      ctx.quadraticCurveTo(cx+pw*0.52,base-8,cx+pw*0.62,base);
+    }
+    ctx.lineTo(VW+20,base); ctx.closePath(); ctx.fill();
+    if(layer){ // lit windows + a dead-light blink on the near headlands, east-weighted
+      for(let i=0;i<26;i++){ const fx=0.44+hash2(i,701)*0.56;
+        const wx=fx*VW, wy=196+hash2(i,703)*24;
+        ctx.fillStyle='rgba(255,205,120,'+(0.35+hash2(i,705)*0.55)+')';
+        ctx.fillRect(wx,wy,2.6,3.4); }
+      for(let i=0;i<7;i++){ // channel lights receding NE: the sail route's far marks
+        const lx=VW*0.60+i*VW*0.058, ly=262-i*10+Math.sin(animT*1.7+i*2.2)*1.6;
+        const lg=ctx.createRadialGradient(lx,ly,1,lx,ly,9);
+        lg.addColorStop(0,'rgba(255,220,150,0.55)'); lg.addColorStop(1,'rgba(255,200,110,0)');
+        ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,ly,9,0,7); ctx.fill();
+        ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(lx,ly,1.9,0,7); ctx.fill(); }
+    }
+  }
+  if(dawn>0.2){ const dg=ctx.createLinearGradient(VW*0.55,120,VW,240);
+    dg.addColorStop(0,'rgba(255,170,90,0)'); dg.addColorStop(1,'rgba(255,170,90,'+(0.20*dawn)+')');
+    ctx.fillStyle=dg; ctx.fillRect(VW*0.55,110,VW*0.45,150); }
 }
 function drawFog(front){
   const n=front?3:4;
@@ -1512,10 +1551,10 @@ function tidePosts(x,y,open){ // gauge posts: water mark shows the window state 
     ctx.beginPath(); ctx.moveTo(x+dx-7,wl); ctx.lineTo(x+dx+7,wl); ctx.stroke(); } }
 function drawTemple(T,x,y,scale){
   const s=scale||1, open=S.gateOpen(T,st.time), returned=st.relics[T.id].state==='returned';
-  shadow(x,y+8,120*s,20*s,0.42);
-  // stepped stone apron into the water
-  for(let i=0;i<3;i++){ ctx.fillStyle=['#55534a','#48463e','#3a3934'][i];
-    ctx.beginPath(); ctx.ellipse(x,y+4+i*7*s,(118-i*16)*s,(24-i*3)*s,0,0,7); ctx.fill(); }
+  shadow(x,y+8,94*s,16*s,0.34);
+  // stepped stone apron into the water, tight to the footprint
+  for(let i=0;i<3;i++){ ctx.fillStyle=['rgba(96,94,82,0.85)','rgba(78,76,66,0.85)','rgba(60,59,52,0.85)'][i];
+    ctx.beginPath(); ctx.ellipse(x,y+4+i*6*s,(92-i*13)*s,(18-i*2.4)*s,0,0,7); ctx.fill(); }
   ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
   const body=stoneGrad(0,0,300,open);
   if(T.kind==='bell'){
@@ -2721,7 +2760,7 @@ function drawMeadowFG(){
     const corner=Math.min(fx,VW-fx)/VW;               // 0 at corners, .5 centre
     if(hash2(i,403)<corner*1.15) continue;            // keep the centre breathing
     const baseY=VH+6-hash2(i,405)*26;
-    const hgt=(46+hash2(i,407)*96)*(1.25-corner*0.7);
+    const hgt=(32+hash2(i,407)*66)*(1.25-corner*0.7); // fringe, never a wall over the road
     const lean=(hash2(i,409)-0.5)*34+Math.sin(animT*1.3+i)*3;
     const dark=hash2(i,411)>0.42;
     ctx.strokeStyle=dark?'rgba(10,34,30,0.88)':'rgba(26,66,48,0.85)';
@@ -2782,44 +2821,170 @@ function drawFocalGrade(){
 }
 
 /* ---- world render ---- */
-function drawRoute(){
+/* ---- chase-camera ground: the route is a road the camera stands on ----
+   A tapered stone causeway runs from the bottom foreground, under the
+   captain's feet, to the temple gate vanishing point; slab joints and
+   lamp rows shrink with distance. At the fork the other two prices are
+   visible ways too: a wading pool-chain west, a buoyed channel east. */
+function quadPt(a,c,b,t){ const u=1-t;
+  return [u*u*a[0]+2*u*t*c[0]+t*t*b[0], u*u*a[1]+2*u*t*c[1]+t*t*b[1]]; }
+function ribbon(pts,widths,fill){
+  const L=[],R=[];
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i], q=pts[Math.min(i+1,pts.length-1)], o=pts[Math.max(i-1,0)];
+    let dx=q[0]-o[0], dy=q[1]-o[1]; const m=Math.hypot(dx,dy)||1; dx/=m; dy/=m;
+    const hw=widths[i]/2;
+    L.push([p[0]-dy*hw,p[1]+dx*hw]); R.push([p[0]+dy*hw,p[1]-dx*hw]);
+  }
+  ctx.fillStyle=fill; ctx.beginPath();
+  L.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
+  R.reverse().forEach(p=>ctx.lineTo(p[0],p[1]));
+  ctx.closePath(); ctx.fill();
+  return {L,R:R.reverse()};
+}
+function routeGeom(){
   const ob=S.objective(st); const [x1,y1]=w2s(st.x,st.y), [x2,y2]=w2s(ob.x,ob.y);
-  const mx=(x1+x2)/2+(y2-y1)*0.14, my=(y1+y2)/2-Math.abs(x2-x1)*0.1-26;
-  /* the causeway is a built road in the world, not only a dotted line:
-     worn stepping stones + tide-marker posts with small lamps follow the
-     route curve where the reef is bared, so the fork's three prices are
-     three visible ways across real ground */
-  if(!st.mounted && S.waterLevel(st.time)<0.2){
-    /* the causeway BED first: one continuous worn-stone band (dark wet
-       edge, pale trodden centre) sweeping from the captain's feet to
-       the temple gate — the eye must travel the route before it ever
-       finds the hero. Stones and lamps sit ON this band. */
-    for(const [bw,bc] of [[34,'rgba(38,48,48,0.55)'],[24,'rgba(96,104,94,0.62)'],[13,'rgba(168,172,152,0.55)']]){
-      ctx.strokeStyle=bc; ctx.lineWidth=bw; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(x1,y1+2); ctx.quadraticCurveTo(mx,my+8,x2,y2-4); ctx.stroke(); }
-    for(let i=1;i<20;i++){ const tt=i/20;
-      const qx=lerp(lerp(x1,mx,tt),lerp(mx,x2,tt),tt);
-      const qy=lerp(lerp(y1-4,my,tt),lerp(my,y2-8,tt),tt);
-      if(qy<176||qy>VH-176) continue;
-      const sw=13+hash2(i,503)*11, jx2=(hash2(i,511)-0.5)*20, jy2=(hash2(i,513)-0.5)*8;
-      ctx.fillStyle='rgba(104,110,102,0.92)'; ctx.beginPath();
-      ctx.ellipse(qx+jx2,qy+5+jy2,sw,sw*0.34,hash2(i,509)*0.5-0.25,0,7); ctx.fill();
-      ctx.fillStyle='rgba(172,180,168,0.62)'; ctx.beginPath();
-      ctx.ellipse(qx+jx2-2,qy+2+jy2,sw*0.7,sw*0.2,-0.12,0,7); ctx.fill();
-      ctx.strokeStyle='rgba(30,44,46,0.55)'; ctx.lineWidth=1.6; ctx.beginPath();
-      ctx.ellipse(qx+jx2,qy+5+jy2,sw,sw*0.34,0,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
-      if(i%4===0){ // tide-marker post + lamp, alternating sides of the stones
-        const side=i%6===0?1:-1, px2=qx+side*(sw+9), py2=qy+3;
-        ctx.strokeStyle='#2c2114'; ctx.lineWidth=4; ctx.lineCap='round';
-        ctx.beginPath(); ctx.moveTo(px2,py2+8); ctx.lineTo(px2+side*2,py2-30); ctx.stroke();
-        const lg=ctx.createRadialGradient(px2+side*2,py2-36,1,px2+side*2,py2-36,24);
-        lg.addColorStop(0,'rgba(255,214,140,0.85)'); lg.addColorStop(1,'rgba(255,190,96,0)');
-        ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(px2+side*2,py2-36,24,0,7); ctx.fill();
-        ctx.fillStyle='#241a10'; ctx.fillRect(px2+side*2-5,py2-43,10,14);
-        ctx.fillStyle='#ffd98a'; ctx.fillRect(px2+side*2-3,py2-40,6,8);
-      }
+  const fx=clamp(x1+(x1-x2)*0.55,40,VW-40), fy=VH+46;
+  return {ob,x1,y1,x2,y2,fx,fy,
+    cx:x1+(x2-x1)*0.16, cy:y1+(y2-y1)*0.16-8,
+    mx:(x1+x2)/2+(y2-y1)*0.14, my:(y1+y2)/2-Math.abs(x2-x1)*0.1-26};
+}
+function lampPost(px,py,h,glow){
+  ctx.strokeStyle='#241a10'; ctx.lineWidth=Math.max(2,h*0.07); ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py-h); ctx.stroke();
+  const lg=ctx.createRadialGradient(px,py-h-4,1,px,py-h-4,h*0.85);
+  lg.addColorStop(0,'rgba(255,218,145,'+glow+')'); lg.addColorStop(1,'rgba(255,190,96,0)');
+  ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(px,py-h-4,h*0.85,0,7); ctx.fill();
+  ctx.fillStyle='#1c140c'; ctx.fillRect(px-h*0.11,py-h-h*0.20,h*0.22,h*0.30);
+  ctx.fillStyle='#ffd98a'; ctx.fillRect(px-h*0.065,py-h-h*0.14,h*0.13,h*0.18);
+}
+/* permanence in the world: a repaid temple keeps a paved, lamp-lit
+   causeway to the fishing village, and people walk it — the +30
+   dawn-min credit is a road that stays open, not a HUD counter */
+let paidRoadTagPt=null;
+function drawPaidRoads(){
+  let tagPt=null, tagD=1e9; paidRoadTagPt=null;
+  for(const T of S.TEMPLES){
+    if(st.relics[T.id].state!=='returned') continue;
+    const [tx,ty]=w2s(T.x,T.y);
+    if(tx<-420||tx>VW+420||ty<-260||ty>VH+320) continue;
+    const vx=1180, vy=3180, vd=dist(T.x,T.y,vx,vy)||1;
+    const ux=(vx-T.x)/vd, uy=(vy-T.y)/vd, LEN=1850, pts=[], widths=[];
+    for(let i=0;i<=14;i++){ const t=i/14, bend=Math.sin(t*Math.PI)*130;
+      const wx=T.x+ux*LEN*t-uy*bend, wy=T.y+uy*LEN*t+ux*bend;
+      const [sx,sy]=w2s(wx,wy); pts.push([sx,sy]);
+      widths.push(15+clamp((sy-280)/520,0,1)*62); }
+    ribbon(pts,widths.map(w=>w*1.26),'rgba(38,34,26,0.78)');
+    ribbon(pts,widths,'rgba(186,176,146,0.94)'); // pale paved stone: the road that stays open
+    ribbon(pts,widths.map(w=>w*0.52),'rgba(228,220,192,0.85)');
+    { const p=pts[11], dd=dist(st.x,st.y,T.x,T.y);
+      if(dd<tagD&&p[0]>-60&&p[0]<VW+60&&p[1]>180&&p[1]<VH-60){ tagD=dd; tagPt=p; } }
+    ctx.strokeStyle='rgba(52,58,54,0.65)'; ctx.lineWidth=2;
+    for(let i=1;i<14;i++){ const p=pts[i], q=pts[i+1], o=pts[i-1];
+      let dx=q[0]-o[0], dy=q[1]-o[1]; const m=Math.hypot(dx,dy)||1; dx/=m; dy/=m;
+      const hw=widths[i]/2;
+      ctx.beginPath(); ctx.moveTo(p[0]-dy*hw,p[1]+dx*hw);
+      ctx.lineTo(p[0]+dy*hw,p[1]-dx*hw); ctx.stroke();
+      if(i%2===0){ const side=(i/2)%2?1:-1, h=18+clamp((p[1]-280)/520,0,1)*46;
+        lampPost(p[0]+dy*hw*side*1.15,p[1]-dx*hw*side*1.15+4,h,0.95); } }
+    for(const t of [0.52,0.92]){ // villagers using the paid road, lantern in hand
+      const i=Math.round(t*14), p=pts[i], h=15+clamp((p[1]-280)/520,0,1)*30;
+      const bob=Math.sin(animT*3.2+t*40)*1.6;
+      ctx.fillStyle='rgba(92,74,58,0.97)'; ctx.beginPath(); // pale oilskin: reads against storm water
+      ctx.moveTo(p[0]-h*0.30,p[1]); ctx.quadraticCurveTo(p[0]-h*0.26,p[1]-h*0.72+bob,p[0],p[1]-h*0.78+bob);
+      ctx.quadraticCurveTo(p[0]+h*0.26,p[1]-h*0.72+bob,p[0]+h*0.30,p[1]); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#c8a888'; ctx.beginPath(); ctx.arc(p[0],p[1]-h*0.88+bob,h*0.16,0,7); ctx.fill();
+      const lg=ctx.createRadialGradient(p[0]+h*0.42,p[1]-h*0.42,1,p[0]+h*0.42,p[1]-h*0.42,h*0.8);
+      lg.addColorStop(0,'rgba(255,220,150,0.9)'); lg.addColorStop(1,'rgba(255,200,110,0)');
+      ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(p[0]+h*0.42,p[1]-h*0.42,h*0.8,0,7); ctx.fill();
+      ctx.fillStyle='#ffd98a'; ctx.fillRect(p[0]+h*0.42-2.4,p[1]-h*0.42-3,4.8,6);
     }
   }
+  paidRoadTagPt=tagPt; // poster drawn after the cast, so no lamp post eats its text
+}
+function drawPaidRoadTag(){
+  const tagPt=paidRoadTagPt;
+  if(!tagPt||st.returned<=0) return;
+  const label='PAID ROAD LIT · +'+(st.returned*30)+' dawn-min ('+st.returned+'×30)';
+  ctx.font='800 15px system-ui,sans-serif';
+  const tw=ctx.measureText(label).width+28;
+  const tx=clamp(tagPt[0]-tw/2,12,VW-tw-12), ty=clamp(tagPt[1]+16,150,VH-170);
+  panel(tx,ty,tw,36,0.94);
+  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(tx,ty,tw,36,12); ctx.stroke();
+  text(label,tx+tw/2,ty+24,15,'#ffe2a0','center','800','system-ui,sans-serif');
+}
+function drawGroundRoutes(){
+  drawPaidRoads();
+  if(st.mounted || S.waterLevel(st.time)>=0.2) return;
+  const G=routeGeom(), {x1,y1,x2,y2}=G;
+  const neFork=x2>x1+60&&y2<y1-30; // branch ribbons only where they read as a fork
+  if(neFork){
+    const branchLine=(A,C,B,glow,dash)=>{
+      ctx.lineCap='round';
+      ctx.strokeStyle=glow; ctx.lineWidth=11;
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.quadraticCurveTo(C[0],C[1],B[0],B[1]); ctx.stroke();
+      ctx.strokeStyle=dash; ctx.lineWidth=3.2; ctx.setLineDash([9,8]);
+      ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.quadraticCurveTo(C[0],C[1],B[0],B[1]); ctx.stroke();
+      ctx.setLineDash([]); };
+    // WADE: pool-chain west through the bared reef shallows
+    const wA=[x1-16,y1+2], wC=[x1-170,y1-40], wB=[x1-252,y1-146];
+    const wPts=[],wW=[];
+    for(let i=0;i<=10;i++){ const t=i/10; wPts.push(quadPt(wA,wC,wB,t)); wW.push(lerp(38,17,t)); }
+    ribbon(wPts,wW,'rgba(64,150,152,0.42)');
+    branchLine(wA,wC,wB,'rgba(120,220,214,0.30)','rgba(190,250,242,0.92)');
+    for(let i=1;i<10;i+=2){ const p=wPts[i];
+      ctx.fillStyle='rgba(150,226,220,0.55)'; ctx.beginPath();
+      ctx.ellipse(p[0],p[1],17-i*0.8,5.4,0.2,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(244,254,250,0.85)'; ctx.lineWidth=2.2;
+      ctx.beginPath(); ctx.ellipse(p[0],p[1]-1,15-i*0.7,4.6,0.2,Math.PI*1.05,Math.PI*1.9); ctx.stroke();
+      ctx.fillStyle='rgba(104,110,102,0.9)'; ctx.beginPath();
+      ctx.ellipse(p[0]+15,p[1]+6,8,3.4,0.3,0,7); ctx.fill(); }
+    // SAIL: buoyed deep channel east, out past the harbour shore to open sea
+    const sA=[x1+18,y1+8], sC=[x1+340,y1+74], sB=[x1+652,y1-122];
+    const sPts=[],sW=[];
+    for(let i=0;i<=12;i++){ const t=i/12; sPts.push(quadPt(sA,sC,sB,t)); sW.push(lerp(48,30,t)); }
+    ribbon(sPts,sW,'rgba(8,52,84,0.50)');
+    branchLine(sA,sC,sB,'rgba(70,160,200,0.28)','rgba(150,220,240,0.90)');
+    for(let i=2;i<12;i+=2){ const p=sPts[i], bob=Math.sin(animT*1.8+i*1.7)*2.4;
+      const lg=ctx.createRadialGradient(p[0],p[1]-13+bob,1,p[0],p[1]-13+bob,16);
+      lg.addColorStop(0,'rgba(255,220,150,0.8)'); lg.addColorStop(1,'rgba(255,200,110,0)');
+      ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(p[0],p[1]-13+bob,16,0,7); ctx.fill();
+      ctx.fillStyle='#9a4430'; ctx.beginPath();
+      ctx.moveTo(p[0]-8,p[1]+bob); ctx.lineTo(p[0]+8,p[1]+bob);
+      ctx.lineTo(p[0]+3.4,p[1]-10+bob); ctx.lineTo(p[0]-3.4,p[1]-10+bob); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(p[0],p[1]-14+bob,3.2,0,7); ctx.fill(); }
+  }
+  /* SPRINT causeway: foreground slabs under the camera converging on
+     the gate — the vanishing road owns the lower two-thirds */
+  const A=[G.fx,G.fy], C=[G.cx,G.cy], B=[x2,y2-4], pts=[], widths=[];
+  for(let i=0;i<=16;i++){ const t=i/16; pts.push(quadPt(A,C,B,t));
+    widths.push(lerp(158,15,Math.pow(t,0.82))); }
+  ribbon(pts,widths.map(w=>w*1.16),'rgba(34,44,44,0.60)');
+  ribbon(pts,widths,'rgba(108,114,100,0.88)');
+  ribbon(pts,widths.map(w=>w*0.58),'rgba(166,168,146,0.66)');
+  ctx.strokeStyle='rgba(46,56,52,0.48)';
+  for(let i=1;i<16;i++){ const p=pts[i], q=pts[i+1], o=pts[i-1];
+    let dx=q[0]-o[0], dy=q[1]-o[1]; const m=Math.hypot(dx,dy)||1; dx/=m; dy/=m;
+    const hw=widths[i]/2; ctx.lineWidth=lerp(3.2,1.2,i/16);
+    ctx.beginPath(); ctx.moveTo(p[0]-dy*hw,p[1]+dx*hw);
+    ctx.lineTo(p[0]+dy*hw,p[1]-dx*hw); ctx.stroke();
+    // worn centre stones catching dawn
+    ctx.fillStyle='rgba(214,216,196,0.5)'; ctx.beginPath();
+    ctx.ellipse(p[0]+(hash2(i,503)-0.5)*widths[i]*0.4,p[1]+3,
+      widths[i]*0.16,widths[i]*0.05,0.15,0,7); ctx.fill();
+    if(i%3===0&&i<15){ const side=(i/3)%2?1:-1;
+      const h=lerp(72,20,i/16);
+      lampPost(p[0]+dy*hw*side*1.12,p[1]-dx*hw*side*1.12+5,h,0.75); } }
+}
+function priceTag(x,y,key,price,color){
+  const w=98,h=46; x=clamp(x,10,VW-w-10); y=clamp(y,150,VH-h-118);
+  panel(x,y,w,h,0.92);
+  ctx.strokeStyle=color; ctx.lineWidth=2.4; rr(x,y,w,h,12); ctx.stroke();
+  text(key+'  −'+price,x+w/2,y+27,25,'#ffd682','center','800','system-ui,sans-serif');
+  text('dawn-min',x+w/2,y+41,10.5,'#a8c8cc','center','700','system-ui,sans-serif');
+}
+function drawRoute(){
+  const G=routeGeom(), {x1,y1,x2,y2,mx,my}=G;
   ctx.save();
   ctx.strokeStyle='rgba(255,214,130,0.20)'; ctx.lineWidth=5; ctx.setLineDash([2,17]); ctx.lineCap='round';
   ctx.beginPath(); ctx.moveTo(x1,y1-6); ctx.quadraticCurveTo(mx,my,x2,y2-10); ctx.stroke();
@@ -2833,10 +2998,19 @@ function drawRoute(){
   ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x2,y2-26,54,0,7); ctx.fill();
   ctx.fillStyle='#ffd682'; ctx.beginPath();
   ctx.moveTo(x2,y2-52); ctx.lineTo(x2+9,y2-30); ctx.lineTo(x2,y2-14); ctx.lineTo(x2-9,y2-30); ctx.closePath(); ctx.fill();
-  // distance tag at route midpoint
-  const d=Math.round(dist(st.x,st.y,ob.x,ob.y));
-  if(d<430||SHOT){ ctx.restore(); return; }
-  const label=(ob.temple?ob.temple.short:'RELIC')+' · '+d+'m';
+  ctx.restore();
+  /* fork prices posted IN the world at each branch, poster numerals:
+     sprint on the causeway, wade at the pool-chain, sail at the buoys */
+  const d=Math.round(dist(st.x,st.y,G.ob.x,G.ob.y));
+  if(!st.mounted && S.waterLevel(st.time)<0.2 && x2>x1+60 && y2<y1-30 && d>430){
+    const opts=currentFork();
+    priceTag(x1+118,y1-26,'1',opts[0].dawn,'#ffd682');
+    priceTag(x1-296,y1-220,'2',opts[1].dawn,'#9fe8df');
+    priceTag(x1+542,y1-232,'3',opts[2].dawn,'#7fd4de');
+  }
+  if(d<430||SHOT){ return; }
+  ctx.save();
+  const label=(G.ob.temple?G.ob.temple.short:'RELIC')+' · '+d+'m';
   ctx.font='700 15px system-ui,sans-serif'; const tw=ctx.measureText(label).width+22;
   const tx=clamp(mx-tw/2,14,VW-tw-14), ty=clamp(my-44,128,VH-210);
   panel(tx,ty,tw,30,0.92); text(label,tx+tw/2,ty+20,15,'#ffe2a0','center','700','system-ui,sans-serif');
@@ -3187,7 +3361,7 @@ function drawTempleInterior(){
   ctx.fillStyle=vg; ctx.fillRect(0,0,VW,VH);
 }
 function drawWorld(){
-  drawSky(); drawTerrain();
+  drawSky(); drawTerrain(); drawHorizonIsles();
   const w=S.waterLevel(st.time);
   const ents=[];
   const inView=(x,y,m)=>{ const [sx,sy]=w2s(x,y); return sx>-m&&sx<VW+m&&sy>90&&sy<VH+m; };
@@ -3221,7 +3395,11 @@ function drawWorld(){
     return {s:(0.86+cam.zoom*0.60)*clamp(1.18-d/3000,0.45,1.12), a:clamp(1.14-d/3400,0.55,1)}; };
   for(const T of S.TEMPLES) if(inView(T.x,T.y,340))
     ents.push({y:T.y,f:()=>{const [x,y]=w2s(T.x,T.y),q=lmScale(T);
-      ctx.globalAlpha=q.a; drawTemple(T,x,y,q.s); ctx.globalAlpha=1;}});
+      /* a temple whose base sits behind the Warden's brig fades into the
+         storm instead of poking an arch out from under his hull */
+      const [wx,wy]=w2s(st.warden.x,st.warden.y);
+      const occluded=st.warden.draining&&Math.abs(x-wx)<270&&y>wy-170;
+      ctx.globalAlpha=q.a*(occluded?0.10:1); drawTemple(T,x,y,q.s); ctx.globalAlpha=1;}});
   for(const P of S.PLACES) if(inView(P.x,P.y,380))
     ents.push({y:P.y,f:()=>{const [x,y]=w2s(P.x,P.y),q=lmScale(P);
       /* named places are world masses, but a place south of the captain
@@ -3252,23 +3430,24 @@ function drawWorld(){
     if(st.mounted){
       drawBoat(x,y+16,338+cam.zoom*90,st.dir,{fullSail:st.fullSail,lantern:st.lantern});
       /* OPEN-WORLD focal law: sea/boat/sail/Warden/landmark are the focal
-         masses; the captain rides small (118px = 14.8% of frame height),
+         masses; the captain rides small (76px = 9.5% of frame height),
          silhouette + lantern only, guiding the eye out to the world */
-      drawGhost(x-st.dir*72,y-22,84,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
+      drawGhost(x-st.dir*72,y-22,76,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
     } else {
-      // afoot: 116px = 14.5% of frame height — a guide inside the world,
-      // never its subject (user 01:43: hero bự làm gì)
-      drawGhost(x,y,116,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
+      // afoot: 80px = 10% of frame height, foreground guide on the road —
+      // the vanishing causeway and temples own the frame, never the hero
+      drawGhost(x,y,80,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving});
     }
   }});
+  drawGroundRoutes(); // roads lie on the ground: cast and hulls occlude them
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
-  drawRoute();
+  drawRoute(); drawPaidRoadTag();
   // landmark name labels (nearest few, never under the right ledger panel)
   const labelled=S.LANDMARKS.map(L=>({L,d:dist(st.x,st.y,L.x,L.y)})).sort((a,b)=>a.d-b.d).slice(0,4);
   const obL=S.objective(st);
   for(const {L,d} of labelled){ if(d>980) continue; const [x,y]=w2s(L.x,L.y);
     if(obL.temple===L) continue;
-    if(x<36||x>VW-36||y<120||y>VH-30) continue;
+    if(x<36||x>VW-36||y<120||y>VH-110) continue; // foreground-cropped places get no floating label
     if(SHOT==='3'&&x>820) continue;
     const hgt=(L.kind==='spire'?352:L.kind==='pillars'?322:L.kind==='lighthouse'?262:L.kind==='soulrock'?330:300)*(0.86+cam.zoom*0.60)*clamp(1.18-d/3000,0.45,1.12);
     const labelY=y-hgt-38;
@@ -3323,8 +3502,9 @@ function drawDebtHUD(){
   /* permanence poster, traceable: each repaid relic credits +30 dawn-min
      in the ledger (the 'repaid …' entry) and its temple road stays lit;
      the counter is returned×30, formula printed, never a free number */
-  text(st.returned>0?'paid road lit · +'+(st.returned*30)+' dawn-min ('+st.returned+'×30)'
-    :'six memories owed',30,56,12,st.returned>0?'#ffd682':'#a8c8cc','left','600','system-ui,sans-serif');
+  text(st.returned>0?'PAID ROAD LIT · +'+(st.returned*30)+' dawn-min ('+st.returned+'×30)'
+    :'six memories owed',30,57,st.returned>0?13.5:12,
+    st.returned>0?'#ffd682':'#a8c8cc','left',st.returned>0?'800':'600','system-ui,sans-serif');
   for(let i=0;i<6;i++){ const x=42+i*30,y=76,r=st.relics[i];
     ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.5;
     ctx.beginPath(); ctx.arc(x,y,13,0,7); ctx.stroke();
@@ -3437,28 +3617,26 @@ function currentFork(){
   return forkCache.opts;
 }
 function drawForkStrip(){
-  /* compact fork: 132px cards hug the bottom edge so the reef, route and
-     temple keep the middle of the frame; the price stays poster-size */
+  /* ONE thin strip (92px = 11.5% of frame): the vanishing road owns the
+     frame, prices stay poster-size and readable at 768 wide */
   const opts=currentFork(), ob=S.objective(st);
-  const y=VH-156, cardW=302, gap=12, x0=16;
-  ctx.save(); ctx.shadowColor='rgba(0,0,0,0.85)'; ctx.shadowBlur=6;
-  text('THE FORK — three ways to '+(ob.temple?ob.temple.short:'the relic')+', every price in dawn-minutes + oil  (1 · 2 · 3)',
-    x0+4,y-10,14.5,'#ffe2a0','left','800','system-ui,sans-serif'); ctx.restore();
+  const y=VH-104, cardW=306, gap=11, x0=16, cardH=92;
+  ctx.save(); ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=6;
+  text('THE FORK — three ways to '+(ob.temple?ob.temple.short:'the relic')+'  (1 · 2 · 3)',
+    x0+4,y-9,13.5,'#ffe2a0','left','800','system-ui,sans-serif'); ctx.restore();
   const cheapest=Math.min(...opts.map(o=>o.dawn));
   opts.forEach((o,i)=>{
-    const x=x0+i*(cardW+gap); panel(x,y,cardW,140,0.92);
-    if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; rr(x,y,cardW,140,12); ctx.stroke();
-      ctx.fillStyle='#9fe8df'; rr(x+cardW-104,y+110,92,21,10); ctx.fill();
-      text('CHEAPEST',x+cardW-58,y+125,12,'#0a2a30','center','800','system-ui,sans-serif'); }
-    text((i+1)+'  '+o.label,x+16,y+30,16,'#ffffff','left','800','system-ui,sans-serif');
-    ctx.font='500 12.5px system-ui,sans-serif';
-    text(o.verb,x+16,y+51,ctx.measureText(o.verb).width>cardW-32?11:12.5,'#a8c8cc','left','500','system-ui,sans-serif');
-    text('−'+o.dawn,x+16,y+102,42,'#ffd682','left','800','system-ui,sans-serif');
-    ctx.font='800 42px system-ui,sans-serif';
-    text('dawn-min',x+24+ctx.measureText('−'+o.dawn).width,y+102,14,'#c8a86a','left','700','system-ui,sans-serif');
-    text('−'+o.oil.toFixed(1)+' oil',x+cardW-16,y+102,19,'#ffb84d','right','800','system-ui,sans-serif');
-    text(o.formula,x+16,y+126,12.5,'rgba(168,200,204,0.95)','left','500','system-ui,sans-serif');
-    hitRegions.push({x,y,w:cardW,h:140,fn:()=>chooseFork(i)});
+    const x=x0+i*(cardW+gap); panel(x,y,cardW,cardH,0.92);
+    if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; rr(x,y,cardW,cardH,12); ctx.stroke();
+      ctx.fillStyle='#9fe8df'; rr(x+cardW-96,y+8,84,19,9); ctx.fill();
+      text('CHEAPEST',x+cardW-54,y+21.5,11,'#0a2a30','center','800','system-ui,sans-serif'); }
+    text((i+1)+'  '+o.label,x+14,y+24,14,'#ffffff','left','800','system-ui,sans-serif');
+    text('−'+o.dawn,x+14,y+68,40,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.font='800 40px system-ui,sans-serif';
+    text('dawn-min',x+22+ctx.measureText('−'+o.dawn).width,y+68,13.5,'#c8a86a','left','700','system-ui,sans-serif');
+    text('−'+o.oil.toFixed(1)+' oil',x+cardW-14,y+68,20,'#ffb84d','right','800','system-ui,sans-serif');
+    text(o.formula,x+14,y+85,11.5,'rgba(168,200,204,0.95)','left','500','system-ui,sans-serif');
+    hitRegions.push({x,y,w:cardW,h:cardH,fn:()=>chooseFork(i)});
   });
 }
 /* ---- UI module: debt ledger + the next leg's fork ----
@@ -3716,8 +3894,8 @@ function drawChartScreen(){
   S.world.isles.forEach((s,idx)=>{
     const seen=dist(s.x,s.y,st.x,st.y)<revealR+S.discovery(st).charted*95||st.visited.has(s.name)||SHOT==='4';
     const cx=X(s.x), cy=Y(s.y), rx=s.rx*sc*0.62, ry=s.ry*sc*0.62;
-    islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,1.22);                    // reef halo
-    ctx.fillStyle=seen?'rgba(168,196,178,0.40)':'rgba(90,120,118,0.22)'; ctx.fill();
+    islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,1.13);                    // reef halo, tight: isles, not blobs
+    ctx.fillStyle=seen?'rgba(168,196,178,0.20)':'rgba(90,120,118,0.12)'; ctx.fill();
     islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,1.0);                     // sand rim
     ctx.fillStyle=seen?'#c9ae76':'rgba(110,124,110,0.5)'; ctx.fill();
     islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,0.86);                    // heart: each isle its own country
@@ -3880,7 +4058,7 @@ function drawChartScreen(){
   ctx.restore();
   /* codex: 54 pictured, 6 x 9, poster price in every cell */
   const cx0=598, cy0=86, cw=(VW-cx0-22)/6, chh=62;
-  text('CODEX OF THE DEBT — 54 pictured',cx0+2,cy0-26,19,'#2e2110','left','700');
+  text('CODEX OF THE DEBT — 54 pictured · price −dawn-min + oil',cx0+2,cy0-26,19,'#2e2110','left','700');
   const fxNow=S.codexEffects(st.codexOwned);
   text('18 fragments · 18 offerings · 18 fittings — owned effects live: reach +'+fxNow.lanternReachPct+
     '% · windows +'+fxNow.windowSec+'s · sail +'+fxNow.sailPct+'% · burn −'+fxNow.oilBurnPct+'%',
@@ -3898,23 +4076,26 @@ function drawChartScreen(){
     ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+22,y+38,15,4.5,0,0,7); ctx.fill(); // medallion cast shadow
     ctx.strokeStyle=owned?'rgba(255,214,130,0.95)':'rgba(196,172,116,0.42)'; ctx.lineWidth=owned?2:1.1;
     rr(x+2,y+2,cw-4,chh-4,8); ctx.stroke();
-    drawCodexIcon(e,x+22,y+21,1.08,owned);
+    drawCodexIcon(e,x+21,y+20,0.98,owned);
     const short=e.name.replace(' Fragment','').replace(' Offering','');
-    /* name readable at 768: 12.5px, shrunk only for a single long word,
-       never truncated — price below stays the thumb25 headline */
-    let nameSize=13.5; ctx.font='700 '+nameSize+'px system-ui,sans-serif';
+    /* name is the footnote, price is the headline: 12px name shrunk only
+       for a single long word, never truncated */
+    let nameSize=12; ctx.font='700 '+nameSize+'px system-ui,sans-serif';
     while(short.split(' ').some(wd=>ctx.measureText(wd).width>cw-52)&&nameSize>9.5){
       nameSize-=0.5; ctx.font='700 '+nameSize+'px system-ui,sans-serif'; }
-    ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
+    ctx.fillStyle=owned?'rgba(255,233,189,0.92)':'rgba(238,244,242,0.88)'; ctx.textAlign='left';
     const words=short.split(' '); let l1='',l2='';
     for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-50)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
-    ctx.fillText(l1,x+44,y+17); if(l2)ctx.fillText(l2,x+44,y+31);
-    /* poster price: dawn-minutes at 23px is the cell's headline, oil is
-       the footnote — the number must survive thumb25, the name need not */
-    text('−'+e.dawn+'m',x+8,y+57,25,'#ffd682','left','800','system-ui,sans-serif');
-    ctx.font='800 25px system-ui,sans-serif';
-    const pw=ctx.measureText('−'+e.dawn+'m').width;
-    text(e.oil+' oil',x+12+pw,y+57,12.5,'#ffb84d','left','800','system-ui,sans-serif');
+    ctx.fillText(l1,x+42,y+16); if(l2)ctx.fillText(l2,x+42,y+29);
+    /* poster price: dawn-minutes at 29px on a dark price band is the
+       cell's headline, oil right-aligned at 14.5 — both survive thumb25 */
+    ctx.fillStyle='rgba(6,18,28,0.55)'; rr(x+4,y+35,cw-8,23,6); ctx.fill();
+    text('−'+e.dawn+'m',x+9,y+55,27,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.fillStyle='#ffb84d'; ctx.beginPath(); // oil droplet + number, no word to collide with the price
+    ctx.moveTo(x+cw-36,y+42); ctx.quadraticCurveTo(x+cw-30,y+50,x+cw-30,y+53);
+    ctx.quadraticCurveTo(x+cw-30,y+57,x+cw-34,y+57); ctx.quadraticCurveTo(x+cw-38,y+57,x+cw-38,y+53);
+    ctx.quadraticCurveTo(x+cw-38,y+50,x+cw-36,y+42); ctx.fill();
+    text(e.oil+'',x+cw-8,y+55,15,'#ffb84d','right','800','system-ui,sans-serif');
     if(owned) text('✓',x+cw-11,y+17,13,'#9fe8df','center','800','system-ui,sans-serif');
   });
   const c=S.claimed(), sy=cy0+9*chh+16;
@@ -4184,7 +4365,7 @@ cv.addEventListener('pointerdown',e=>{
   for(const h of hitRegions) if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){ h.fn(); return; }
   if(st.mode==='title'){ newGame(); return; }
   if(st.mode==='play'){ // mark a course: fork re-prices to the clicked water
-    const wx=cam.x+(x-cam.ox)/cam.zoom, wy=cam.y+(y-cam.oy)/(cam.zoom*0.62);
+    const wx=cam.x+(x-cam.ox)/cam.zoom, wy=cam.y+(y-cam.oy)/(cam.zoom*(cam.vs||0.62));
     st.target={x:clamp(wx,60,S.WORLD-60),y:clamp(wy,60,S.WORLD-60)};
     toast('Course marked '+Math.round(dist(st.x,st.y,wx,wy))+'m — fork prices follow the gold route to your debt',3.5); }
 });
@@ -4244,7 +4425,9 @@ function update(dt){
   for(const L of S.LANDMARKS) if(dist(st.x,st.y,L.x,L.y)<330&&!st.visited.has(L.name)){
     st.visited.add(L.name); toast(L.name+' — charted',4); }
   cam.x=lerp(cam.x,st.x,0.08); cam.y=lerp(cam.y,st.y,0.08);
-  cam.zoom=lerp(cam.zoom,st.mounted?0.44:0.46,0.04); cam.ox=VW/2-90; cam.oy=VH*0.60; // world-first camera: hero low-left, archipelago fills the frame
+  cam.zoom=lerp(cam.zoom,st.mounted?0.40:0.42,0.04);
+  cam.vs=lerp(cam.vs||0.62,st.mounted?0.74:0.92,0.04); // chase tilt: ground lays out to the horizon
+  cam.ox=VW/2-110; cam.oy=VH*0.64; // world-first camera: hero low-left, archipelago fills the frame
 }
 /* ---- render dispatch ---- */
 function render(){
@@ -4277,12 +4460,12 @@ function stageShot(n){
     st.ledger=[{label:'pry the hold hatch at low water',dawn:0,oil:14},
                {label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
                {label:'sail the long channel',dawn:-41,oil:-5.1}];
-    /* world-first staging (parent eye 25/12): captain 150px at 28% width,
-       off-centre and below the route's eye-line; the stone causeway runs
-       unobstructed NE to Bell Temple, Dead Lighthouse beyond it, Twin
-       Pillars astern, Great Wreck a mid-ground hull at the left edge —
-       no foreground sail triangle, no stacked boats swallowing the reef */
-    cam={x:2120,y:1160,zoom:0.23,ox:472,oy:512}; // archipelago fills frame: dome/pillars west, temple+lighthouse centre, harbour isle+reef east
+    /* CHASE staging: low camera behind the captain on the causeway —
+       vertical stretch (vs 1.05) lays the reef out foreground-to-horizon,
+       hero 80px (10%) low-left, the tapered road vanishing NE to Bell
+       Temple, Twin Pillars mid-ground, dome foreground-left, lighthouse
+       and harbour shore layered east in haze */
+    cam={x:2120,y:1160,zoom:0.31,ox:410,oy:648,vs:1.05};
     toast('',0);
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
     st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
@@ -4295,8 +4478,8 @@ function stageShot(n){
        both boats, their bases above the foreground brig's deck line —
        a distant shore behind the sail, no house on either deck. */
     st.x=2641; st.y=1341; st.boatX=2641; st.boatY=1341; st.carrying=3; st.relics[3].state='carried';
-    st.returned=1; st.relics[1].state='returned';
-    st.warden.x=4100; st.warden.y=1820; st.warden.draining=true; st.warden.chasing=true;
+    st.returned=1; st.relics[0].state='returned'; // Bell Temple paid (ledger below): its lit road runs through this frame
+    st.warden.x=4260; st.warden.y=1910; st.warden.draining=true; st.warden.chasing=true; // brig clear east: Returning Arch fades behind him, no arch under the hull
     st.ledger=[{label:'wade the reef now',dawn:-34,oil:-9.4},{label:'wait for the ebb',dawn:-58,oil:-3.2},
                {label:'repaid The Tolling Name at BELL TEMPLE',dawn:30,oil:4}];
     cam={x:2641,y:1341,zoom:0.32,ox:330,oy:555}; // storm channel: hero west, harbour shore mid-gap, slate brig focal east
