@@ -3336,9 +3336,36 @@ function drawTemple(T,x,y,scale){
       ctx.moveTo(dx-11,-34); ctx.lineTo(dx-11,-84); ctx.quadraticCurveTo(dx,-98,dx+11,-84); ctx.lineTo(dx+11,-34); ctx.closePath(); ctx.fill(); }
     gateGlow(0,0,54,112,open,2);
   } else if(T.kind==='pillars'){
+    /* round 33: dawn stands EAST, so the ruin is modelled from
+       the east — each shaft a curved cylinder plane, warm-lit
+       on its east face falling through mid stone to a cool
+       west shade (the old gradient lit the west, against the
+       dawn), capitals and the broken entablature cast their
+       shadows down the stone, moss and damp darken both feet,
+       and the two columns throw long shadows west across the
+       grass and pool. Mean shaft value is held near the old
+       grey (dark west pays for bright east, MAD 1v2 watched);
+       tower, stall and every label draw after / stand clear */
+    for(const dx of [-56,56]){ // long west cast shadows, feathered in three layers
+      for(const [sa,sw2,slen] of [[0.12,52,184],[0.16,38,164],[0.20,24,142]]){
+        ctx.fillStyle='rgba(10,22,20,'+sa+')'; ctx.beginPath();
+        ctx.moveTo(dx-16,-4); ctx.lineTo(dx+18,-4);
+        ctx.lineTo(dx-slen+sw2*0.4,38); ctx.quadraticCurveTo(dx-slen,48,dx-slen-sw2*0.3,34);
+        ctx.closePath(); ctx.fill(); } }
     for(const dx of [-56,56]){ const pg=ctx.createLinearGradient(dx-20,0,dx+20,0);
-      pg.addColorStop(0,'#7d7a6a'); pg.addColorStop(1,'#33322c'); ctx.fillStyle=pg;
-      ctx.fillRect(dx-19,-262,38,262); ctx.fillRect(dx-26,-282,52,22); ctx.fillRect(dx-26,-16,52,16);
+      pg.addColorStop(0,'#26251f'); pg.addColorStop(0.35,'#403e35');
+      pg.addColorStop(0.68,'#76705e'); pg.addColorStop(0.9,'#a99c7e');
+      pg.addColorStop(1,'#7d7562'); ctx.fillStyle=pg;
+      ctx.fillRect(dx-19,-262,38,262);
+      const capG=ctx.createLinearGradient(dx-26,0,dx+26,0);   // capital + base take the same east light
+      capG.addColorStop(0,'#2c2b25'); capG.addColorStop(0.55,'#5c584c');
+      capG.addColorStop(0.92,'#b3a888'); capG.addColorStop(1,'#857d68');
+      ctx.fillStyle=capG;
+      ctx.fillRect(dx-26,-282,52,22); ctx.fillRect(dx-26,-16,52,16);
+      ctx.fillStyle='rgba(255,226,175,0.55)'; ctx.fillRect(dx-26,-282,52,2.6); // lit top arris
+      ctx.fillStyle='rgba(255,226,175,0.38)'; ctx.fillRect(dx-26,-16,52,2.2);  // base bevel catch
+      ctx.fillStyle='rgba(8,10,8,0.5)'; ctx.fillRect(dx-26,-262.5,52,3);       // shade under capital lip
+      ctx.fillStyle='rgba(8,10,8,0.45)'; ctx.fillRect(dx-26,-3,52,3);
       ctx.strokeStyle='rgba(35,34,30,0.6)'; ctx.lineWidth=1.4;
       for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(dx+i*11,-262); ctx.lineTo(dx+i*11,-16); ctx.stroke(); }
       ctx.strokeStyle='rgba(28,27,24,0.65)';                       // drum seams: stacked stone, not one trunk
@@ -3356,12 +3383,54 @@ function drawTemple(T,x,y,scale){
         ctx.quadraticCurveTo(vx+7,vy-16,vx-3,vy-34-hash2(i,dx+8)*26); ctx.stroke();
         ctx.fillStyle='rgba(96,140,92,0.75)'; ctx.beginPath();
         ctx.ellipse(vx+3,vy-18,4.6,2.6,0.7,0,7); ctx.fill(); }
-      hatch(dx-19,-262,38,262,26,'#2c2b26',0.38,33+dx); }
-    ctx.fillStyle=body; ctx.fillRect(-92,-306,74,26);              // entablature BROKEN in the middle:
-    ctx.fillRect(26,-306,66,26);                                   // the crossing lost its lintel to the sea
+      hatch(dx-19,-262,38,262,26,'#2c2b26',0.38,33+dx);
+      /* plane overlay over the texture: cool shade deepening
+         to the west arris, warm dawn raking the east face —
+         flutes, seams, crack and vines stay readable under it */
+      const plane33=ctx.createLinearGradient(dx-19,0,dx+19,0);
+      plane33.addColorStop(0,'rgba(10,16,18,0.42)');
+      plane33.addColorStop(0.38,'rgba(10,16,18,0.10)');
+      plane33.addColorStop(0.72,'rgba(255,214,155,0.10)');
+      plane33.addColorStop(0.92,'rgba(255,224,170,0.34)');
+      plane33.addColorStop(1,'rgba(255,224,170,0.08)');
+      ctx.fillStyle=plane33; ctx.fillRect(dx-19,-262,38,262);
+      const capSh=ctx.createLinearGradient(0,-262,0,-228);     // capital cast shadow down the shaft head
+      capSh.addColorStop(0,'rgba(8,10,8,0.46)'); capSh.addColorStop(1,'rgba(8,10,8,0)');
+      ctx.fillStyle=capSh; ctx.fillRect(dx-19,-262,38,34);
+      const moss33=ctx.createLinearGradient(0,-86,0,0);        // moss + damp wicking up both feet
+      moss33.addColorStop(0,'rgba(26,44,30,0)');
+      moss33.addColorStop(0.55,'rgba(26,48,32,0.34)');
+      moss33.addColorStop(1,'rgba(14,30,22,0.66)');
+      ctx.fillStyle=moss33; ctx.fillRect(dx-19,-86,38,86);
+      ctx.fillStyle='rgba(12,26,20,0.5)'; ctx.fillRect(dx-26,-16,52,16); // soaked base plinth
+      ctx.fillStyle='rgba(255,226,175,0.30)'; ctx.fillRect(dx+8,-16,18,2.2); // dawn still catches its east bevel
+      for(let i=0;i<7;i++){                                    // damp streaks climbing the west flutes
+        ctx.strokeStyle='rgba(18,38,28,'+(0.34+hash2(i,dx+31)*0.3)+')';
+        ctx.lineWidth=2.4+hash2(i,dx+37)*2.4; ctx.lineCap='round';
+        const mx33=dx-16+hash2(i,dx+41)*22;
+        ctx.beginPath(); ctx.moveTo(mx33,-2);
+        ctx.quadraticCurveTo(mx33+3,-34-hash2(i,dx+43)*30,mx33-2,-58-hash2(i,dx+47)*44);
+        ctx.stroke(); } }
+    const entG=ctx.createLinearGradient(-92,0,92,0);           // entablature east-lit like the shafts
+    entG.addColorStop(0,'#33322b'); entG.addColorStop(0.45,'#57544a');
+    entG.addColorStop(0.82,'#8d8471'); entG.addColorStop(1,'#a99c7e');
+    ctx.fillStyle=entG; ctx.fillRect(-92,-306,74,26);          // entablature BROKEN in the middle:
+    ctx.fillRect(26,-306,66,26);                               // the crossing lost its lintel to the sea
     ctx.beginPath(); ctx.moveTo(-18,-306); ctx.lineTo(-6,-282); ctx.lineTo(-18,-280); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(26,-306); ctx.lineTo(14,-284); ctx.lineTo(26,-280); ctx.closePath(); ctx.fill();
     hatch(-92,-306,184,26,18,'#2c2b26',0.4,34);
+    ctx.fillStyle='rgba(255,230,180,0.5)';                     // dawn line along the entablature top
+    ctx.fillRect(-92,-306,74,2.6); ctx.fillRect(26,-306,66,2.6);
+    ctx.fillStyle='rgba(8,10,8,0.55)';                         // shade under its bottom lip
+    ctx.fillRect(-92,-283,74,3); ctx.fillRect(26,-283,66,3);
+    for(const ex33 of [[-92,-18],[26,92]]){                    // cast shadow onto the capitals below
+      const entSh=ctx.createLinearGradient(0,-280,0,-262);
+      entSh.addColorStop(0,'rgba(8,10,8,0.40)'); entSh.addColorStop(1,'rgba(8,10,8,0)');
+      ctx.fillStyle=entSh; ctx.fillRect(ex33[0],-280,ex33[1]-ex33[0],18); }
+    ctx.strokeStyle='rgba(255,224,170,0.6)'; ctx.lineWidth=2;  // broken east fracture catches dawn
+    ctx.beginPath(); ctx.moveTo(26,-306); ctx.lineTo(14,-284); ctx.stroke();
+    ctx.strokeStyle='rgba(10,14,12,0.6)';                      // broken west fracture stays in shade
+    ctx.beginPath(); ctx.moveTo(-18,-306); ctx.lineTo(-6,-282); ctx.stroke();
     ctx.fillStyle='#c9a45c'; ctx.beginPath(); ctx.arc(0,-319,9,0,7); ctx.fill();
     // hanging tide-chain between the pillars, sagging to the gate
     ctx.strokeStyle='rgba(190,200,195,0.8)'; ctx.lineWidth=2.4; ctx.setLineDash([5,4]);
@@ -3450,32 +3519,54 @@ function drawPlace(P,x,y,scale){
     ctx.strokeStyle='rgba(240,250,248,0.6)'; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.ellipse(0,16,132,15,0,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
   } else if(P.kind==='lighthouse'){
+    /* round 33: the shaft stops being a bright centre stripe —
+       a curved cylinder plane, cold storm light raking the
+       EAST face (dawn in shot1, lightning-side in shot2) and
+       the west falling to shade, red bands soaked dark by the
+       storm, gallery + lamp room a silhouette with one small
+       cold glow that never competes with the sails, and the
+       tower throws its shadow west across the MG hill. Mean
+       value drops a notch (MG stays under the sails in
+       grayscale); OIL plate, sails, drain and Warden draw
+       after / stand clear of the west shadow */
+    for(const [sa,sw2,slen] of [[0.14,54,196],[0.19,40,172],[0.24,26,146]]){
+      ctx.fillStyle='rgba(4,12,20,'+sa+')'; ctx.beginPath();
+      ctx.moveTo(-18,-2); ctx.lineTo(20,-2);
+      ctx.lineTo(-slen+sw2*0.4,34); ctx.quadraticCurveTo(-slen,44,-slen-sw2*0.3,30);
+      ctx.closePath(); ctx.fill(); }
     drawRock(0,4,2.3,0.37,true);
     /* dead light as masonry: battered stone shaft, weathered rust bands
        worn thin, slit windows up the stair, gallery railing, cracked
        lamp room under a slate cap — geology and building, not stripes */
     const tg=ctx.createLinearGradient(-34,0,34,0);
-    tg.addColorStop(0,'#565e60'); tg.addColorStop(0.5,'#8b9294'); tg.addColorStop(1,'#454d4f');
+    tg.addColorStop(0,'#2e3638'); tg.addColorStop(0.38,'#454f52');
+    tg.addColorStop(0.68,'#6d7a7c'); tg.addColorStop(0.88,'#93a3a4');
+    tg.addColorStop(1,'#5d6a6c');
     ctx.fillStyle=tg; ctx.beginPath();
     ctx.moveTo(-34,0); ctx.lineTo(-21,-200); ctx.lineTo(21,-200); ctx.lineTo(34,0); ctx.closePath(); ctx.fill();
     ctx.save(); ctx.beginPath();
     ctx.moveTo(-34,0); ctx.lineTo(-21,-200); ctx.lineTo(21,-200); ctx.lineTo(34,0); ctx.closePath(); ctx.clip();
-    for(const yy of [-172,-122,-72]){                             // rust bands, chipped + streaked
+    for(const yy of [-172,-122,-72]){                             // rust bands, storm-soaked dark, chipped + streaked
       const bg2=ctx.createLinearGradient(-34,0,34,0);
-      bg2.addColorStop(0,'rgba(96,44,34,0.92)'); bg2.addColorStop(0.55,'rgba(138,66,48,0.88)');
-      bg2.addColorStop(1,'rgba(74,36,28,0.92)');
+      bg2.addColorStop(0,'rgba(52,24,20,0.95)'); bg2.addColorStop(0.55,'rgba(78,34,27,0.93)');
+      bg2.addColorStop(0.86,'rgba(102,46,36,0.92)'); bg2.addColorStop(1,'rgba(56,27,22,0.95)');
       ctx.fillStyle=bg2; ctx.fillRect(-36,yy,72,24);
-      ctx.fillStyle='rgba(196,205,200,0.5)';                      // paint worn to stone
+      ctx.fillStyle='rgba(170,182,178,0.34)';                     // paint worn to stone, dulled by rain
       for(let i=0;i<9;i++) ctx.fillRect(-30+hash2(i,yy)*56,yy+3+hash2(yy,i)*17,4+hash2(i,yy+2)*9,2.6);
-      ctx.fillStyle='rgba(80,40,30,0.4)';                         // rust weeping below the band
+      ctx.fillStyle='rgba(56,28,22,0.48)';                        // rust weeping below the band
       for(let i=0;i<6;i++){ const sx2=-26+hash2(i,yy+4)*50;
         ctx.fillRect(sx2,yy+24,3,12+hash2(yy,i+6)*22); } }
     ctx.strokeStyle='rgba(24,30,32,0.45)'; ctx.lineWidth=1.4;      // stone courses
     for(let yy=-18;yy>-200;yy-=18){ ctx.beginPath(); ctx.moveTo(-36,yy); ctx.lineTo(36,yy); ctx.stroke(); }
-    const lshade=ctx.createLinearGradient(-34,0,34,0);
-    lshade.addColorStop(0,'rgba(8,14,18,0.5)'); lshade.addColorStop(0.55,'rgba(8,14,18,0)');
-    lshade.addColorStop(1,'rgba(226,240,238,0.22)');
+    const lshade=ctx.createLinearGradient(-34,0,34,0);            // plane over stone + bands alike
+    lshade.addColorStop(0,'rgba(6,12,18,0.55)'); lshade.addColorStop(0.38,'rgba(6,12,18,0.12)');
+    lshade.addColorStop(0.72,'rgba(214,236,240,0.08)');
+    lshade.addColorStop(0.9,'rgba(214,236,240,0.30)');
+    lshade.addColorStop(1,'rgba(214,236,240,0.10)');
     ctx.fillStyle=lshade; ctx.fillRect(-36,-202,72,202);
+    const galSh=ctx.createLinearGradient(0,-202,0,-182);          // gallery cast shadow on the shaft head
+    galSh.addColorStop(0,'rgba(4,10,14,0.5)'); galSh.addColorStop(1,'rgba(4,10,14,0)');
+    ctx.fillStyle=galSh; ctx.fillRect(-36,-202,72,20);
     for(let i=0;i<18;i++){ ctx.strokeStyle='rgba(96,138,110,'+(0.14+hash2(i,41)*0.2)+')'; // algae at the base
       ctx.lineWidth=2+hash2(i,43)*3; const mx=-28+hash2(i,47)*56;
       ctx.beginPath(); ctx.moveTo(mx,-6-hash2(i,53)*54); ctx.lineTo(mx+2,-2); ctx.stroke(); }
@@ -3487,27 +3578,46 @@ function drawPlace(P,x,y,scale){
       ctx.strokeStyle='rgba(214,230,226,0.4)'; ctx.lineWidth=1.2; ctx.stroke(); }
     ctx.fillStyle='#1c2226'; ctx.fillRect(-9,-34,18,34);           // iron door at the base
     ctx.strokeStyle='rgba(200,180,140,0.55)'; ctx.lineWidth=1.6; ctx.strokeRect(-9,-34,18,34);
-    ctx.fillStyle='#2a3136'; ctx.fillRect(-30,-210,60,12);         // gallery deck
-    ctx.strokeStyle='rgba(210,228,228,0.65)'; ctx.lineWidth=1.6;   // railing posts + rail
+    const deckG=ctx.createLinearGradient(-30,0,30,0);              // gallery deck silhouette, cold east rim
+    deckG.addColorStop(0,'#141a1e'); deckG.addColorStop(0.7,'#232c30');
+    deckG.addColorStop(1,'#4a5a5e');
+    ctx.fillStyle=deckG; ctx.fillRect(-30,-210,60,12);             // gallery deck
+    ctx.fillStyle='rgba(214,236,240,0.5)'; ctx.fillRect(6,-210,24,2);
+    ctx.strokeStyle='rgba(190,212,216,0.55)'; ctx.lineWidth=1.6;   // railing posts + rail, dimmer west
     ctx.beginPath(); ctx.moveTo(-30,-226); ctx.lineTo(30,-226); ctx.stroke();
     for(let rx=-30;rx<=30;rx+=7.5){ ctx.beginPath(); ctx.moveTo(rx,-210); ctx.lineTo(rx,-226); ctx.stroke(); }
-    ctx.fillStyle='#22282b'; ctx.fillRect(-22,-244,44,36);         // dead lamp room
-    ctx.fillStyle='#0a1219'; ctx.fillRect(-16,-238,32,24);
+    ctx.strokeStyle='rgba(226,244,246,0.8)';                       // east rail catches the storm light
+    ctx.beginPath(); ctx.moveTo(8,-226); ctx.lineTo(30,-226); ctx.stroke();
+    ctx.fillStyle='#161d21'; ctx.fillRect(-22,-244,44,36);         // dead lamp room silhouette
+    const glassG=ctx.createLinearGradient(-16,0,16,0);             // glass: black west, faint cold east
+    glassG.addColorStop(0,'#060b10'); glassG.addColorStop(0.65,'#0d1a22');
+    glassG.addColorStop(1,'#24383f');
+    ctx.fillStyle=glassG; ctx.fillRect(-16,-238,32,24);
+    const coldGlow=ctx.createRadialGradient(9,-226,1,9,-226,17);   // one small cold glow, never sail-bright
+    coldGlow.addColorStop(0,'rgba(190,226,236,0.42)');
+    coldGlow.addColorStop(0.55,'rgba(150,200,216,0.16)');
+    coldGlow.addColorStop(1,'rgba(150,200,216,0)');
+    ctx.fillStyle=coldGlow; ctx.beginPath(); ctx.arc(9,-226,17,0,7); ctx.fill();
+    ctx.fillStyle='rgba(220,242,246,0.75)'; ctx.beginPath();       // dead lens glint, a point not a lamp
+    ctx.ellipse(10,-228,2.2,3.2,0.3,0,7); ctx.fill();
     ctx.strokeStyle='rgba(170,200,208,0.55)'; ctx.lineWidth=1.8;   // mullions
     for(const mx of [-16,-5.3,5.3,16]){ ctx.beginPath(); ctx.moveTo(mx,-238); ctx.lineTo(mx,-214); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(-16,-226); ctx.lineTo(16,-226); ctx.stroke();
     ctx.strokeStyle='rgba(220,238,242,0.75)'; ctx.lineWidth=1.3;   // cracked pane
     ctx.beginPath(); ctx.moveTo(-14,-237); ctx.lineTo(-2,-224); ctx.lineTo(-8,-215);
     ctx.moveTo(-2,-224); ctx.lineTo(9,-232); ctx.stroke();
-    const capG=ctx.createLinearGradient(-30,-272,30,-244);         // slate cap with tile rows
-    capG.addColorStop(0,'#46585c'); capG.addColorStop(1,'#232e32');
+    const capG=ctx.createLinearGradient(-30,-272,30,-244);         // slate cap, shade west to cold east rim
+    capG.addColorStop(0,'#1e282c'); capG.addColorStop(0.55,'#36464a');
+    capG.addColorStop(1,'#63787c');
     ctx.fillStyle=capG; ctx.beginPath();
     ctx.moveTo(-31,-244); ctx.quadraticCurveTo(-14,-268,0,-274);
     ctx.quadraticCurveTo(14,-268,31,-244); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(10,18,20,0.55)'; ctx.lineWidth=1.4;
     for(let i=1;i<4;i++){ ctx.beginPath();
       ctx.moveTo(-31+i*8,-244-i*2); ctx.quadraticCurveTo(0,-258-i*5,31-i*8,-244-i*2); ctx.stroke(); }
-    ctx.strokeStyle='rgba(226,244,240,0.7)'; ctx.lineWidth=2.2;
+    ctx.strokeStyle='rgba(226,244,240,0.75)'; ctx.lineWidth=2.2;   // east cap rim catches the light
+    ctx.beginPath(); ctx.moveTo(31,-244); ctx.quadraticCurveTo(14,-268,0,-274); ctx.stroke();
+    ctx.strokeStyle='rgba(120,150,156,0.35)'; ctx.lineWidth=1.6;   // west rim only a faint silhouette edge
     ctx.beginPath(); ctx.moveTo(-31,-244); ctx.quadraticCurveTo(-14,-268,0,-274); ctx.stroke();
     ctx.strokeStyle='#8a94a0'; ctx.lineWidth=2.4;                  // lightning rod, bent
     ctx.beginPath(); ctx.moveTo(0,-274); ctx.lineTo(3,-292); ctx.lineTo(9,-296); ctx.stroke();
@@ -7684,19 +7794,69 @@ function drawTempleInterior(){
       ctx.restore(); }
   };
   // columns receding: near pair frames the shot, far pair guards the arch
+  /* round 33: the FG columns stop being flat brown strips —
+     one modelled plane each, warm-lit on the ARCH face and
+     sinking to shade at the outer edge (dir points at the
+     arch), flutes with a lit lip on their arch side, bevelled
+     capital collar + base moulding bands in frame (the old
+     capital/base sat off-frame), a hanging-lamp light streak
+     down the inner face at each lamp's height, and the
+     column's shadow cast outward onto the wall strip beside
+     it. Warm inner faces pay 2v3 against the storm sea;
+     shadow strips stay clear of cards (end x194), ledger
+     (starts x1034), captain and altar */
   const column=(cx,w,top,base,lit)=>{
-    const g=ctx.createLinearGradient(cx-w/2,0,cx+w/2,0);
-    g.addColorStop(0,'#2c1a0a'); g.addColorStop(lit?0.72:0.3,'#7a5228');
-    g.addColorStop(1,lit?'#a87c40':'#3d2712');
+    const dir=lit?1:-1;                                            // arch side
+    const shW=lit?22:11;                                           // west strip x195..217, east x1023..1034 (ledger edge)
+    const wallSh=ctx.createLinearGradient(cx-dir*w/2,0,cx-dir*(w/2+shW),0);
+    wallSh.addColorStop(0,'rgba(18,8,2,0.44)');                   // shadow on the wall, fading outward
+    wallSh.addColorStop(0.55,'rgba(18,8,2,0.20)');
+    wallSh.addColorStop(1,'rgba(18,8,2,0)');
+    ctx.fillStyle=wallSh;
+    ctx.fillRect(Math.min(cx-dir*w/2,cx-dir*(w/2+shW)),top,shW,base-top);
+    const g=ctx.createLinearGradient(cx-dir*w/2,0,cx+dir*w/2,0);  // outer shade -> arch-lit plane
+    g.addColorStop(0,'#201105'); g.addColorStop(0.42,'#4a2f12');
+    g.addColorStop(0.75,'#8a5f2c'); g.addColorStop(0.93,'#c99a54');
+    g.addColorStop(1,'#a87c40');
     ctx.fillStyle=g; ctx.fillRect(cx-w/2,top,w,base-top);
-    ctx.strokeStyle='rgba(24,12,4,0.6)'; ctx.lineWidth=2;
-    for(let i=1;i<5;i++){ const fx=cx-w/2+w*i/5;
-      ctx.beginPath(); ctx.moveTo(fx,top+16); ctx.lineTo(fx,base-14); ctx.stroke(); }
-    ctx.fillStyle='#8a5f2c'; ctx.fillRect(cx-w/2-9,top-20,w+18,22);       // capital
-    ctx.fillStyle='#5e3f1c'; ctx.fillRect(cx-w/2-12,base-16,w+24,18);     // base
+    for(let i=1;i<5;i++){ const fx=cx-w/2+w*i/5;                   // flutes: dark groove, lit arch lip
+      ctx.strokeStyle='rgba(24,12,4,0.6)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(fx,top+16); ctx.lineTo(fx,base-14); ctx.stroke();
+      ctx.strokeStyle='rgba(255,214,150,0.34)'; ctx.lineWidth=1.1;
+      ctx.beginPath(); ctx.moveTo(fx+dir*1.9,top+16); ctx.lineTo(fx+dir*1.9,base-14); ctx.stroke(); }
+    const lampY=lit?142:226;                                       // hanging lamp heights (352,142 / 944,226)
+    ctx.save(); ctx.beginPath(); ctx.rect(cx-w/2,top,w,base-top); ctx.clip();
+    const streak=ctx.createRadialGradient(cx+dir*(w/2-5),lampY,4,cx+dir*(w/2-5),lampY,168);
+    streak.addColorStop(0,'rgba(255,220,158,0.42)');               // lamp light streak down the inner face
+    streak.addColorStop(0.45,'rgba(255,206,140,0.18)');
+    streak.addColorStop(1,'rgba(255,206,140,0)');
+    ctx.fillStyle=streak; ctx.fillRect(cx-w/2,top,w,base-top);
+    const catchG=ctx.createLinearGradient(0,lampY-110,0,lampY+130);
+    catchG.addColorStop(0,'rgba(255,232,185,0)');
+    catchG.addColorStop(0.46,'rgba(255,232,185,0.85)');            // hottest catch level with the lamp
+    catchG.addColorStop(1,'rgba(255,232,185,0)');
+    ctx.strokeStyle=catchG; ctx.lineWidth=2.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(cx+dir*(w/2-2.2),lampY-110);
+    ctx.lineTo(cx+dir*(w/2-2.2),lampY+130); ctx.stroke();
+    ctx.restore();
+    const band=(by,bh)=>{                                          // bevelled capital collar / base moulding
+      const bg33=ctx.createLinearGradient(cx-dir*(w/2+10),0,cx+dir*(w/2+10),0);
+      bg33.addColorStop(0,'#2c1a08'); bg33.addColorStop(0.5,'#6e4a22');
+      bg33.addColorStop(0.92,'#d9ae66'); bg33.addColorStop(1,'#a87c40');
+      ctx.fillStyle=bg33; ctx.fillRect(cx-w/2-10,by,w+20,bh);
+      ctx.fillStyle='rgba(255,238,196,0.8)'; ctx.fillRect(cx-w/2-10,by,w+20,2.6);   // lit top bevel
+      ctx.fillStyle='rgba(255,220,160,0.30)'; ctx.fillRect(cx-w/2-10,by+2.6,w+20,3.4);
+      ctx.fillStyle='rgba(16,8,2,0.62)'; ctx.fillRect(cx-w/2-10,by+bh-3.2,w+20,3.2); // shade foot
+      const bandSh=ctx.createLinearGradient(0,by+bh,0,by+bh+16);   // band cast shadow onto the shaft
+      bandSh.addColorStop(0,'rgba(16,8,2,0.42)'); bandSh.addColorStop(1,'rgba(16,8,2,0)');
+      ctx.fillStyle=bandSh; ctx.fillRect(cx-w/2,by+bh,w,16); };
+    band(150,22);                                                  // capital collar, below the HUD / clear of cards + ledger
+    band(706,24);                                                  // base moulding, clear of captain's boots + banner
+    ctx.fillStyle='#8a5f2c'; ctx.fillRect(cx-w/2-9,top-20,w+18,22);       // capital (off-frame, kept)
+    ctx.fillStyle='#5e3f1c'; ctx.fillRect(cx-w/2-12,base-16,w+24,18);     // base (off-frame, kept)
     ctx.fillStyle='rgba(255,214,140,0.5)'; ctx.fillRect(cx-w/2-9,top-20,w+18,4);
     ctx.strokeStyle='rgba(255,206,130,0.75)'; ctx.lineWidth=2.6;          // warm rim toward the arch
-    ctx.beginPath(); ctx.moveTo(cx+(lit?w/2:-w/2),top); ctx.lineTo(cx+(lit?w/2:-w/2),base); ctx.stroke(); };
+    ctx.beginPath(); ctx.moveTo(cx+dir*w/2,top); ctx.lineTo(cx+dir*w/2,base); ctx.stroke(); };
   // no MG column in front of the arch any more: the gate + altar are
   // the focal mass, depth comes from the two FG columns at the frame
   // edges (drawn last) and the lancet slit west of the arch.
@@ -9869,7 +10029,56 @@ function drawChartScreen(){
       ' · next: '+(qc.next?qc.next.where+(qc.next.dist?' '+qc.next.dist+'m':''):'paid'),
       26,68,14,'#46351a','left','700','system-ui,sans-serif'); }
   const mx=26,my=86,ms=548;
+  /* round 33: the chart sits in a wooden frame, not a flat
+     panel edge — bevelled wood lit top-left sinking dark
+     bottom-right, its shadow cast south-east onto the
+     parchment in three soft layers, thin brass corner caps
+     with rivets. All of it is painted before the sea clip,
+     so every label, route, PAID pill, compass and the whole
+     codex (badge, glyph1.12, digit34, m x+54.5, oil30.5,
+     name16px, 54 cells) draw over / stand clear: frame
+     x15..585 y75..645, shadow to x595/y657, codex starts
+     x598, COUNTED banner y674, subtitle baseline y68.
+     Smooth gradients + flat alpha only (JPEG cap watched) */
+  { const fx=mx-11, fy=my-11, fw=ms+22;
+    for(const [off,sa] of [[10,0.15],[7,0.19],[4,0.23]]){       // frame shadow SE on the parchment
+      ctx.fillStyle='rgba(84,52,18,'+sa+')';
+      rr(fx+off,fy+off+2,fw,fw,14); ctx.fill(); }
+    const woodG=ctx.createLinearGradient(fx,fy,fx+fw,fy+fw);     // wood plane: lit TL, shade BR
+    woodG.addColorStop(0,'#b8894a'); woodG.addColorStop(0.34,'#7a5527');
+    woodG.addColorStop(0.7,'#54371a'); woodG.addColorStop(1,'#38220e');
+    ctx.fillStyle=woodG; rr(fx,fy,fw,fw,14); ctx.fill();
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(255,238,196,0.88)'; ctx.lineWidth=2.4; // bevel: bright top + left arrises
+    ctx.beginPath(); ctx.moveTo(fx+16,fy+1.7); ctx.lineTo(fx+fw-16,fy+1.7);
+    ctx.moveTo(fx+1.7,fy+16); ctx.lineTo(fx+1.7,fy+fw-16); ctx.stroke();
+    ctx.strokeStyle='rgba(255,226,170,0.38)'; ctx.lineWidth=1.4; // bevel face under the top arris
+    ctx.beginPath(); ctx.moveTo(fx+16,fy+4.2); ctx.lineTo(fx+fw-16,fy+4.2);
+    ctx.moveTo(fx+4.2,fy+16); ctx.lineTo(fx+4.2,fy+fw-16); ctx.stroke();
+    ctx.strokeStyle='rgba(18,9,2,0.78)'; ctx.lineWidth=2.4;      // bevel: dark bottom + right arrises
+    ctx.beginPath(); ctx.moveTo(fx+16,fy+fw-1.7); ctx.lineTo(fx+fw-16,fy+fw-1.7);
+    ctx.moveTo(fx+fw-1.7,fy+16); ctx.lineTo(fx+fw-1.7,fy+fw-16); ctx.stroke();
+    ctx.strokeStyle='rgba(18,9,2,0.36)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(fx+16,fy+fw-4.2); ctx.lineTo(fx+fw-16,fy+fw-4.2);
+    ctx.moveTo(fx+fw-4.2,fy+16); ctx.lineTo(fx+fw-4.2,fy+fw-16); ctx.stroke(); }
   panel(mx-6,my-6,ms+12,ms+12,0.96);
+  { const fx=mx-11, fy=my-11, fw=ms+22;
+    ctx.strokeStyle='rgba(18,9,2,0.5)'; ctx.lineWidth=1.6;       // groove between wood ring and panel
+    rr(mx-6.5,my-6.5,ms+13,ms+13,12); ctx.stroke();
+    for(const [sx4,sy4,dx4,dy4] of [[1,1,1,1],[-1,1,-1,1],[1,-1,1,-1],[-1,-1,-1,-1]]){
+      const cx4=sx4>0?fx+2.6:fx+fw-2.6, cy4=sy4>0?fy+2.6:fy+fw-2.6; // thin brass corner caps
+      ctx.strokeStyle='rgba(40,24,6,0.85)'; ctx.lineWidth=4.8; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(cx4+dx4*34,cy4); ctx.lineTo(cx4,cy4);
+      ctx.lineTo(cx4,cy4+dy4*34); ctx.stroke();
+      const brassG=ctx.createLinearGradient(cx4,cy4,cx4+dx4*34,cy4+dy4*34);
+      brassG.addColorStop(0,'#e8c87a'); brassG.addColorStop(1,'#9a742f');
+      ctx.strokeStyle=brassG; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(cx4+dx4*34,cy4); ctx.lineTo(cx4,cy4);
+      ctx.lineTo(cx4,cy4+dy4*34); ctx.stroke();
+      for(const [rx4,ry4] of [[cx4,cy4],[cx4+dx4*30,cy4],[cx4,cy4+dy4*30]]){ // rivets
+        ctx.fillStyle='#6e4f1c'; ctx.beginPath(); ctx.arc(rx4,ry4,2.3,0,7); ctx.fill();
+        ctx.fillStyle='rgba(255,244,204,0.9)'; ctx.beginPath();
+        ctx.arc(rx4-0.7,ry4-0.7,0.95,0,7); ctx.fill(); } } }
   ctx.save(); rr(mx,my,ms,ms,8); ctx.clip();
   /* round 30: chart sea has depth — shallow bright water at the
      archipelago heart sinking through teal to deep dark at the

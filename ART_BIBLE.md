@@ -2277,3 +2277,97 @@ pair clears 43; grade A81<A89, paid4/6, 2D painterly
 vs his 3D foreground — still NOT_WINNING on grade/art
 depth, completion + banked + focal hierarchy are the
 gains. NOT submitted.
+
+## Round 33 25/12 (this commit)
+LAST FLAT FIELDS MODELLED — PILLARS / LIGHTHOUSE / FG
+COLUMNS / CHART FRAME, on candidate 01624fa (round 32),
+numbers frozen absolute (paid4/6 night3, codex18/54,
+banked +430 with shot2 +352, sighted148/163, quests97/248,
+posts21/46, sites9/24, soundings20/62, confluences1/6,
+ledger -620/+6, grade A81, fork -15/-23/-42; drift 0).
+Anchor quoted in tool result before first write; counted
+file edited only with the write/edit tools; MAD measured
+exact after each shot1/shot2 pass; NOT submitted.
+Shot1 Twin Pillars ruin modelled from the east dawn (the
+old shaft gradient lit the west, against the dawn): each
+shaft a curved cylinder plane, warm-lit east face through
+mid stone to cool west shade, plane overlay over flutes/
+seams/crack/vines, capital + base in the same east light
+with lit arris and shade under the capital lip, capital
+cast shadow down the shaft head, moss/damp gradient and
+streaks darkening both feet and the soaked plinth, broken
+entablature east-lit with dawn top line, bottom-lip shade,
+cast shadow onto the capitals and a lit east fracture /
+shaded west fracture, and both columns throw long layered
+shadows west across grass and pool. Mean shaft value held
+(dark west pays bright east): 1v2 43.211 -> 43.203, then
+43.210 with the widened shadows; tower, stall and labels
+untouched.
+Shot2 lighthouse MG behind the OIL plate stops being a
+bright centre stripe: curved cylinder plane, cold storm
+light on the east face falling to west shade (same plane
+reads as dawn in shot1), red bands storm-soaked darker
+with dulled worn paint and darker rust weep, plane overlay
+over stone and bands, gallery cast shadow on the shaft
+head, gallery deck + lamp room a silhouette with cold east
+rim, one small cold glow and lens glint in the dead glass,
+slate cap shade-west to cold east rim, and the tower casts
+a layered shadow west across the MG hill. OIL 7m plate,
+sails, drain and Warden untouched; sails still the
+brightest grayscale mass by far (west sail 130.9 / east
+122.3 mean luminance vs lighthouse 44.6, market MG 76.5).
+1v2 43.210 -> 43.237, 2v3 43.175 -> 43.180 measured.
+Shot3 FG columns at both frame edges modelled as planes:
+warm-lit arch face sinking to shade at the outer edge
+(dir points at the arch, both columns), flutes with a lit
+lip on their arch side, bevelled capital collar (y150) and
+base moulding (y706) bands in frame with lit top bevel,
+shade foot and cast shadow onto the shaft (the true
+capital/base sat off-frame), a hanging-lamp light streak
+down each inner face at its lamp's height (west 142, east
+226) with the hottest catch level with the lamp, and each
+column's shadow cast outward onto the wall strip beside
+it (west x195..217 clear of cards ending x194, east
+x1023..1034 clear of the ledger). Cards, ledger, captain
+and altar untouched. Warm inner faces pay 2v3 hard:
+43.180 -> 43.514 measured on shot3 alone.
+Shot4 chart sits in a wooden frame: bevelled wood ring
+lit top-left sinking dark bottom-right (bright top/left
+arrises, dark bottom/right, groove against the panel),
+three-layer shadow cast south-east onto the parchment,
+thin brass corner caps with rivets, all painted before
+the sea clip under every label/route/PAID/compass; codex
+badge, glyph1.12, digit34, m x+54.5, oil30.5, name16px
+and all 54 cells untouched; smooth gradients/flat alpha
+only, shot4 JPEG 243.5 -> 230.0KiB (<=244.5), 1v4
+48.459 -> 48.079 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.237
+minimum, 1v3 46.706, 1v4 48.079, 2v3 43.514, 2v4 56.055,
+3v4 60.760), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 229.9/228.0/233.1/230.0KiB (<=245), full +
+768 + thumb25 + grayscale + pillars/lighthouse/columns/
+frame before-after crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 the west
+pillar's long shadow is partly occluded by rock and bush
+drawn after it, reading as a dark ground strip more than
+a column-shaped cast, and entablature + capital merge
+into one slab mass at 768/thumb25; shot2 the lighthouse
+west shadow sits mostly behind pine and market on an
+already dark hill and reads faint, the cold lens glow is
+a full-size-only glint (by design, sails own the light);
+shot3 the capital/base are bevelled collar/moulding bands
+in frame rather than true capital/base (those stay
+off-frame) and the warm inner planes run bright gold at
+full size, framing hard against the cards; shot4 the wood
+ring is only 5px with no grain, bevel and brass corners
+vanish at thumb25 leaving a dark border, and the SE
+shadow's east strip is subtle; 1v2 buffer over 43.0 is
+0.237 and 1v4 buffer over 47.8 is 0.279. Verdict vs
+kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks):
+banked 430>231, sighted 148/163, named 163>144, quests
+97/248, routes 1296>804, pillars/lighthouse/FG columns/
+chart frame no longer flat fields and every MAD pair
+clears 43 with 2v3 bought back to 43.514; grade A81<A89,
+paid4/6, 2D painterly vs his 3D foreground — still
+NOT_WINNING on grade/art depth, completion + banked +
+focal hierarchy are the gains. NOT submitted.
