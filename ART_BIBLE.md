@@ -1748,3 +1748,73 @@ ticked compass rose; grade A81<A89, paid4/6, 2D painterly vs
 his 3D foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 26 25/12 (this commit)
+ART POLISH on candidate aa569c0, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 stall
+awning (staged stall only, fold flag; other stalls keep flat
+stripes): candy green-white stripes become folded cloth —
+muted tones (teal #3e6a72 -> #4d6f6a, cream #e8dcc0 ->
+#d9cdb2), every stripe split down its slant into a lit plane
+(0-40%), a turning mid plane (40-76%) and a dark fold valley
+(76-100%), a ridge catch-light where the cloth turns, a dawn
+rake over the whole cloth (lit crown, shaded front edge) and
+scallop shadow lobes under the front edge inside the old
+shade band; awning size/place, vendor, goods and the 2 -23
+tag stand; shot1 alone MAD 1v2 42.630 -> 42.620. Shot2 west
+pier walkers (SHOT 2, x<300 only): coat fold planes clipped
+to the cloak silhouette (west shade plane, lantern-warm
+centre-to-east plane, two crease valleys, lit ridge between),
+a second warm inner east rim over shoulder and coat edge,
+dark separation halo behind the hood, hood fold planes
+(west shade, warm east plane) with a warm east hood rim, and
+a modelled face (west shade, warm east cheek) still dimmer
+than the sails; size, lanterns, banked +352 sign and pier
+uncovered, captain/sails still own the light; MAD 1v2 held
+42.620, no east-soak compensation spent (soaks52 deep0.70
+held). Shot3 west lancet: dawn rakes the glazing diagonally
+over the painted headland/sea — bright north-west
+(rgba 255,242,204,0.34) sinking to south-east shade
+(64,24,18,0.38), so every pane carries the gradient; diamond
+lead came is hand-made now, width 0.9-2.0 and alpha
+0.24-0.54 varying lead to lead with a lit arris on the
+heavier leads; tapering shadow under the sill/corbels down
+the wall, behind captain and brazier; frame, size, mullions,
+left panel, captain and braziers untouched. Shot4 codex
+owned mark: the small pale check becomes a gold badge —
+disc r10 at the name band's east end (centre x+cw-13, y+17,
+radial gold #ffeeb4 -> #f2c14e -> #b97e1e, dark rim, NW
+catch-light, drop shadow) with a bold dark check (3.4px
+stroke) that reads at thumb25; clear of every name (ends
+<x+83, badge starts x+87), price band, glyph scale1.12,
+digit34px, m x+54.5, oil30.5, name16px and all 54 cells.
+MAD exact RGB 64x36 BICUBIC 42.6-61.9 all pairs >40 (1v2
+42.620, target >=42.50 met; 1v3 48.475, 1v4 47.306, 2v3
+43.828, 2v4 54.981, 3v4 61.940), sim 257/257, playtest
+57/57, main.ts from / exit 0, shots 225.4-244.4KiB (<=245),
+full + 768 + thumb25 + grayscale + awning/walker/window/
+badge before-after crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 cream-stripe
+fold valleys read a touch like brown streaks at extreme
+crop and the scallop shadow is subtle at full/thumb25;
+shot2 walkers stay small by design — fold creases read at
+crop/768 but thumb25 is mostly lantern + silhouette, faces
+still pale discs at crop; shot3 diagonal pane gradient is
+subtle and lattice variation vanishes at thumb25, lower
+panes stay warm from the sun glow; shot4 gold badges are
+now the strongest small marks in the grid and compete a
+little with price digits at thumb25, though every check,
+name and price stays readable and uncut.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named 163>144,
+quests 97/248, routes 1296>804, fold-cloth stall awning +
+fold-modelled pier walkers + dawn-raked leaded lancet +
+gold owned badges; grade A81<A89, paid4/6, 2D painterly vs
+his 3D foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
