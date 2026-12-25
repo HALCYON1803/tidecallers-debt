@@ -4359,6 +4359,7 @@ function drawChaseCauseway(){
   pool(128,552,118,34,7);      // west reef pool, clear of the left curb
   pool(1182,528,104,30,13);    // east shore pool beyond the right curb
   pool(452,448,74,17,21);      // small pool lapping the west verge near the gate
+  pool(162,482,126,31,31);     // west channel pool: the Great Wreck lies IN this water, hull clear of the road
   /* THE ROAD: dark wet basalt causeway, far darker than the bright
      grass verges either side — value alone must say ROAD at thumb25.
      Warm brown-grey (dawn on wet stone), never pale plaza paving. */
@@ -4489,7 +4490,7 @@ function drawChaseCauseway(){
     ctx.moveTo(ax-dir*aw*0.55,ay+2); ctx.lineTo(ax-dir*aw*1.57,ay+11); ctx.stroke(); };
   apron(1158,482,52,1); apron(1196,526,56,1); // east houses on the grass verge
   apron(196,442,46,-1);                      // west house, north verge
-  apron(232,506,54,-1);                      // west market stall, clear of pool + price tag
+  apron(394,516,48,-1);                      // west market stall yard, east shore of the wreck pool, clear under price-tag 2
   /* stone-block curbs: individual kerb blocks stepping down both
      edges, alternating tone, lit top face — a built road edge the
      grass cannot blur, shrinking to the gate */
@@ -4516,6 +4517,84 @@ function drawChaseCauseway(){
   for(let i=0;i<9;i++){ const t=i/9, gy=700-t*286, gx=512+(792-512)*Math.pow(t,1.35);
     ctx.lineWidth=6-t*4.2; ctx.beginPath();
     ctx.moveTo(gx,gy); ctx.lineTo(gx+(792-512)*0.028,gy-15+t*9); ctx.stroke(); }
+  /* FOREGROUND wet stone (parent eye: empty brown apron): large
+     facet patches, sky/lamp puddle reflections stretched toward the
+     camera and lamp columns mirrored inside each curb — the near
+     road is wet, worked stone, never a flat dirt field */
+  ctx.save(); roadPath(); ctx.clip();
+  for(let i=0;i<26;i++){ const sy=516+Math.pow(hash2(i,811),1.25)*288;
+    const lx=chaseEdgeX(CHASE_L,sy)+30, rx=chaseEdgeX(CHASE_R,sy)-30;
+    const sx=lx+hash2(i,813)*(rx-lx), sc=0.55+(sy-500)/320;
+    const fw=(90+hash2(i,817)*150)*sc, fh=(13+hash2(i,819)*20)*sc;
+    ctx.fillStyle=i%3===0?'rgba(214,196,158,'+(0.10+hash2(i,821)*0.09)+')'
+      :i%3===1?'rgba(18,20,16,'+(0.14+hash2(i,821)*0.12)+')'
+      :'rgba(96,128,128,'+(0.08+hash2(i,821)*0.08)+')';
+    ctx.beginPath();
+    ctx.moveTo(sx-fw/2,sy); ctx.lineTo(sx-fw*0.18,sy-fh);
+    ctx.lineTo(sx+fw*0.34,sy-fh*0.7); ctx.lineTo(sx+fw/2,sy+fh*0.35);
+    ctx.lineTo(sx+fw*0.1,sy+fh); ctx.lineTo(sx-fw*0.36,sy+fh*0.6);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(240,230,198,0.20)'; ctx.lineWidth=1.6; ctx.beginPath();
+    ctx.moveTo(sx-fw*0.18,sy-fh); ctx.lineTo(sx+fw*0.34,sy-fh*0.7); ctx.stroke(); }
+  for(let i=0;i<16;i++){ const sy=548+Math.pow(hash2(i,831),1.3)*238;
+    const lx=chaseEdgeX(CHASE_L,sy)+56, rx=chaseEdgeX(CHASE_R,sy)-56;
+    const sx=lx+hash2(i,833)*(rx-lx), sc=0.6+(sy-530)/300;
+    const pw=(64+hash2(i,837)*104)*sc, ph=(7+hash2(i,839)*8)*sc;
+    const pg2=ctx.createLinearGradient(sx-pw/2,0,sx+pw/2,0);
+    pg2.addColorStop(0,'rgba(70,130,150,0)');
+    pg2.addColorStop(0.42,'rgba(150,205,214,'+(0.20+hash2(i,841)*0.14)+')');
+    pg2.addColorStop(0.58,'rgba(255,214,150,'+(0.16+hash2(i,843)*0.16)+')');
+    pg2.addColorStop(1,'rgba(70,130,150,0)');
+    ctx.fillStyle=pg2; ctx.beginPath();
+    ctx.ellipse(sx,sy,pw/2,ph,-0.03,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(255,232,190,0.34)'; ctx.lineWidth=1.7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(sx-pw*0.30,sy-ph*0.55);
+    ctx.quadraticCurveTo(sx,sy-ph*0.95,sx+pw*0.32,sy-ph*0.5); ctx.stroke(); }
+  for(const [ly,lh] of [[692,66],[596,50],[518,38],[464,28]]){
+    for(const side of [-1,1]){ // lamp mirrored in the wet stone inside its curb
+      const ex=(side<0?chaseEdgeX(CHASE_L,ly)+30:chaseEdgeX(CHASE_R,ly)-30);
+      for(let k=0;k<6;k++){ const ry=ly+8+k*lh*0.30, rw=(7-k*0.8)*(lh/58);
+        ctx.strokeStyle='rgba(255,205,120,'+(0.42-k*0.055)+')';
+        ctx.lineWidth=Math.max(1.6,rw*0.55); ctx.lineCap='round'; ctx.beginPath();
+        ctx.moveTo(ex-rw+Math.sin(k*2.1+ly)*3,ry);
+        ctx.lineTo(ex+rw+Math.cos(k*1.7+ly)*3,ry+2); ctx.stroke(); } } }
+  ctx.restore();
+  /* roadside props with a job, on the shoulders only: signpost at
+     the west curb, rope coil + crates where the market unloads,
+     casks by the east lamp — foreground scale cues, not clutter */
+  { const sx=196,sy=618; shadow(sx,sy+3,26,6,0.4);
+    ctx.strokeStyle='#3a2a18'; ctx.lineWidth=7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx,sy-104); ctx.stroke();
+    ctx.strokeStyle='rgba(255,230,190,0.4)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(sx+2,sy-6); ctx.lineTo(sx+2,sy-100); ctx.stroke();
+    const board=(by,dir,len,col)=>{ ctx.fillStyle=col; ctx.beginPath();
+      ctx.moveTo(sx,by); ctx.lineTo(sx+dir*len,by-7); ctx.lineTo(sx+dir*(len+15),by+3);
+      ctx.lineTo(sx+dir*len,by+13); ctx.lineTo(sx,by+13); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(20,14,8,0.65)'; ctx.lineWidth=1.6; ctx.stroke();
+      ctx.fillStyle='rgba(255,226,170,0.85)';
+      ctx.beginPath(); ctx.arc(sx+dir*16,by+3,3.2,0,7); ctx.fill(); };
+    board(sy-104,1,58,'#5d4630'); board(sy-82,-1,44,'#4a5a4a'); board(sy-60,1,40,'#6d4a34');
+    ctx.fillStyle='#ffd98a'; ctx.beginPath(); ctx.arc(sx,sy-112,5,0,7); ctx.fill(); }
+  { const cx=286,cy=664; shadow(cx,cy+4,58,9,0.42); // market unload: crates + rope coil
+    const crate=(x,y,w,h,col)=>{ ctx.fillStyle=col; ctx.fillRect(x,y-h,w,h);
+      ctx.strokeStyle='rgba(24,16,8,0.7)'; ctx.lineWidth=2; ctx.strokeRect(x,y-h,w,h);
+      ctx.beginPath(); ctx.moveTo(x,y-h); ctx.lineTo(x+w,y); ctx.moveTo(x+w,y-h); ctx.lineTo(x,y); ctx.stroke();
+      ctx.fillStyle='rgba(255,230,190,0.20)'; ctx.fillRect(x,y-h,w,5); };
+    crate(cx-52,cy,52,38,'#7a5a38'); crate(cx-44,cy-38,42,30,'#8a6a42'); crate(cx+4,cy,44,32,'#6d5030');
+    for(let k=0;k<4;k++){ ctx.strokeStyle=k%2?'#a8895a':'#8a6f46'; ctx.lineWidth=5;
+      ctx.beginPath(); ctx.ellipse(cx+76,cy-4-k*4,30-k*5,9-k*1.4,0,0,7); ctx.stroke(); }
+    ctx.strokeStyle='#a8895a'; ctx.lineWidth=4; ctx.beginPath();
+    ctx.moveTo(cx+104,cy-8); ctx.quadraticCurveTo(cx+136,cy+2,cx+158,cy-6); ctx.stroke(); }
+  { const bx=1064,by=606; shadow(bx,by+4,52,8,0.42); // oil casks by the east lamp
+    const cask=(x,y,r)=>{ const cg2=ctx.createLinearGradient(x-r,0,x+r,0);
+      cg2.addColorStop(0,'#4a3826'); cg2.addColorStop(0.5,'#8a6a42'); cg2.addColorStop(1,'#3a2a18');
+      ctx.fillStyle=cg2; ctx.beginPath(); ctx.ellipse(x,y-r*1.15,r,r*1.3,0,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(20,14,8,0.75)'; ctx.lineWidth=2;
+      for(const f of [-0.55,0,0.55]){ ctx.beginPath();
+        ctx.ellipse(x,y-r*1.15+f*r*1.05,r*0.97,r*0.26,0,0.12*Math.PI,0.88*Math.PI); ctx.stroke(); }
+      ctx.fillStyle='#c9a45c'; ctx.beginPath();
+      ctx.ellipse(x,y-r*2.42,r*0.7,r*0.22,0,0,7); ctx.fill(); };
+    cask(bx,by,24); cask(bx+44,by+6,19); cask(bx+20,by-40,17); }
   /* FOREGROUND crop: reed beds + reef rocks bite into both frame
      edges, nearer and darker than anything else — the camera stands
      IN the marsh, the road runs out of it (depth, not diorama) */
@@ -4613,25 +4692,28 @@ function drawCaptainBack(x,y,h){
      hood-dome, short peak toward the gate, and the long back flap
      falling over neck and shoulders to shed the rain, ochre waxed
      canvas with wet sheen and a chin strap */
-  ctx.fillStyle='#a87f34'; ctx.beginPath(); // back flap to the SHOULDER line only, coat clear below
+  ctx.fillStyle='#43351a'; ctx.beginPath(); // DARK oilskin flap to the SHOULDER line only — never blond hair (parent eye)
   ctx.moveTo(-25,-224); ctx.quadraticCurveTo(-36,-204,-38,-188);
   ctx.quadraticCurveTo(-19,-180,0,-184); ctx.quadraticCurveTo(19,-180,38,-188);
   ctx.quadraticCurveTo(36,-204,25,-224);
   ctx.quadraticCurveTo(0,-215,-25,-224); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='rgba(52,38,14,0.65)'; ctx.lineWidth=2.4; // flap fold lines
-  for(const fx of [-24,-8,8,24]){ ctx.beginPath();
+  ctx.strokeStyle='rgba(12,9,4,0.5)'; ctx.lineWidth=2.2; // two flap seams only — strand lines read as hair
+  for(const fx of [-15,15]){ ctx.beginPath();
     ctx.moveTo(fx*0.72,-218); ctx.quadraticCurveTo(fx,-200,fx*1.25,-189); ctx.stroke(); }
-  ctx.strokeStyle='rgba(255,236,190,0.65)'; ctx.lineWidth=2.6; // wet rim along the flap hem
+  ctx.strokeStyle='rgba(255,226,160,0.95)'; ctx.lineWidth=3.4; // bright wet rim along the flap hem: hat edge, not hair
   ctx.beginPath(); ctx.moveTo(-38,-188); ctx.quadraticCurveTo(0,-178,38,-188); ctx.stroke();
   ctx.fillStyle='rgba(12,16,12,0.85)'; ctx.beginPath(); // neck shadow gap under the flap
   ctx.ellipse(0,-182,17,5,0,0,7); ctx.fill();
   const crown=ctx.createLinearGradient(-30,-254,30,-214);
-  crown.addColorStop(0,'#c9973f'); crown.addColorStop(0.55,'#9a742e'); crown.addColorStop(1,'#5e471a');
+  crown.addColorStop(0,'#5e4a22'); crown.addColorStop(0.55,'#3a2d14'); crown.addColorStop(1,'#1e160a'); // dark waxed canvas, value far below skin/hair
   ctx.fillStyle=crown; ctx.beginPath(); // close dome crown, no flat wide brim anywhere
   ctx.moveTo(-28,-220); ctx.quadraticCurveTo(-30,-250,-6,-255);
   ctx.quadraticCurveTo(20,-258,28,-238); ctx.quadraticCurveTo(31,-226,27,-219);
   ctx.quadraticCurveTo(0,-211,-28,-220); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#6e541f'; ctx.beginPath(); // short front peak toward the gate (up-screen)
+  ctx.strokeStyle='rgba(255,226,160,0.9)'; ctx.lineWidth=3; // lit crown rim separates hat from sky/road
+  ctx.beginPath(); ctx.moveTo(-28,-222); ctx.quadraticCurveTo(-30,-250,-6,-255);
+  ctx.quadraticCurveTo(20,-258,28,-238); ctx.stroke();
+  ctx.fillStyle='#2a2010'; ctx.beginPath(); // short front peak toward the gate (up-screen)
   ctx.moveTo(-20,-224); ctx.quadraticCurveTo(0,-234,22,-225);
   ctx.quadraticCurveTo(10,-218,0,-218); ctx.quadraticCurveTo(-12,-218,-20,-224);
   ctx.closePath(); ctx.fill();
@@ -5709,18 +5791,23 @@ function drawWorld(){
      minor props there are thinned hard so posts/columns stop
      cluttering the hull and sail (parent eye) */
   const westClutter=(x,y,seed)=>{ if(SHOT!=='2') return false; const [sx,sy]=w2s(x,y);
-    return sx<380&&sy>340&&hash2(seed,x+y)<0.72; };
+    return sx<460&&sy>300&&hash2(seed,x+y)<0.88; }; // west corridor: captain's hull/sail own it, minor props thinned hard
+  /* shot1 upper half: minor props suppressed so the landmark
+     hierarchy (Bell MG, dome FG, pillars/lighthouse hazed BG) reads
+     against breathing sky/sea — no diorama confetti row (parent eye) */
+  const upperMinor=(x,y,seed)=>{ if(SHOT!=='1') return false; const [sx,sy]=w2s(x,y);
+    return sy>118&&sy<438&&hash2(seed,x*1.7+y)<0.80; };
   /* WORLD MASSES, NOT CONFETTI (R1 #332 parent eye): a third of the
      props, each half again larger — clustered groves and boulder
      groups with breathing room between, so elevation and shoreline
      read as landforms instead of grey-green noise. Hash-thinned in
      world space, so the same grove stands in every frame. */
-  for(const p of S.world.props.pines) if(!inChase(p.x,p.y)&&hash2(p.x,p.y)<0.17&&inView(p.x,p.y,110)&&S.world.elevation(p.x,p.y)>w-0.15&&dist(p.x,p.y,st.x,st.y)>540&&!S.TEMPLES.some(T=>dist(p.x,p.y,T.x,T.y)<300)&&!S.REGION_SITES.some(s2=>dist(p.x,p.y,s2.x,s2.y)<300)&&!S.CONFLUENCES.some(cf=>dist(p.x,p.y,cf.x,cf.y)<240)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPine(x,y,p.s*(1.16+cam.zoom*0.55),p.seed);}});
-  for(const p of S.world.props.rocks) if(!inChase(p.x,p.y)&&hash2(p.y,p.x)<0.15&&inView(p.x,p.y,100)&&dist(p.x,p.y,st.x,st.y)>460&&w2s(p.x,p.y)[1]<610&&!(SHOT==='1'&&w2s(p.x,p.y)[0]>90&&w2s(p.x,p.y)[0]<380&&w2s(p.x,p.y)[1]>430)){ const e=S.world.elevation(p.x,p.y); // shot1: no boulder swallowing the west market/pool verge
+  for(const p of S.world.props.pines) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,23)&&!upperMinor(p.x,p.y,23)&&hash2(p.x,p.y)<0.17&&inView(p.x,p.y,110)&&S.world.elevation(p.x,p.y)>w-0.15&&dist(p.x,p.y,st.x,st.y)>540&&!S.TEMPLES.some(T=>dist(p.x,p.y,T.x,T.y)<300)&&!S.REGION_SITES.some(s2=>dist(p.x,p.y,s2.x,s2.y)<300)&&!S.CONFLUENCES.some(cf=>dist(p.x,p.y,cf.x,cf.y)<240)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPine(x,y,p.s*(1.16+cam.zoom*0.55),p.seed);}});
+  for(const p of S.world.props.rocks) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,29)&&!upperMinor(p.x,p.y,29)&&hash2(p.y,p.x)<0.15&&inView(p.x,p.y,100)&&dist(p.x,p.y,st.x,st.y)>460&&w2s(p.x,p.y)[1]<610&&!(SHOT==='1'&&w2s(p.x,p.y)[0]>90&&w2s(p.x,p.y)[0]<380&&w2s(p.x,p.y)[1]>430)){ const e=S.world.elevation(p.x,p.y); // shot1: no boulder swallowing the west market/pool verge
     if(e<w-0.75) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawRock(x,y,p.s*(1.65+cam.zoom*0.85),p.seed,Math.abs(w-e)<0.7);}}); }
-  for(const p of S.world.props.posts) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,11)&&hash2(p.x*3,p.y)<0.22&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPost(x,y,p.seed);}});
-  for(const p of S.world.props.buoys) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,13)&&p.seed>0.93&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawBuoy(x,y,p.seed);}});
-  for(const p of S.world.props.columns) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,17)&&hash2(p.x,p.y*3)<0.34&&inView(p.x,p.y,70)){ const e=S.world.elevation(p.x,p.y);
+  for(const p of S.world.props.posts) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,11)&&!upperMinor(p.x,p.y,11)&&hash2(p.x*3,p.y)<0.22&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPost(x,y,p.seed);}});
+  for(const p of S.world.props.buoys) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,13)&&!upperMinor(p.x,p.y,13)&&p.seed>0.93&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawBuoy(x,y,p.seed);}});
+  for(const p of S.world.props.columns) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,17)&&!upperMinor(p.x,p.y,17)&&hash2(p.x,p.y*3)<0.34&&inView(p.x,p.y,70)){ const e=S.world.elevation(p.x,p.y);
     if(e<w-1.5) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawColumn(x,y,p.h*(1.15+cam.zoom*0.55),p.seed);}}); }
   { const life=S.villageLife(S.paidCount(st));
     /* houses wake harbour-first as roads light: rank 0-4 outer harbour,
@@ -5740,7 +5827,7 @@ function drawWorld(){
         const [hx,hy,hs]=vergeHouses[vergeIdx++];
         ents.push({y:9000+hy,f:()=>drawHouse(hx,hy,hs,p.seed,true,vergeIdx===2)});
         return; }
-      if(inView(p.x,p.y,120)&&dist(p.x,p.y,st.x,st.y)<2400&&!inChase(p.x,p.y))
+      if(inView(p.x,p.y,120)&&dist(p.x,p.y,st.x,st.y)<2400&&!inChase(p.x,p.y)&&!westClutter(p.x,p.y,37)&&!upperMinor(p.x,p.y,37))
         ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y);
           drawHouse(x,y,p.s*(0.52+cam.zoom*0.85),p.seed,
             rank<life.housesLit, rank<life.smoke);}}); });
@@ -5750,14 +5837,15 @@ function drawWorld(){
        captain's sail (right edge ~460) and the brig's (left ~700),
        never sail-covered; later stalls fill the outer harbour */
     const stallPts=[[3080,780],[3380,860],[3050,950],[3520,600],[3860,1180],[3980,1060],[3660,1320]];
+    if(SHOT==='1') // market stall whole on the wreck-pool east shore, awning clear below price-tag 2, facing the road
+      ents.push({y:9480,f:()=>drawStall(394,514,1.0,0.31)}); // east of price-tag 2 (ends x342): awning+counter whole, none behind the tag
     for(let i=0;i<life.stalls;i++){ const [px,py]=stallPts[i%stallPts.length];
-      if(SHOT==='1'&&i===0){ // market on the west grass verge apron, awning facing the road
-        ents.push({y:9480,f:()=>drawStall(232,502,0.86,hash2(i,31))}); continue; }
-      if(inView(px,py,110)&&!inChase(px,py)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
+      if(SHOT==='1') continue; // the one staged stall above owns shot1's market
+      if(inView(px,py,110)&&!inChase(px,py)&&!westClutter(px,py,41)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
         drawStall(x,y,0.66+cam.zoom*0.66,hash2(i,31));}}); }
     const boatPts=[[3980,1320],[4060,980],[3520,1420],[3260,920],[4120,1180],[3720,1480],[3180,1080]];
     for(let i=0;i<life.boats;i++){ const [px,py]=boatPts[i%boatPts.length];
-      if(inView(px,py,130)&&!inChase(px,py)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
+      if(inView(px,py,130)&&!inChase(px,py)&&!westClutter(px,py,43)&&!upperMinor(px,py,43)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
         drawMooredBoat(x,y,0.55+cam.zoom*0.75,i%2?-1:1,hash2(i,37));}}); }
   }
   for(const r of st.relics) if(r.state==='lost' && inView(r.x,r.y,120)){
@@ -5795,21 +5883,24 @@ function drawWorld(){
          must not become a foreground wall: wreck/village/rock at or
          under temple scale, hull and mast readable in the mid-ground */
       const boost=P.kind==='wreck'?0.95:P.kind==='village'?1.05:P.kind==='soulrock'?1.0:1;
-      ctx.globalAlpha=q.a; drawPlace(P,x,y,q.s*boost); ctx.globalAlpha=1;}});
-  for(const site of S.REGION_SITES) if(inView(site.x,site.y,220)&&(site.kind==='market'||!inChase(site.x,site.y))){
+      ctx.globalAlpha=q.a;
+      if(SHOT==='1'&&P.kind==='wreck') drawPlace(P,148,494,q.s*0.62); // hull IN the west channel pool, east tip clear of the curb — never beached on the road
+      else drawPlace(P,x,y,q.s*boost);
+      ctx.globalAlpha=1;}});
+  for(const site of S.REGION_SITES) if(inView(site.x,site.y,220)&&(site.kind==='market'||(!inChase(site.x,site.y)&&!westClutter(site.x,site.y,47)&&!upperMinor(site.x,site.y,47)))){
     const d=dist(st.x,st.y,site.x,site.y);
     ents.push({y:site.y,f:()=>{const [x,y]=w2s(site.x,site.y);
       drawRegionSite(site,x,y,(0.66+cam.zoom*0.72)*clamp(1.16-d/3400,0.52,1.06));}}); }
-  for(const cf of S.CONFLUENCES) if(inView(cf.x,cf.y,240)&&!inChase(cf.x,cf.y)){
+  for(const cf of S.CONFLUENCES) if(inView(cf.x,cf.y,240)&&!inChase(cf.x,cf.y)&&!westClutter(cf.x,cf.y,53)&&!upperMinor(cf.x,cf.y,53)){
     const d=dist(st.x,st.y,cf.x,cf.y);
     ents.push({y:cf.y,f:()=>{const [x,y]=w2s(cf.x,cf.y);
       drawConfluence(cf,x,y,(0.70+cam.zoom*0.74)*clamp(1.16-d/3400,0.52,1.06));}}); }
-  for(const post of S.TIDE_POSTS) if(inView(post.x,post.y,160)&&!inChase(post.x,post.y)){
+  for(const post of S.TIDE_POSTS) if(inView(post.x,post.y,160)&&!inChase(post.x,post.y)&&!westClutter(post.x,post.y,59)&&!upperMinor(post.x,post.y,59)){
     const d=dist(st.x,st.y,post.x,post.y);
     if(d>1500&&!(st.postDone&&st.postDone.has(post.id))) continue; // unraised posts are near-field work, not confetti
     ents.push({y:post.y,f:()=>{const [x,y]=w2s(post.x,post.y);
       drawTidePost(post,x,y,(0.62+cam.zoom*0.68)*clamp(1.16-d/3400,0.5,1.04));}}); }
-  for(const sd of S.SOUNDINGS) if(inView(sd.x,sd.y,170)&&!inChase(sd.x,sd.y)){
+  for(const sd of S.SOUNDINGS) if(inView(sd.x,sd.y,170)&&!inChase(sd.x,sd.y)&&!westClutter(sd.x,sd.y,61)&&!upperMinor(sd.x,sd.y,61)){
     const d=dist(st.x,st.y,sd.x,sd.y);
     if(d>1500&&!(st.soundingDone&&st.soundingDone.has(sd.id))) continue; // near-field work, not confetti
     ents.push({y:sd.y,f:()=>{const [x,y]=w2s(sd.x,sd.y);
@@ -5864,6 +5955,7 @@ function drawWorld(){
   const obL=S.objective(st);
   for(const {L,d} of labelled){ if(d>980) continue; const [x,y]=w2s(L.x,L.y);
     if(obL.temple===L) continue;
+    if(SHOT==='1'&&L.kind==='wreck'){ labelLandmark(L.short,168,326,d,'#e8d9b0'); continue; } // label over the pool hull, clear of price-tag 2
     if(x<36||x>VW-36||y<120||y>VH-110) continue; // foreground-cropped places get no floating label
     if(SHOT==='3'&&x>820) continue;
     const hgt=(L.kind==='spire'?352:L.kind==='pillars'?322:L.kind==='lighthouse'?262:L.kind==='soulrock'?330:300)*(0.86+cam.zoom*0.60)*clamp(1.18-d/3000,0.45,1.12);
@@ -6136,36 +6228,51 @@ function nextLegFork(){
 /* pictured completion: one glyph per sighted named place, shape by
    kind — temple, shrine lantern, isle, region site, confluence,
    sounding — counted by eye against the printed sighted total */
-function drawSightedIcons(keys,x,y,perRow,cell){
-  const order={lm:0,shrine:1,isle:2,site:3,confl:4,snd:5};
-  const sorted=[...keys].sort((a,b)=>order[a.split(':')[0]]-order[b.split(':')[0]]);
-  sorted.forEach((k,i)=>{
-    const kind=k.split(':')[0], gx=x+(i%perRow)*cell+cell/2, gy=y+Math.floor(i/perRow)*(cell+3);
-    const s=cell/22; ctx.save(); ctx.translate(gx,gy); ctx.scale(s,s);
-    if(kind==='lm'){ ctx.fillStyle='#ffd682'; ctx.beginPath();
-      ctx.moveTo(0,-10); ctx.lineTo(8,6); ctx.lineTo(-8,6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#3a2a10'; ctx.fillRect(-2.4,-1,4.8,7); }
-    else if(kind==='shrine'){ ctx.strokeStyle='#c9a45c'; ctx.lineWidth=2.4;
-      ctx.beginPath(); ctx.moveTo(0,8); ctx.lineTo(0,-4); ctx.stroke();
-      ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(0,-7,4.4,0,7); ctx.fill();
-      ctx.strokeStyle='#7a5a22'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,-7,5.6,0,7); ctx.stroke(); }
-    else if(kind==='isle'){ ctx.fillStyle='#7fae6a'; ctx.beginPath();
-      ctx.moveTo(-9,6); ctx.quadraticCurveTo(-4,-7,1,-8);
-      ctx.quadraticCurveTo(7,-6,9,6); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#c9ae76'; ctx.fillRect(-9,5,18,2.6); }
-    else if(kind==='site'){ ctx.fillStyle='#e88a5a'; ctx.beginPath();
-      ctx.moveTo(-8,-3); ctx.lineTo(8,-3); ctx.lineTo(5,-9); ctx.lineTo(-5,-9); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#8a5a34'; ctx.fillRect(-6,-3,12,9);
-      ctx.fillStyle='#ffe2a0'; ctx.fillRect(-2,0,4,6); }
-    else if(kind==='confl'){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; ctx.lineCap='round';
-      ctx.beginPath(); ctx.arc(-4,0,6,Math.PI*0.4,Math.PI*1.5); ctx.stroke();
-      ctx.strokeStyle='#cdb2ff'; ctx.beginPath(); ctx.arc(4,0,6,Math.PI*1.4,Math.PI*0.5); ctx.stroke(); }
-    else { ctx.strokeStyle='#7fd4de'; ctx.lineWidth=2.2; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0,3); ctx.stroke();
-      ctx.fillStyle='#7fd4de'; ctx.beginPath();
-      ctx.moveTo(0,9); ctx.lineTo(5,2); ctx.lineTo(-5,2); ctx.closePath(); ctx.fill(); }
-    ctx.restore(); });
-  return Math.ceil(sorted.length/perRow);
+/* completion pictured as SIX kind groups, never 46 confetti glyphs:
+   one large kind icon + its count per group (lm/isle/shrine/site/
+   confl/snd), counts straight from S.completion(st).byKind so the
+   groups always sum to the SIGHTED total printed beside them */
+function drawKindIcon(kind,gx,gy,s){
+  ctx.save(); ctx.translate(gx,gy); ctx.scale(s,s);
+  if(kind==='lm'){ ctx.fillStyle='#ffd682'; ctx.beginPath();
+    ctx.moveTo(0,-11); ctx.lineTo(9,7); ctx.lineTo(-9,7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#3a2a10'; ctx.fillRect(-2.6,-1,5.2,8); }
+  else if(kind==='shrine'){ ctx.strokeStyle='#c9a45c'; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(0,9); ctx.lineTo(0,-4); ctx.stroke();
+    ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(0,-7,4.8,0,7); ctx.fill();
+    ctx.strokeStyle='#7a5a22'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(0,-7,6.2,0,7); ctx.stroke(); }
+  else if(kind==='isle'){ ctx.fillStyle='#7fae6a'; ctx.beginPath();
+    ctx.moveTo(-10,7); ctx.quadraticCurveTo(-4,-8,1,-9);
+    ctx.quadraticCurveTo(8,-7,10,7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#c9ae76'; ctx.fillRect(-10,6,20,3); }
+  else if(kind==='site'){ ctx.fillStyle='#e88a5a'; ctx.beginPath();
+    ctx.moveTo(-9,-3); ctx.lineTo(9,-3); ctx.lineTo(5,-10); ctx.lineTo(-5,-10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#8a5a34'; ctx.fillRect(-7,-3,14,10);
+    ctx.fillStyle='#ffe2a0'; ctx.fillRect(-2.2,0,4.4,7); }
+  else if(kind==='confl'){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.8; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(-4,0,6.6,Math.PI*0.4,Math.PI*1.5); ctx.stroke();
+    ctx.strokeStyle='#cdb2ff'; ctx.beginPath(); ctx.arc(4,0,6.6,Math.PI*1.4,Math.PI*0.5); ctx.stroke(); }
+  else { ctx.strokeStyle='#7fd4de'; ctx.lineWidth=2.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(0,-11); ctx.lineTo(0,3); ctx.stroke();
+    ctx.fillStyle='#7fd4de'; ctx.beginPath();
+    ctx.moveTo(0,10); ctx.lineTo(5.5,2); ctx.lineTo(-5.5,2); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function drawSightedGroups(comp,x,y,w,cols,cellH){
+  const groups=[['lm','LM'],['isle','ISLE'],['shrine','SHRINE'],
+    ['site','SITE'],['confl','CONFL'],['snd','SND']];
+  const cw=w/cols;
+  groups.forEach(([kind,lab],i)=>{
+    const cx=x+(i%cols)*cw, cy=y+Math.floor(i/cols)*cellH;
+    ctx.fillStyle='rgba(10,26,38,0.55)'; rr(cx+2,cy+2,cw-4,cellH-4,7); ctx.fill();
+    ctx.strokeStyle='rgba(159,232,223,0.28)'; ctx.lineWidth=1.2; rr(cx+2,cy+2,cw-4,cellH-4,7); ctx.stroke();
+    drawKindIcon(kind,cx+16,cy+cellH/2,1.25); // 27px icon, reads at 768
+    if(cw>=104){ text(comp.byKind[kind]+'',cx+33,cy+cellH/2+7,21,'#ffffff','left','800','system-ui,sans-serif');
+      text(lab,cx+cw-7,cy+cellH/2+5,11,'#9fe8df','right','800','system-ui,sans-serif'); }
+    else { text(comp.byKind[kind]+'',cx+31,cy+16,18,'#ffffff','left','800','system-ui,sans-serif');
+      text(lab,cx+31,cy+cellH-3,9.5,'#9fe8df','left','800','system-ui,sans-serif'); }
+  });
+  return Math.ceil(groups.length/cols)*cellH;
 }
 function drawLedgerPanel(x,y,w,h,withFork){
   panel(x,y,w,h,0.94);
@@ -6184,7 +6291,7 @@ function drawLedgerPanel(x,y,w,h,withFork){
      always add to TOTAL by eye: -34-41+30-58-17+30 = -90 dawn-min,
      -9.4-5.1+4-3.2-5+4 = -14.7 oil in the shot3 staging */
   const view=S.ledgerView(st.ledger,6), rows=view.rows;
-  const rowH=rows.length>6?15.5:18, labBase=rows.length>6?12.5:13;
+  const rowH=rows.length>6?14.5:18, labBase=rows.length>6?12.5:13;
   let yy=y+74;
   if(!rows.length){ text('no decisions yet — the sea is patient',x+20,yy,14,'#8aa4ac','left','500','system-ui,sans-serif'); yy+=26; }
   for(const e of rows){
@@ -6211,8 +6318,8 @@ function drawLedgerPanel(x,y,w,h,withFork){
   const permLed=S.permanence(st,0);
   const bandG=ctx.createLinearGradient(x,yy+4,x,yy+72);
   bandG.addColorStop(0,'rgba(122,84,32,0.92)'); bandG.addColorStop(1,'rgba(66,44,16,0.92)');
-  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,64,10); ctx.fill();
-  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,64,10); ctx.stroke();
+  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,58,10); ctx.fill();
+  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,58,10); ctx.stroke();
   /* poster band, formula printed: ROAD BANKED +180 · 3 ROADS x
      6 ROAD-NIGHTS x30 — condensed so both lines stay whole in the
      band and read at thumb25; spent yield is subtracted in print */
@@ -6224,11 +6331,11 @@ function drawLedgerPanel(x,y,w,h,withFork){
     ctx.restore(); }
   { const fml=bankedFormula(permLed);
     ctx.font='800 21px system-ui,sans-serif';
-    ctx.save(); ctx.translate(x+w/2,yy+58);
+    ctx.save(); ctx.translate(x+w/2,yy+53);
     ctx.scale(Math.min(1,(w-40)/ctx.measureText(fml).width),1);
     text(fml,0,0,21,'#ffd682','center','800','system-ui,sans-serif');
     ctx.restore(); }
-  yy+=74;
+  yy+=67;
   /* completion pictured: sighted over the whole named world, quests
      and paid beside it, one glyph per sighted place under the line
      — S.completion(st), the same union the chart strip pictures */
@@ -6240,8 +6347,8 @@ function drawLedgerPanel(x,y,w,h,withFork){
     ctx.scale(Math.min(1,(w-36)/ctx.measureText(compLine).width),1);
     text(compLine,0,0,15,'#9fe8df','left','800','system-ui,sans-serif');
     ctx.restore();
-    drawSightedIcons(comp.keys,x+16,yy+30,23,(w-32)/23); }
-  yy+=52;
+    drawSightedGroups(comp,x+14,yy+22,w-28,3,29); }
+  yy+=84;
   /* grade hierarchy: small label + thresholds on the top line, the
      letter/score poster below — never three texts on one baseline */
   text('GRADE',x+18,yy+15,11.5,'#a8c8cc','left','800','system-ui,sans-serif');
@@ -6866,7 +6973,7 @@ function drawChartScreen(){
        per sighted named place, kind-shaped, countable by eye */
     const comp=S.completion(st);
     text('SIGHTED '+comp.sighted+'/'+comp.named,44,sy+58,19,'#9fe8df','left','800','system-ui,sans-serif');
-    drawSightedIcons(comp.keys,196,sy+50,comp.sighted,Math.min(17.5,(VW-470)/Math.max(1,comp.sighted))); // icons end clear of the paid/quests text
+    drawSightedGroups(comp,222,sy+38,714,6,36); // six kind groups end clear of the paid/quests text
     text('paid '+comp.paid+'/6 · quests '+comp.questsDone+'/'+comp.questsTotal,
       VW-44,sy+58,16,'#ffd682','right','800','system-ui,sans-serif'); }
   stripLine('named=10 landmarks+46 isles+6 shrines+24 region+15 confluences+62 soundings'+
