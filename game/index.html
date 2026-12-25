@@ -4035,8 +4035,51 @@ function drawBoat(x,y,w,dir,opts){
     ctx.fillStyle=scrim; ctx.fillRect(-178,-118,48,38); ctx.restore();
     ctx.restore(); // end elongated Warden figure
   } else {
-    ctx.fillStyle='rgba(146,90,60,0.75)'; ctx.fillRect(38,-132,26,22); // patch
-    ctx.strokeStyle='rgba(90,60,36,0.8)'; ctx.setLineDash([4,3]); ctx.strokeRect(38,-132,26,22); ctx.setLineDash([]);
+    /* round 23: the square brown patch becomes a hand-cut repair —
+       irregular polygon with uneven edges, canvas one step closer
+       to the cream sail (tan gradient, still well under the
+       Warden sail's moonlit value, sails stay brightest in
+       grayscale), cross-stitches worked round the whole edge and
+       the sail's fold planes carried THROUGH the patch so it sits
+       in the cloth, not on it. Captain, lantern, hull/OIL,
+       banked tag, Warden, upper fray, halo/scrim, sparkle arch
+       and storm MG all stand. */
+    const patchPts=[[40,-131],[52,-133],[63,-130],[65,-120],[62,-111],[50,-109],[39,-112],[37,-121]];
+    const patchPath=()=>{ ctx.beginPath();
+      patchPts.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
+      ctx.closePath(); };
+    ctx.fillStyle='rgba(60,44,26,0.30)'; ctx.save(); ctx.translate(1.8,2.2); // cast shadow under the SE edge
+    patchPath(); ctx.fill(); ctx.restore();
+    const patchG=ctx.createLinearGradient(37,0,65,0);
+    patchG.addColorStop(0,'rgba(160,126,88,0.94)');
+    patchG.addColorStop(0.55,'rgba(185,150,104,0.94)');
+    patchG.addColorStop(1,'rgba(198,164,116,0.94)'); // one step toward the sail, never past it, centre stays cloth not a pale hole
+    ctx.fillStyle=patchG; patchPath(); ctx.fill();
+    ctx.save(); patchPath(); ctx.clip(); // fold planes continue through the patch
+    ctx.strokeStyle='rgba(96,72,40,0.30)'; ctx.lineWidth=7; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(49,-134); ctx.quadraticCurveTo(45,-121,44,-108); ctx.stroke();
+    ctx.strokeStyle='rgba(255,244,214,0.20)'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(58,-134); ctx.quadraticCurveTo(59,-121,61,-108); ctx.stroke();
+    ctx.strokeStyle='rgba(96,72,40,0.18)'; ctx.lineWidth=3.4; // horizontal crease
+    ctx.beginPath(); ctx.moveTo(36,-119); ctx.quadraticCurveTo(51,-116,66,-121); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle='rgba(90,64,38,0.75)'; ctx.lineWidth=1.6; patchPath(); ctx.stroke(); // cut edge
+    ctx.strokeStyle='rgba(84,58,34,0.78)'; ctx.lineWidth=1.45; ctx.lineCap='round'; // cross-stitches round the edge, spaced so they read as thread not a wreath
+    for(let i=0;i<patchPts.length;i++){
+      const A=patchPts[i], B=patchPts[(i+1)%patchPts.length];
+      const segLen=Math.hypot(B[0]-A[0],B[1]-A[1]), nSt=Math.max(1,Math.round(segLen/9));
+      for(let j=0;j<nSt;j++){ const t=(j+0.5)/nSt;
+        const px=A[0]+(B[0]-A[0])*t, py=A[1]+(B[1]-A[1])*t;
+        const dx=51-px, dy=-121-py, dl=Math.hypot(dx,dy)||1; // inset toward the patch centre
+        const cx2=px+dx/dl*3.2, cy2=py+dy/dl*3.2;
+        const ex=(B[0]-A[0])/segLen, ey=(B[1]-A[1])/segLen; // along-edge unit
+        const nx=-ey, ny=ex;                                  // across-edge unit
+        ctx.beginPath(); // one X: two diagonal threads crossing
+        ctx.moveTo(cx2-ex*1.8-nx*1.8,cy2-ey*1.8-ny*1.8);
+        ctx.lineTo(cx2+ex*1.8+nx*1.8,cy2+ey*1.8+ny*1.8);
+        ctx.moveTo(cx2-ex*1.8+nx*1.8,cy2-ey*1.8+ny*1.8);
+        ctx.lineTo(cx2+ex*1.8-nx*1.8,cy2+ey*1.8-ny*1.8);
+        ctx.stroke(); } }
     ctx.fillStyle='#7c4a3a'; ctx.beginPath(); // pennant
     ctx.moveTo(2,-238); ctx.quadraticCurveTo(-30,-232+Math.sin(animT*5)*4,-52,-224); ctx.lineTo(2,-220); ctx.closePath(); ctx.fill();
   }
@@ -6409,6 +6452,47 @@ function drawCaptainBack(x,y,h){
   ctx.strokeStyle='rgba(40,30,12,0.9)'; ctx.lineWidth=2.6; // chin strap under the flap
   ctx.beginPath(); ctx.moveTo(-27,-220); ctx.quadraticCurveTo(-34,-196,-30,-176); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(27,-220); ctx.quadraticCurveTo(34,-196,30,-176); ctx.stroke();
+  /* round 23: hero back detail pass — a THIN bright dawn core on
+     the hat's NW crown arc, west flap edge and west half of the
+     flap hem, plus the west/north shoulder-yoke and sleeve top
+     edges, so the back separates from the pale causeway without
+     growing the hero (120px = 15% frame held) or touching the
+     lantern, vendor, temple, fork tag or minimap. Below the
+     scarf tail the centre back seam gets pale stitch dashes, the
+     belt a lit top edge + stitch row + keeper loops, and the
+     coat vent stitched edges down to the hem notch. */
+  ctx.lineCap='round';
+  ctx.strokeStyle='rgba(255,248,220,0.95)'; ctx.lineWidth=1.6; // dawn core, NW crown arc
+  ctx.beginPath(); ctx.moveTo(-28,-222);
+  ctx.quadraticCurveTo(-30,-250,-6,-255); ctx.stroke();
+  ctx.strokeStyle='rgba(255,236,190,0.85)'; ctx.lineWidth=1.8; // west flap edge + west hem core
+  ctx.beginPath(); ctx.moveTo(-28,-224); ctx.lineTo(-40,-186);
+  ctx.moveTo(-39,-184); ctx.lineTo(-2,-184); ctx.stroke();
+  ctx.strokeStyle='rgba(255,240,200,0.80)'; ctx.lineWidth=2.0; // north-west yoke rim
+  ctx.beginPath(); ctx.moveTo(-37,-197);
+  ctx.quadraticCurveTo(-18,-208,2,-209); ctx.stroke();
+  ctx.strokeStyle='rgba(255,232,180,0.75)'; ctx.lineWidth=2.2; // west sleeve top edge, stride swing kept
+  ctx.beginPath(); ctx.moveTo(-40,-190);
+  ctx.quadraticCurveTo(-58,-158,-54-swing,-118+Math.abs(swing)*0.35); ctx.stroke();
+  ctx.strokeStyle='rgba(8,14,10,0.85)'; ctx.lineWidth=3.4; // centre seam below the scarf tail, re-inked
+  ctx.beginPath(); ctx.moveTo(0,-122); ctx.quadraticCurveTo(1,-112,0,-104); ctx.stroke();
+  ctx.strokeStyle='rgba(255,226,170,0.80)'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]); // seam stitch dashes flanking it
+  for(const sx2 of [-4.5,4.5]){ ctx.beginPath();
+    ctx.moveTo(sx2,-122); ctx.quadraticCurveTo(sx2+1,-112,sx2,-104); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,214,150,0.70)'; ctx.lineWidth=2.0; // belt lit top edge
+  ctx.beginPath(); ctx.moveTo(-40,-108); ctx.lineTo(40,-108); ctx.stroke();
+  ctx.strokeStyle='rgba(255,226,170,0.45)'; ctx.lineWidth=1.3; ctx.setLineDash([4,4]); // belt stitch row, quiet at hero size
+  ctx.beginPath(); ctx.moveTo(-38,-99); ctx.lineTo(38,-99); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(52,38,24,0.98)'; // keeper loops either side of the buckle
+  ctx.fillRect(-24,-109,6,14); ctx.fillRect(18,-109,6,14);
+  ctx.strokeStyle='rgba(255,214,150,0.55)'; ctx.lineWidth=1.3;
+  ctx.strokeRect(-24,-109,6,14); ctx.strokeRect(18,-109,6,14);
+  ctx.strokeStyle='rgba(255,226,170,0.75)'; ctx.lineWidth=1.6; ctx.setLineDash([4,3]); // vent stitch edges to the hem notch
+  ctx.beginPath(); ctx.moveTo(0,-102); ctx.lineTo(4,-87);
+  ctx.moveTo(0,-102); ctx.lineTo(-6,-87); ctx.stroke();
+  ctx.setLineDash([]);
   ctx.restore();
 }
 function drawGroundRoutes(){
@@ -7177,6 +7261,46 @@ function drawTempleInterior(){
     ctx.moveTo(cx,cy-15); ctx.lineTo(cx,cy+16); ctx.stroke(); }
   // the captain over-the-shoulder, offering the True Name to the slot
   drawGhost(340,730,204,{dir:1,carry:st.carrying>=0,offer:true,captain:true,lantern:st.lantern,moving:false}); // 204px = 25.5% frame: navy captain ghost, peaked cap, short coat, oil lantern, half-transparent
+  /* round 23: foreground floor life — thin warm candle/brazier
+     reflection glints broken across the south steps and floor,
+     dashes widening and drifting outward as they come toward
+     the camera (floor perspective), sparse by design; plus a
+     few offering petals and coins scattered at the runner's
+     foot. All south of the plinth tiers' top (y>=656), clear of
+     captain (x<=410), runner cloth (x608..688 above y644),
+     brazier bowls/legs, both ledgers, panels and the bottom
+     banner (y>=738). Orb altar r21.3, orb hand and lantern held. */
+  ctx.lineCap='round';
+  for(const sx3 of [434,498,798,862]){ // brazier feet + altar candle columns reflected south
+    for(let r2=0;r2<4;r2++){ const gy3=664+r2*18+r2*r2*1.6;
+      const gx3=sx3+(sx3-ax)*0.045*r2, hw3=9+r2*4.2;
+      ctx.strokeStyle='rgba(255,214,150,'+(0.42-r2*0.07)+')';
+      ctx.lineWidth=2.6-r2*0.25; ctx.beginPath();
+      ctx.moveTo(gx3-hw3,gy3); ctx.quadraticCurveTo(gx3,gy3-1.8,gx3+hw3,gy3+0.8);
+      ctx.stroke(); } }
+  for(const [gx4,gy4,gw4,ga4] of [ // sparse centre-floor glints below the runner foot
+      [548,708,30,0.24],[648,716,38,0.26],[752,708,30,0.24],
+      [596,728,42,0.18],[704,728,42,0.18]]){
+    ctx.strokeStyle='rgba(255,226,170,'+ga4+')'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(gx4-gw4/2,gy4);
+    ctx.quadraticCurveTo(gx4,gy4-2,gx4+gw4/2,gy4+1); ctx.stroke(); }
+  for(const [px4,py4,pr4,pc4] of [ // offering petals beside + before the runner foot
+      [568,664,0.5,'rgba(232,150,140,0.92)'],[588,680,-0.4,'rgba(246,205,170,0.92)'],
+      [560,692,0.9,'rgba(220,120,120,0.90)'],[596,700,0.2,'rgba(232,150,140,0.90)'],
+      [706,666,-0.6,'rgba(246,205,170,0.92)'],[728,682,0.4,'rgba(232,150,140,0.92)'],
+      [700,698,-0.9,'rgba(220,120,120,0.90)'],[620,712,0.6,'rgba(232,150,140,0.88)'],
+      [668,720,-0.3,'rgba(246,205,170,0.88)'],[646,704,1.1,'rgba(220,120,120,0.86)']]){
+    ctx.fillStyle=pc4; ctx.beginPath();
+    ctx.ellipse(px4,py4,6.4,3.1,pr4,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(150,70,60,0.55)'; ctx.lineWidth=1.1; ctx.beginPath();
+    ctx.moveTo(px4-Math.cos(pr4)*5,py4-Math.sin(pr4)*5);
+    ctx.lineTo(px4+Math.cos(pr4)*5,py4+Math.sin(pr4)*5); ctx.stroke(); }
+  for(const [cx5,cy5] of [[580,672],[716,674],[604,716],[690,712],[640,724],[736,700]]){ // offering coins, gold rim + glint
+    ctx.fillStyle='#c9a45c'; ctx.beginPath();
+    ctx.ellipse(cx5,cy5,5.6,3.4,0,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(90,60,20,0.85)'; ctx.lineWidth=1.2; ctx.stroke();
+    ctx.fillStyle='rgba(255,240,200,0.95)'; ctx.beginPath();
+    ctx.ellipse(cx5-1.8,cy5-1.1,1.9,1.1,-0.4,0,7); ctx.fill(); }
   // near column silhouettes frame the POV (foreground, out of focus dark)
   column(238,42,-10,820,true);  // FG west column: epitaph wall ends x194, hall window opens x259
   column(1002,42,-10,820,false); // FG east column: hall window closes x981, ledger starts x1034 — neither chews the altar (x450..846)
@@ -8615,8 +8739,8 @@ function drawCodexIcon(e,x,y,s,owned){
      ~20.5x1.10=22.6 stays inside disc r23 and clear of the price
      band (x+19.5) and name band; tick ring + seed pips removed,
      they fought the glyph at 768/thumb25 — rim + top light only */
-  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=5.2; ctx.lineCap='round'; ctx.lineJoin='round'; // round 20: glyph stroke 4.8 -> 5.2, scale 1.10 held — glyph still small in the disc; max extent ~22.6+0.2 half-stroke stays inside disc r23, clear of price band x+19.5 + name band, medallion pool 0.28 / owned ground / digit column all stand
-  ctx.save(); ctx.scale(1.10,1.10);
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=5.2; ctx.lineCap='round'; ctx.lineJoin='round'; // round 23: glyph stroke 5.2 held, scale 1.10 -> 1.12 (1.16 measured too far: max glyph extent ~20.5x1.16=23.8 would touch/cross the disc rim r23 and the fish tail x20x1.16x0.422 from centre x+9.75 lands x+19.54 on the price band x+19.5; at 1.12 extent 20.5x1.12=22.96 stays inside the rim, fish tail x+19.20 clears the band, disc x+0.04..19.46 / centre x+9.75 / scale 0.422, name band, pool 0.28, owned ground, digit 34px weight900 cap0.78 right x+53.5, m x+54.5, oil 30.5, name 16px all stand, 54 cells no overflow/cut)
+  ctx.save(); ctx.scale(1.12,1.12);
   const k=e.icon;
   if(e.kind==='fragment'){
     if(k===0){ ctx.beginPath(); ctx.moveTo(0,-19); ctx.lineTo(13,7); ctx.lineTo(2,18.5); ctx.lineTo(-14,5); ctx.closePath();
@@ -8665,7 +8789,7 @@ function drawCodexIcon(e,x,y,s,owned){
     else { ctx.beginPath(); ctx.moveTo(-18.5,7.5); ctx.quadraticCurveTo(0,19.5,18.5,7.5); ctx.lineTo(12.5,-2.5);
       ctx.lineTo(-12.5,-2.5); ctx.closePath(); ctx.fill(); }
   }
-  ctx.restore(); // round 14: end glyph 1.10 scale
+  ctx.restore(); // round 23: end glyph 1.12 scale (1.16 would touch rim r23 + price band, see above)
   /* medallion finish kept minimal: one top-left light arc on the
      disc rim — the simplified glyph owns the cell now */
   ctx.strokeStyle='rgba(255,248,226,0.96)'; ctx.lineWidth=2.5; ctx.lineCap='round'; // round 15 top light one notch up with the rim

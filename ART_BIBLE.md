@@ -1537,3 +1537,70 @@ altar orb + gutter-clear medallions; grade A81<A89, paid4/6,
 2D painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy are
 the gains. NOT submitted.
+
+## Round 23 25/12 (this commit)
+ART POLISH on candidate 518df7e, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 hero
+back: thin bright dawn core on the NW crown arc, west flap
+edge and west half of the flap hem, west/north yoke rim and
+west sleeve top edge (stride swing kept), centre back seam
+re-inked below the scarf with pale stitch dashes, belt lit
+top edge + quiet stitch row + keeper loops, coat vent stitch
+edges to the hem notch; hero size 120px = 15% frame held,
+lantern, causeway glints, vendor, temple, fork tag and
+minimap uncovered; shot1 alone MAD 1v2 42.693 -> 42.714.
+Shot2 player-sail patch: square brown rect replaced by a
+hand-cut irregular polygon (uneven edges, SE cast shadow),
+tan canvas gradient one step closer to the cream sail
+(160,126,88 -> 198,164,116, still well under the Warden
+sail's moonlit value), spaced cross-stitches worked round
+the whole edge and the sail fold planes (shadow + light +
+crease) carried through the patch; captain, lantern,
+hull/OIL, banked +352, Warden, upper fray, halo/scrim,
+sparkle arch and storm MG held, sails still brightest
+grayscale; MAD 1v2 42.714 -> 42.711 after the patch, final
+42.715, no east-soak compensation spent (soaks52 deep0.70
+held). Shot3 foreground floor: thin warm candle/brazier
+reflection glints broken across the south steps and floor
+(dashes widening/drifting outward toward camera, alpha
+0.42 -> 0.21, plus 5 sparse centre-floor glints) and 10
+offering petals + 6 gold coins at the runner's foot, all
+y>=656 clear of captain, runner cloth, brazier bowls/legs,
+both ledgers, panels, text and bottom banner; orb altar
+r21.3, orb hand and lantern held. Shot4 glyph scale
+1.10 -> 1.12 at stroke 5.2 (1.16 measured too far: max
+glyph extent ~20.5x1.16=23.8 would touch/cross disc rim
+r23 and the fish tail would land x+19.54 on the price band
+x+19.5; at 1.12 extent 22.96 stays inside the rim, fish
+tail x+19.20 clears the band, disc x+0.04..19.46 centre
+x+9.75 scale0.422 and name band clear); digit weight900
+34px cap0.78 right x+53.5, m x+54.5, oil chip 30.5, name
+16px, 54 cells no overflow/cut. MAD exact RGB 64x36
+BICUBIC 42.7-62.0 all pairs >40 (1v2 42.715, target
+>=42.50 met; 1v3 48.715, 1v4 47.317, 2v3 43.819, 2v4
+54.914, 3v4 61.974), sim 257/257, playtest 57/57, main.ts
+from / exit 0, shots 225.1-242.5KiB (<=245), full + 768 +
+thumb25 + grayscale + hero/patch/floor/codex before-after
+crops checked, overlap/crop/number drift 0. Remaining
+faults (parent eye): shot1 hero back detail reads at crop,
+belt stitch still slightly busy at 3x crop (quiet at full/
+thumb25), seam mostly under the scarf by design; shot2
+patch now reads hand-stitched cloth with folds through it,
+stitches still a touch regular at extreme crop; shot3
+glints thin/sparse by design (petals/coins carry the floor
+at 768, glints crop-level), ledger labels readable at 768
+not thumb25; shot4 glyph only one small notch bigger
+(1.12, rim-bound — 1.16 does not fit), still small in cell.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named 163>144,
+quests 97/248, routes 1296>804, rim-lit hero back +
+hand-stitched sail patch + candle-glinted offering floor +
+rim-clear bigger glyphs; grade A81<A89, paid4/6, 2D
+painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy are
+the gains. NOT submitted.
