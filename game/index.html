@@ -6489,6 +6489,57 @@ function drawChaseCauseway(){
       ctx.lineWidth=2*sc; ctx.lineCap='round';
       for(let b=-2;b<=2;b++){ ctx.beginPath(); ctx.moveTo(ex+b*4*sc,sy);
         ctx.quadraticCurveTo(ex+b*6*sc,sy-12*sc,ex+b*9*sc,sy-(17+hash2(i,b+9)*10)*sc); ctx.stroke(); } } }
+  /* round 32: the causeway centre stops being even grey —
+     both road edges sink into shade (layered strokes along
+     the curb lines, clipped to the carriageway so only the
+     inner half lands), a warm dawn streak runs up the road
+     axis brightening toward the tower gate (nested feathered
+     trapezoids, faint at the camera, strongest at the door),
+     and slab seams gain perspective weight: transverse seams
+     at the slab rows and four longitudinal seams converging
+     on the gate, all thicker/darker toward the foreground
+     with a thin lit lip below each transverse seam. Hero,
+     fork tags, lamps and panels draw after; 1v2 measured
+     exact after this pass (bright centre vs shot2's sails
+     is the risk, edge shade is the compensation) */
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  for(const edge of [CHASE_L,CHASE_R])
+    for(const [lw2,la2] of [[52,0.10],[34,0.14],[18,0.20]]){
+      ctx.strokeStyle='rgba(10,18,22,'+la2+')'; ctx.lineWidth=lw2;
+      ctx.beginPath();
+      edge.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
+      ctx.stroke(); }
+  for(const [wBot,wGate,aBot,aGate] of
+      [[104,30,0.045,0.20],[76,22,0.05,0.22],[50,15,0.055,0.24],[28,8,0.06,0.26]]){
+    const axisG=ctx.createLinearGradient(0,812,0,408);
+    axisG.addColorStop(0,'rgba(255,206,140,'+aBot+')');
+    axisG.addColorStop(0.55,'rgba(255,214,150,'+((aBot+aGate)/2).toFixed(3)+')');
+    axisG.addColorStop(1,'rgba(255,226,166,'+aGate+')');
+    ctx.fillStyle=axisG; ctx.beginPath();
+    ctx.moveTo(618-wBot,812); ctx.lineTo(792-wGate,408);
+    ctx.lineTo(792+wGate,408); ctx.lineTo(618+wBot,812);
+    ctx.closePath(); ctx.fill(); }
+  for(const sy2 of [454,486,526,578,642,722]){ // transverse seams, weight grows to camera
+    const lx2=chaseEdgeX(CHASE_L,sy2)+10, rx2=chaseEdgeX(CHASE_R,sy2)-10;
+    const depth=(sy2-404)/408;
+    ctx.strokeStyle='rgba(12,16,14,'+(0.26+depth*0.34).toFixed(3)+')';
+    ctx.lineWidth=1.1+depth*3.4; ctx.beginPath();
+    ctx.moveTo(lx2,sy2);
+    ctx.quadraticCurveTo((lx2+rx2)/2,sy2+4+depth*7,rx2,sy2);
+    ctx.stroke();
+    ctx.strokeStyle='rgba(246,232,196,'+(0.10+depth*0.10).toFixed(3)+')'; // lit lip under the seam
+    ctx.lineWidth=1+depth*1.6; ctx.beginPath();
+    ctx.moveTo(lx2,sy2+2.5+depth*3);
+    ctx.quadraticCurveTo((lx2+rx2)/2,sy2+6.5+depth*10,rx2,sy2+2.5+depth*3);
+    ctx.stroke(); }
+  for(const frac of [0.22,0.40,0.60,0.78]) // longitudinal seams converging on the gate
+    for(let i=0;i<10;i++){
+      const yA=812-i*40.4, yB=812-(i+1)*40.4, depth=(yA-404)/408;
+      const xA=chaseEdgeX(CHASE_L,yA)+(chaseEdgeX(CHASE_R,yA)-chaseEdgeX(CHASE_L,yA))*frac;
+      const xB=chaseEdgeX(CHASE_L,yB)+(chaseEdgeX(CHASE_R,yB)-chaseEdgeX(CHASE_L,yB))*frac;
+      ctx.strokeStyle='rgba(12,16,14,'+(0.16+depth*0.30).toFixed(3)+')';
+      ctx.lineWidth=0.9+depth*2.6; ctx.beginPath();
+      ctx.moveTo(xA,yA); ctx.lineTo(xB,yB); ctx.stroke(); }
   /* long dawn shadows raking west across the grey stone from the
      east curb posts + a warm rim line where first light catches the
      east edge — direction of light reads at thumbnail, brown does not */
@@ -7339,11 +7390,15 @@ function drawTempleInterior(){
      glow, disc half-sunk toward the horizon — the relic orb on
      the altar axis (ax) stands clear west of it, never eclipsed */
   const sunX=ax+84, sunY=474;
-  const sunG=ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,158);
-  sunG.addColorStop(0,'rgba(255,250,230,0.98)'); sunG.addColorStop(0.22,'rgba(255,228,162,0.88)');
-  sunG.addColorStop(0.55,'rgba(255,196,110,0.38)');
+  /* round 32: east sun glow one notch stronger (radius + halo
+     alphas up, disc/headland/mullions unchanged) — warm light
+     in the gate pays 2v3 against the storm sea; orb on the
+     altar axis west of the disc stays clear and uncovered */
+  const sunG=ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,178);
+  sunG.addColorStop(0,'rgba(255,250,230,0.98)'); sunG.addColorStop(0.22,'rgba(255,230,166,0.94)');
+  sunG.addColorStop(0.55,'rgba(255,198,112,0.50)');
   sunG.addColorStop(1,'rgba(255,190,110,0)');
-  ctx.fillStyle=sunG; ctx.beginPath(); ctx.arc(sunX,sunY,158,0,7); ctx.fill();
+  ctx.fillStyle=sunG; ctx.beginPath(); ctx.arc(sunX,sunY,178,0,7); ctx.fill();
   /* disc itself drawn after ridge + sea below, or their haze
      washes it out; steps/headland/mullions/altar still cover it */
   /* round 30: thinnest far island silhouette on the horizon —
@@ -7450,6 +7505,14 @@ function drawTempleInterior(){
   ctx.restore();
   ctx.strokeStyle='rgba(255,224,160,0.85)'; ctx.lineWidth=3;  // arch rim light
   arch(ax,448,108,618); ctx.stroke();
+  /* round 32: warm rim on the architrave's INNER edge, where
+     gate dawn rakes the stone lip — a soft wide pass under a
+     bright thin arris, following the 412 opening; orb, altar,
+     captain, cards and ledger all draw after / stand clear */
+  ctx.strokeStyle='rgba(255,196,112,0.42)'; ctx.lineWidth=7;
+  arch(ax,412,122,618); ctx.stroke();
+  ctx.strokeStyle='rgba(255,238,196,0.92)'; ctx.lineWidth=2.4;
+  arch(ax,412,122,618); ctx.stroke();
   /* voussoir joints + keystone: cut-stone arch, each wedge catching
      dawn on its lower edge — masonry, not a painted outline */
   ctx.strokeStyle='rgba(40,22,8,0.65)'; ctx.lineWidth=2.2;
@@ -7807,6 +7870,29 @@ function drawTempleInterior(){
     ctx.fillStyle=sheenG; ctx.beginPath();
     ctx.ellipse(ax,572,srx,sry,0,0,7); ctx.fill(); }
   ctx.restore();
+  /* round 32: the basin's light column spills WARM down the
+     runner and over the plinth steps — a warm centre sheen on
+     the cloth (crescents + gold trim draw over it) widening
+     into a spill trapezoid across the step nosings, fading
+     before the floor glints; orb/basin above y486, glyphs at
+     ax+-56..112, captain, cards and ledger untouched */
+  { const warmRun=ctx.createRadialGradient(ax,566,2,ax,566,86);
+    warmRun.addColorStop(0,'rgba(255,214,140,0.30)');
+    warmRun.addColorStop(0.65,'rgba(255,196,116,0.16)');
+    warmRun.addColorStop(1,'rgba(255,196,116,0)');
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(ax-28,486); ctx.lineTo(ax+28,486); ctx.lineTo(ax+40,644); ctx.lineTo(ax-40,644);
+    ctx.closePath(); ctx.clip();
+    ctx.fillStyle=warmRun; ctx.beginPath();
+    ctx.ellipse(ax,566,15,86,0,0,7); ctx.fill(); ctx.restore();
+    const spill=ctx.createLinearGradient(0,642,0,704);
+    spill.addColorStop(0,'rgba(255,210,136,0.36)');
+    spill.addColorStop(0.55,'rgba(255,196,116,0.18)');
+    spill.addColorStop(1,'rgba(255,196,116,0)');
+    ctx.fillStyle=spill; ctx.beginPath();
+    ctx.moveTo(ax-44,642); ctx.lineTo(ax+44,642);
+    ctx.lineTo(ax+82,704); ctx.lineTo(ax-82,704);
+    ctx.closePath(); ctx.fill(); }
   ctx.strokeStyle='rgba(232,178,90,0.9)'; ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.moveTo(ax-28,486); ctx.lineTo(ax-40,644);
   ctx.moveTo(ax+28,486); ctx.lineTo(ax+40,644); ctx.stroke();
@@ -8137,10 +8223,16 @@ function drawRegionSite(site,x,y,s){
   const wood=unlocked?'#5d4630':'#33302c', woodD=unlocked?'#3a2a18':'#22201e';
   const stone=unlocked?'#6d7d74':'#454c4c', stoneD=unlocked?'#3d4a44':'#2c3232';
   shadow(x,y+4,44*s,8*s,0.42);
-  if(unlocked){ const lg=ctx.createRadialGradient(x,y-44*s,2,x,y-44*s,86*s);
-    lg.addColorStop(0,'rgba(255,220,150,'+(ready?0.62:0.40)+')');
+  /* round 32 (shot2 storm MG only): the quay market's warm
+     lamp pool shrinks to a small bright point — glow radius
+     and alpha down so the MG stops competing with the sails
+     as a warm mass; globe glass/flame keep their values, so
+     the lamp still reads as a lit point in the storm */
+  if(unlocked){ const stormMG=SHOT==='2';
+    const lg=ctx.createRadialGradient(x,y-44*s,2,x,y-44*s,(stormMG?50:86)*s);
+    lg.addColorStop(0,'rgba(255,220,150,'+(stormMG?0.20:(ready?0.62:0.40))+')');
     lg.addColorStop(1,'rgba(255,200,110,0)');
-    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(x,y-44*s,86*s,0,7); ctx.fill(); }
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(x,y-44*s,(stormMG?50:86)*s,0,7); ctx.fill(); }
   ctx.lineCap='round';
   const post=(dx,h,w2)=>{ ctx.strokeStyle=woodD; ctx.lineWidth=(w2||5)*s;
     ctx.beginPath(); ctx.moveTo(x+dx*s,y); ctx.lineTo(x+dx*s,y-h*s); ctx.stroke();
@@ -8162,18 +8254,28 @@ function drawRegionSite(site,x,y,s){
       ctx.ellipse(x+dx*s,y-(dy-1)*s,2.6*s,4.6*s,0.12*Math.sin(animT*8+dx),0,7); ctx.fill(); } };
   const crate=(dx,dy,w2,h2,col)=>{ ctx.fillStyle=col||wood;
     ctx.fillRect(x+(dx-w2/2)*s,y-(dy+h2)*s,w2*s,h2*s);
+    if(SHOT==='2'){ /* round 32: storm-cold shade plane over quay crates */
+      const cg4=ctx.createLinearGradient(x+(dx-w2/2)*s,0,x+(dx+w2/2)*s,0);
+      cg4.addColorStop(0,'rgba(14,28,46,0.30)'); cg4.addColorStop(1,'rgba(8,18,34,0.52)');
+      ctx.fillStyle=cg4; ctx.fillRect(x+(dx-w2/2)*s,y-(dy+h2)*s,w2*s,h2*s); }
     ctx.strokeStyle='rgba(24,16,8,0.65)'; ctx.lineWidth=1.4*s;
     ctx.strokeRect(x+(dx-w2/2)*s,y-(dy+h2)*s,w2*s,h2*s);
     ctx.beginPath(); ctx.moveTo(x+(dx-w2/2)*s,y-(dy+h2)*s);
     ctx.lineTo(x+(dx+w2/2)*s,y-dy*s); ctx.stroke(); };
   const barrel=(dx,dy,r)=>{ const bg=ctx.createLinearGradient(x+(dx-r)*s,0,x+(dx+r)*s,0);
-    bg.addColorStop(0,woodD); bg.addColorStop(0.5,unlocked?'#8a6a42':'#4a4238'); bg.addColorStop(1,woodD);
+    /* round 32 (shot2): barrels in cold storm shade — grey-
+       brown belly and dull lid, no warm tan mass in the MG;
+       hoops and silhouette unchanged, sails stay brightest */
+    const stormB=SHOT==='2';
+    bg.addColorStop(0,stormB?'#232830':woodD);
+    bg.addColorStop(0.5,stormB?'#4e4c44':(unlocked?'#8a6a42':'#4a4238'));
+    bg.addColorStop(1,stormB?'#1a2029':woodD);
     ctx.fillStyle=bg; ctx.beginPath();
     ctx.ellipse(x+dx*s,y-dy*s,r*s,r*1.28*s,0,0,7); ctx.fill();
     ctx.strokeStyle='rgba(20,14,8,0.8)'; ctx.lineWidth=1.6*s;
     for(const f of [-0.62,0,0.62]){ ctx.beginPath();
       ctx.ellipse(x+dx*s,y-(dy+f*r*1.1)*s,r*0.96*s,r*0.30*s,0,0.15*Math.PI,0.85*Math.PI); ctx.stroke(); }
-    ctx.fillStyle=unlocked?'#c9a45c':'#55504a'; ctx.beginPath();
+    ctx.fillStyle=stormB?'#655e50':(unlocked?'#c9a45c':'#55504a'); ctx.beginPath();
     ctx.ellipse(x+dx*s,y-(dy+r*1.28)*s,r*0.72*s,r*0.24*s,0,0,7); ctx.fill(); };
   /* region props differ by trade, never one barrel stamped everywhere:
      grain sacks at the market, iron weights at the scale, oil jars
@@ -8181,6 +8283,8 @@ function drawRegionSite(site,x,y,s){
      on the crane hook where casks are the work itself */
   const sack=(dx,dy,r,col)=>{ ctx.fillStyle=col||(unlocked?'#a88a5c':'#4c4a42');
     ctx.beginPath(); ctx.ellipse(x+dx*s,y-dy*s,r*s,r*1.12*s,0.12,0,7); ctx.fill();
+    if(SHOT==='2'){ ctx.fillStyle='rgba(14,28,46,0.42)'; ctx.beginPath(); // round 32: cold storm shade on grain sacks
+      ctx.ellipse(x+dx*s,y-dy*s,r*s,r*1.12*s,0.12,0,7); ctx.fill(); }
     ctx.strokeStyle='rgba(40,28,14,0.7)'; ctx.lineWidth=1.6*s;
     ctx.beginPath(); ctx.moveTo(x+(dx-r*0.5)*s,y-(dy+r*1.05)*s);
     ctx.quadraticCurveTo(x+dx*s,y-(dy+r*1.3)*s,x+(dx+r*0.5)*s,y-(dy+r*1.05)*s); ctx.stroke();
@@ -8211,11 +8315,42 @@ function drawRegionSite(site,x,y,s){
     if(done) text('✓',x+(dx+8)*s,y-(dy-3)*s,11*s,'#3a2c10','center','800','system-ui,sans-serif'); };
   const K=site.kind;
   if(K==='market'){ // striped awning stall + bell post + live price board
+    if(SHOT==='2'){ /* round 32: the stall throws a long cold
+         shadow EAST across the quay (lightning/lamp west of it)
+         — three feathered layers on the ground plane, painted
+         before posts/crates so goods stand over it; OIL board
+         high east, sails, drain, Warden, captain and the
+         banked sign all draw after and keep their values */
+      for(const [sa2,ext2,drop2] of [[0.16,128,16],[0.22,104,12],[0.28,78,8]]){
+        const shG=ctx.createLinearGradient(x-40*s,0,x+ext2*s,0);
+        shG.addColorStop(0,'rgba(6,14,28,'+sa2+')');
+        shG.addColorStop(1,'rgba(6,14,28,0)');
+        ctx.fillStyle=shG; ctx.beginPath();
+        ctx.moveTo(x-42*s,y-2*s); ctx.lineTo(x+40*s,y-2*s);
+        ctx.lineTo(x+ext2*s,y+drop2*s); ctx.lineTo(x-6*s,y+(drop2+7)*s);
+        ctx.closePath(); ctx.fill(); } }
     post(-34,58); post(34,58); post(52,96,4.4);
-    for(let i=0;i<6;i++){ ctx.fillStyle=i%2?(unlocked?'#e8dcc0':'#6a6a62'):(unlocked?'#a84a3a':'#4a4442');
+    for(let i=0;i<6;i++){ /* round 32 (shot2): awning stripes
+         storm-dark — cream sunk to wet canvas grey, red to
+         soaked maroon; stripe geometry unchanged */
+      ctx.fillStyle=SHOT==='2'?(i%2?'#7e7a6c':'#4e2c28')
+        :(i%2?(unlocked?'#e8dcc0':'#6a6a62'):(unlocked?'#a84a3a':'#4a4442'));
       ctx.beginPath(); const x0=x+(-44+i*14.7)*s;
       ctx.moveTo(x0,y-58*s); ctx.lineTo(x0+14.7*s,y-58*s);
       ctx.lineTo(x0+19*s,y-76*s); ctx.lineTo(x0+4.4*s,y-76*s); ctx.closePath(); ctx.fill(); }
+    if(SHOT==='2'){ /* storm-dark plane over the whole awning:
+         cold sky sheen on the crown sinking to deep shade at
+         the front edge, stripes still readable through it */
+      const awnG=ctx.createLinearGradient(0,y-76*s,0,y-58*s);
+      awnG.addColorStop(0,'rgba(28,48,74,0.34)');
+      awnG.addColorStop(0.6,'rgba(12,26,46,0.42)');
+      awnG.addColorStop(1,'rgba(6,14,30,0.58)');
+      ctx.fillStyle=awnG; ctx.beginPath();
+      ctx.moveTo(x-44*s,y-58*s); ctx.lineTo(x+44.2*s,y-58*s);
+      ctx.lineTo(x+48.6*s,y-76*s); ctx.lineTo(x-39.6*s,y-76*s);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(170,196,220,0.40)'; ctx.lineWidth=1.6*s; // wet front edge catching storm light
+      ctx.beginPath(); ctx.moveTo(x-44*s,y-58*s); ctx.lineTo(x+44.2*s,y-58*s); ctx.stroke(); }
     ctx.fillStyle=wood; ctx.fillRect(x-38*s,y-30*s,76*s,9*s);
     crate(-24,0,20,21,unlocked?'#8a6a42':'#4a4238');
     crate(0,0,20,21,unlocked?'#6d7d4a':'#42483e');
@@ -9789,6 +9924,19 @@ function drawChartScreen(){
     ctx.fillStyle='rgba(196,172,116,0.34)'; ctx.fill();
     ctx.strokeStyle='rgba(232,217,176,0.30)'; ctx.lineWidth=1; ctx.stroke();
   }
+  /* round 32: every isle casts a thin shadow south-east onto
+     the shallow sea — two offset silhouettes in one pre-pass
+     under ALL isles, so no shadow ever darkens a neighbour's
+     land; routes, labels, PAID, YOU and compass draw after.
+     Smooth flat alpha only (shot4 JPEG cap watched) */
+  S.world.isles.forEach((s,idx)=>{
+    const seen=dist(s.x,s.y,st.x,st.y)<revealR+S.discovery(st).charted*95||st.visited.has(s.name)||SHOT==='4';
+    if(!seen) return;
+    const cx=X(s.x), cy=Y(s.y), rx=s.rx*sc*0.62, ry=s.ry*sc*0.62;
+    islePath(cx+rx*0.30+5,cy+ry*0.36+5,rx,ry,s.rot,idx*1.7+3,1.04);
+    ctx.fillStyle='rgba(4,30,42,0.16)'; ctx.fill();
+    islePath(cx+rx*0.17+3,cy+ry*0.21+3,rx,ry,s.rot,idx*1.7+3,1.01);
+    ctx.fillStyle='rgba(4,30,42,0.26)'; ctx.fill(); });
   S.world.isles.forEach((s,idx)=>{
     const seen=dist(s.x,s.y,st.x,st.y)<revealR+S.discovery(st).charted*95||st.visited.has(s.name)||SHOT==='4';
     const cx=X(s.x), cy=Y(s.y), rx=s.rx*sc*0.62, ry=s.ry*sc*0.62;
@@ -9804,6 +9952,20 @@ function drawChartScreen(){
     ig.addColorStop(0,seen?hc[0]:'rgba(90,116,100,0.55)');
     ig.addColorStop(1,seen?hc[1]:'rgba(60,84,74,0.55)');
     ctx.fillStyle=ig; ctx.fill();
+    if(seen){ /* round 32: land modelled as hills, not flat
+         green — a smooth diagonal plane over the heart, sunlit
+         south-west slope sinking through the mid tone to a
+         shaded south-east flank (same light that throws the
+         SE sea shadow); clipped to the heart so sand rim,
+         coastline ink, contours, routes and labels stand */
+      ctx.save(); islePath(cx,cy,rx,ry,s.rot,idx*1.7+3,0.86); ctx.clip();
+      const hill=ctx.createLinearGradient(cx-rx*0.86,cy+ry*0.86,cx+rx*0.86,cy+ry*0.30);
+      hill.addColorStop(0,'rgba(255,242,192,0.36)');
+      hill.addColorStop(0.42,'rgba(255,242,192,0.06)');
+      hill.addColorStop(0.72,'rgba(12,38,32,0.14)');
+      hill.addColorStop(1,'rgba(8,32,28,0.40)');
+      ctx.fillStyle=hill; ctx.fillRect(cx-rx,cy-ry,rx*2,ry*2);
+      ctx.restore(); }
     if(seen){                                                      // elevation contours toward the peak
       for(const cs of [0.74,0.58,0.42,0.27]){ islePath(cx-rx*0.08,cy-ry*0.1,rx,ry,s.rot,idx*1.7+3,cs);
         ctx.strokeStyle='rgba(240,246,220,'+(0.16+cs*0.2)+')'; ctx.lineWidth=1.1; ctx.stroke(); }

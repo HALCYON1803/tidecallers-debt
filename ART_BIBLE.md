@@ -2185,3 +2185,95 @@ bought back; grade A81<A89, paid4/6, 2D painterly vs
 his 3D foreground — still NOT_WINNING on grade/art
 depth, completion + banked + focal hierarchy are the
 gains. NOT submitted.
+
+## Round 32 25/12 (this commit)
+2v3 BOUGHT OVER 43 + LAST EVEN FIELDS MODELLED, on
+candidate fc9a5a5 (round 31), numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2
++352, sighted148/163, quests97/248, posts21/46,
+sites9/24, soundings20/62, confluences1/6, ledger
+-620/+6, grade A81, fork -15/-23/-42; drift 0).
+Anchor quoted in tool result before first write;
+counted file edited only with the write/edit tools;
+MAD measured exact after each shot2/shot3 pass;
+NOT submitted.
+Shot3 warm-bright pays 2v3 first (lesson of round 31:
+darkening shot3 toward the storm sea spends 2v3,
+warming it returns it): east sun glow one notch
+stronger (radius 158->178, halo alphas up, disc/
+headland/mullions unchanged), the basin light column
+spills warm down the runner (warm centre sheen clipped
+to the cloth, crescents/trim over it) widening into a
+spill trapezoid across the plinth step nosings, and a
+warm rim on the architrave's inner edge (soft wide
+pass under a bright thin arris on the 412 opening);
+orb, captain, cards, ledger and panels untouched.
+2v3 42.744 -> 43.012 measured on shot3 alone.
+Shot2 storm MG stops competing warm with the sails:
+market awning stripes storm-dark (cream to wet canvas
+grey, red to soaked maroon) under a cold storm-dark
+plane sinking to the front edge with a wet edge catch-
+light, barrels in cold grey-brown shade with dull
+lids, crates and grain sacks under cold shade planes,
+the stall throws a three-layer cold shadow east across
+the quay at ground level, and region lamp glow shrinks
+(radius 86->50, alpha 0.40->0.20) so market lamps are
+small bright points, globe glass/flame values kept;
+OIL 7m plate, sails, drain, Warden, captain and the
++352 sign untouched, sails still the brightest
+grayscale mass (west 120.7 / east 104.3 vs market MG
+76.6 mean luminance). 1v2 42.881 -> 42.982 and 2v3
+43.012 -> 43.186 measured on shot2.
+Shot1 causeway centre modelled: both road edges sink
+into layered shade strokes clipped to the carriageway,
+a warm dawn streak runs up the road axis in nested
+feathered trapezoids brightening toward the tower
+gate, and slab seams gain perspective weight —
+transverse seams at the slab rows with lit lips and
+four longitudinal seams converging on the gate, all
+thicker/darker toward the foreground; hero, fork tags
+and panels draw after. The bright centre did not eat
+1v2 (edge shade + seams compensated): 1v2 42.982 ->
+43.211, floor >=42.80 held with room.
+Shot4 chart isles are hills, not flat green: a smooth
+diagonal plane over each isle heart, sunlit south-west
+slope sinking to a shaded south-east flank, and every
+isle casts a thin two-layer shadow south-east onto the
+shallow sea in one pre-pass under all isles (no shadow
+darkens a neighbour's land), all under routes, labels,
+PAID, YOU and compass; codex badge, glyph1.12,
+digit34, m x+54.5, oil30.5, name16px and all 54 cells
+untouched; smooth gradients/flat alpha only, shot4
+JPEG 242.9 -> 243.5KiB (<=245), 1v4 48.578 -> 48.384
+(>=47.5 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2
+43.211, 1v3 46.576, 1v4 48.384, 2v3 43.186 minimum,
+2v4 56.878, 3v4 61.088), sim 257/257, playtest
+57/57, main.ts from / exit 0, shots
+229.6/227.7/230.9/243.5KiB (<=245), full + 768 +
+thumb25 + grayscale + arch/market/causeway/chart
+before-after crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 the
+longitudinal + transverse seams read slightly ruled/
+grid-like in the near foreground and the warm axis
+trapezoid's west edge is faintly visible left of the
+captain; shot2 the stall's east shadow is mostly
+occluded by sail boom, drain motes and hull so it
+reads weak, and the MG is still busy small shapes
+under the darkened awning; shot3 the basin spill on
+the steps and warm runner sheen are subtle against
+the cyan column, sun disc still half-cut by mullion/
+headland (pre-existing); shot4 hill gradient and SE
+shadow are clear on large isles at full/768 but go
+quiet on small isles at thumb25, JPEG 243.5KiB still
+close under the cap; 2v3 buffer over 43.0 is 0.186
+and 1v2 sits 0.025 above it — the two lowest pairs
+are now balanced. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231,
+sighted 148/163, named 163>144, quests 97/248, routes
+1296>804, hall dawn/storm MG/causeway axis/chart
+isles no longer flat or even fields and every MAD
+pair clears 43; grade A81<A89, paid4/6, 2D painterly
+vs his 3D foreground — still NOT_WINNING on grade/art
+depth, completion + banked + focal hierarchy are the
+gains. NOT submitted.
