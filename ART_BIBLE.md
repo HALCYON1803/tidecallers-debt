@@ -700,3 +700,70 @@ a moon source, reflection and sparkle; grade A81<A89, paid4/6,
 2D painterly FG vs his 3D foreground grass — still
 NOT_WINNING on grade/art depth, completion + banked + focal
 hierarchy are the gains. NOT submitted.
+
+## Round 11 25/12 (this commit)
+ART POLISH on candidate fc1417f, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 west
+leaf rhythm broken into clumps: painterly masses and chase
+grass warp toward ~54/46px cluster centres (pull strongest at
+the extreme west corner, weaker inward/east), each clump owns
+a height factor 0.76-1.24 and lean offset, blade width +10%
+repays gap area, ~14% snapped blades fold over (len x0.66,
+extra lean, drooped tip); seed heads in three variants (slim
+dark / standard / fat pale drooping — size, colour, tilt and
+fluff count all differ) in both FG systems. East shelf
+(x800..1010) denser and darker to match the west: soaks
+30->38 with deep alpha 0.47->0.57, ribs 26->32 with fainter
+sheen (0.44->0.33) and wider darker shadow lips, algae
+12->15, pale flats dimmed, dawn band fainter (0.18->0.14),
+inlet thread and east channel still open. Hero reflection one
+step clearer above the fork strip: two-band coat smear
+(alpha 0.43/0.24), seven dawn glints, three lantern streaks,
+ending y+48, never over a fork card. Measured: shot1 edits
+alone lifted MAD 1v2 42.311 -> 42.454. Shot2 Warden cloak
+tail is a wider cloth wedge (prongs to -179/-164, ragged
+teeth on both trailing edges, deep notch), fill one step up
+(142,162,190,0.78 + inner 172,190,216,0.55), three
+longitudinal fold shadow bands with lit fold lines between —
+reads as flying cloth at 768, lantern whole over it. Sparkle
+path contrast up without growing bright area: dark under-dash
+offset south + brighter core (alpha 0.48-0.82), reflection
+columns fade 0.145->0.19; sails still brightest grayscale
+(mean 113 vs sea 63, sky 47.5), storm still dark, hull/OIL
+uncovered. Shot3 orb hand bigger and modelled: palm
+11x6.6u -> 14.5x8.4u with heel mass and hollow shade, four
+thick fingers (4.0u) curling to fingertip pads on the orb's
+lower third, longer thumb with pad; forearm value pulled
+toward coat (86,116,154 -> 66,94,130), separation by outline
++ rim; orb still clear of the brazier flame, lantern low
+west unchanged. Shot4 medallion wholly clear of the price
+band: icon raised y+50->y+48 and 0.34->0.36 (disc x+2.2..18.8),
+band left edge x+18->19.5, digit auto-fit column and serif m
+at x+53.5 unmoved, name 16px, no cell overflow/cut in 54.
+MAD 42.4-61.8 all pairs >40 (1v2 42.401, target >=42.35 met,
+up from round 10 42.311; 1v3 48.717, 1v4 47.080, 2v3 43.671,
+2v4 54.367, 3v4 61.846), sim 257/257, playtest 57/57,
+main.ts from / exit 0, shots 223.4-241.1KiB (<=245), full +
+768 + thumb25 + grayscale + west-leaf/east-shelf/hero-feet/
+Warden-tail/sparkle/orb-hand/medallion crops checked,
+overlap/crop/number drift 0. Remaining faults (parent eye):
+shot1 clumps read but west wall still dense-uniform at
+thumb25, seed variants subtle at 768, vendor face small;
+shot2 tail prongs still blade-tipped though the wedge + folds
+read cloth, sparkle dashes slightly ladder-regular west of
+the foam, storm dark overall, MAD 1v2 margin over target
++0.051; shot3 fingers read as dark ticks under the orb at
+768 (pads merge), ledger labels condensed; shot4 medallion
+whole but small, digits condensed (exact at 768, glyphs at
+thumb25). Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, quests 97/248, routes 1296>804, FG
+clumped painterly depth + storm moon/sparkle/reflection +
+cloth tail; grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth, completion
++ banked + focal hierarchy are the gains. NOT submitted.
