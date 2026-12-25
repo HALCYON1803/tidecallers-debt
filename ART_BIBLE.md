@@ -265,3 +265,39 @@ Verdict vs kiencx v4 (Counting231/A89/sighted31-144): banked
 525>231, sighted 63.8%>21.5%, named163>144, tasks248>216, grade
 A83<A89, paid4/6 + codex9 owned trail, 2D vs 3D + code depth trail
 — NOT_WINNING on art/code, numbers lead wider.
+
+## Pareto round 25/12 (this commit)
+Frontier from the sim: paid5 night3 schedule-impossible; paid5 +
+codex18 + banked<=420 night4 grade bound ~70.5 (B poster, three
+dawns -1080 + cheapest legal codex18 -222 in the ledger). Balanced
+point on the proven night-3 arc: codex 9->18 (9 more prefix-legal
+temple offerings -142/-132, refilled 4 wreck oil draws -32/+152),
+soundings 33->20 (dropped 13 lowest net/gross, frees gathering
+window), walker tolls 2->4 sites (+30 on the Log leg, legs
+<=225m/s in test). Paid4/6 night3, codex 18/54, banked +420
+= 30x2 road-nights(1+1+0+0) + 360 tolls (14 confl + 95 posts +
+191 soundings + 60 walker), sighted 93/163 (10/27/4/17/7/28),
+quests 94/248, sites 9/24, ledger earlier16 -755/-4 + last6
++131/+12 = -624/+8, grade 100-14-624/90+18/9 = 81.07 -> A81.
+Art: shot1 mint band warmed to gold reef + sky/terrain haze cut,
+temples solid (alpha cap 1, pillars/lighthouse 0.95), causeway
+slab facet contrast halved, fork cards 64px/0.84 alpha, hero
+104px (13%); shot2 Warden sail gradient lightened two stops,
+captain 112px, banked sign 372px formula 36px (storm veil 0.49,
+sail planes still read); shot3 ledger rows 15px, actual grade
+arithmetic printed, panel 586 tall (fork card 3 whole), hero
+132px + sou'wester neck flap; shot4 codex cells 64px, price 28px,
+oil 19px, counted arithmetic 16.5px. MAD 40.6-56.1 all pairs,
+sim 239/239, playtest 57/57, main.ts from / exit 0.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks/
+216 tasks/804 routes/sighted31-144, latest kiencx entry 05:47Z
+25/12, no newer in fresh Feed): banked 420>231, sighted 57.1%>
+21.5%, named 163>144, tasks 248>216, routes 1296>804, codex
+18 owned pictured; grade A81<A89, paid4/6 trail, 2D vs 3D and
+code-depth trail — still NOT_WINNING on art/grade, completion
+gap narrowed (codex was the weakest count, now 18/54).
+Remaining faults (parent eye): shot1 gold-green land shelf +
+white glow blob west still artificial; shot2 storm-dark overall;
+shot3 hero still long-coat/orb at small size, side panels squeeze
+hall; shot4 codex price borderline at thumb25, chart +15m labels
+small.

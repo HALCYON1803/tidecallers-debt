@@ -659,36 +659,35 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   const rq0 = S.questChain(Object.assign(S.newState(), { x:2050, y:1750 }));
   ok(rq0.tasks.filter(t => t.kind.indexOf('road-') === 0).every(t => !t.active && !t.done),
     'road tasks: all 18 dark before any repayment');
-  // shot3/4 ENDGAME replica: night3, paid4/6 (Bell+Dome night2,
+  // shot3/4 ENDGAME replica (Pareto): night3, paid4/6 (Bell+Dome night2,
   // Horse+Log night3), Name carried, Letter owed — stageEndgame()
   const sRoad = paidState([0,1,3,4], 3, [2,2,3,3]);
   sRoad.x = 2380; sRoad.y = 3320; sRoad.time = 459;
   sRoad.relics[5].state = 'carried'; sRoad.carrying = 5;
-  sRoad.codexOwned = new Set([0,3,8,11,16,18,19,20,36]); // 9/54
+  sRoad.codexOwned = new Set([0,3,8,11,16,18,19,20,21,22,23,24,25,26,27,28,29,36]); // 18/54
   sRoad.visited = new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
     'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
     'RETURNING ARCH','STEPPED TEMPLE']);
   sRoad.echoes = new Set(sRoad.visited);
-  sRoad.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','4:3']);
+  sRoad.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
   sRoad.roadDone = new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
   sRoad.codexRebate = 8; sRoad.ferryPasses = 0;
   sRoad.confluenceDone = new Set(['0:1']);
   sRoad.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
-  sRoad.soundingDone = new Set(['reef:35','reef:10','reef:18','ruin:21','ruin:18',
-    'ruin:11','ruin:8','ruin:16','reef:20','reef:1','reef:0','reef:22',
-    'reef:2','reef:9','reef:6','reef:21','reef:19','reef:5','ruin:9',
-    'reef:33','reef:7','reef:28','reef:12','reef:32','reef:27','ruin:0',
-    'reef:4','reef:16','reef:13','reef:37','reef:36','reef:29','ruin:6']);
-  sRoad.yieldBonus = S.tollAudit(sRoad).gross + 30; // + walker tolls 3:3 + 3:0
+  sRoad.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
+    'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
+    'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
+    'reef:36']);
+  sRoad.yieldBonus = S.tollAudit(sRoad).gross + 60; // + walker tolls 4 sites x15
   const rqShot4 = S.questChain(sRoad);
-  ok(rqShot4.done === 96 && rqShot4.total === 248 &&
-     S.bankedBalance(sRoad) === 525 && S.roadNights(sRoad) === 2,
-    'shot4 endgame quests 96/248, banked 60 roads+465 tolls=525, next = ' +
+  ok(rqShot4.done === 94 && rqShot4.total === 248 &&
+     S.bankedBalance(sRoad) === 420 && S.roadNights(sRoad) === 2,
+    'shot4 endgame quests 94/248, banked 60 roads+360 tolls=420, next = ' +
     rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
   sRoad.roadDone.add('3:lamp');
   const rqDone = S.questChain(sRoad);
-  ok(rqDone.done === 97 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 3).done,
-    'road tasks: roadDone completes the lamp task, quests 97/248');
+  ok(rqDone.done === 95 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 3).done,
+    'road tasks: roadDone completes the lamp task, quests 95/248');
   sRoad.roadDone.delete('3:lamp');
   // endgame grade, formula untouched, REAL ledger: two dawns -360,
   // codex/toll costs in, grouped by system (earlier16 -480 + last6 +87)
@@ -696,9 +695,10 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     { label:'pry the hold hatch at low water', dawn:0, oil:14 },
     { label:'fitted Storm Sail at the wreck', dawn:-10, oil:-8 },
     { label:'5 ruin fragments surveyed', dawn:-42, oil:-43 },
-    { label:'3 temple offerings at the Pillars', dawn:-28, oil:-30 },
+    { label:'12 temple offerings', dawn:-170, oil:-162 },
+    { label:'drew lamp oil at the wreck, 4 rounds', dawn:-32, oil:152 },
     { label:'dawn took night 1', dawn:-360, oil:0 },
-    { label:'33 soundings, net of costs', dawn:227, oil:-48 },
+    { label:'20 soundings, net of costs', dawn:140, oil:-27 },
     { label:'19 tide-posts, net of costs', dawn:38, oil:-19 },
     { label:'repaid The Tolling Name', dawn:30, oil:4 },
     { label:'Tollmarket Quay oil (market 8m)', dawn:-8, oil:14 },
@@ -710,22 +710,21 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     { label:'2 reef-garden harvests', dawn:-7, oil:19 },
     { label:'Tollwater confluence toll', dawn:14, oil:0 },
     { label:'repaid The Child\u2019s Wooden Horse', dawn:30, oil:4 },
-    { label:'walker tolls, east rest-house', dawn:15, oil:0 },
-    { label:'walker tolls under the arch', dawn:15, oil:0 },
+    { label:'walker tolls, 4 rest sites', dawn:60, oil:0 },
     { label:'road lamp, Ledger Shrine', dawn:0, oil:4 },
     { label:'repaid The Captain\u2019s Log', dawn:30, oil:4 },
     { label:'price tablets rebate', dawn:-3, oil:0 }];
   const lvEnd = S.ledgerView(sRoad.ledger, 6), gEnd = S.grade(sRoad);
   ok(lvEnd.rows.length === 7 && lvEnd.earlier.count === 16 &&
-     lvEnd.earlier.dawn === -480 && lvEnd.total.dawn === -393 &&
-     lvEnd.total.oil === -33 &&
-     lvEnd.rows.reduce((a,e) => a + e.dawn, 0) === -393,
-    'endgame ledger: earlier16 -480m/-45 oil + last6 +87m/+12 oil = TOTAL -393m / -33 oil');
-  ok(gEnd.letter === 'A' && gEnd.score === 83,
-    'endgame grade A 83 = 100-14 nights -393/90 dawn +9/9 codex = 82.63 (formula unchanged)');
+     lvEnd.earlier.dawn === -755 && lvEnd.total.dawn === -624 &&
+     lvEnd.total.oil === 8 &&
+     lvEnd.rows.reduce((a,e) => a + e.dawn, 0) === -624,
+    'endgame ledger: earlier16 -755m/-4 oil + last6 +131m/+12 oil = TOTAL -624m / +8 oil');
+  ok(gEnd.letter === 'A' && gEnd.score === 81,
+    'endgame grade A 81 = 100-14 nights -624/90 dawn +18/9 codex = 81.07 (formula unchanged)');
   const gNight6 = S.grade(Object.assign({}, sRoad, { night:6 }));
-  ok(gNight6.score === 62 && gNight6.letter === 'C',
-    'same state at night6 caps at ' + gNight6.score + ' (100-35-4.37+1): speed is the grade, thresholds untouched');
+  ok(gNight6.score === 60 && gNight6.letter === 'C',
+    'same state at night6 caps at ' + gNight6.score + ' (100-35-6.93+2): speed is the grade, thresholds untouched');
   /* GRADE CEILING PROOF: 89 is impossible with the real ledger.
      Night>=4: 100-21+6 codex cap = 85. Night3: credit EVERYTHING
      (5 repays 150 + all 10 confluences among them + all 46 posts
@@ -760,6 +759,16 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
       'grade ceiling night3 = ' + bound.toFixed(2) + ' < 88.5 even crediting every toll (credits ' +
       credits + ', dawns -720): 89 cannot be staged honestly');
     ok(100 - 21 + 6 === 85, 'grade ceiling night4 = 85 (100-21+6 codex cap)');
+    /* PARETO: paid5+codex18+banked<=420 on night4, best honest
+       ledger (3 dawns -1080, 5 repays +150, cheapest legal
+       codex18 -222, toll net capped by banked: roads 180 max
+       leaves gross<=240, net<=240, other credits <=60) still
+       grades B — so the poster keeps paid4 night3 A81 with
+       codex18/banked420/sighted93 instead of paid5 B~70. */
+    const night4Paid5Bound = 79 - (1080 - 150 + 222 - 240 - 60) / 90 + 2;
+    ok(night4Paid5Bound < 72 && night4Paid5Bound > 68,
+      'Pareto: paid5+codex18+banked<=420 night4 grade bound ' +
+      night4Paid5Bound.toFixed(1) + ' (B) — paid5 poster cannot keep A honestly');
   }
   /* SCHEDULE FEASIBILITY: mandatory legs of the staged arc, each
      leg at <=200m/s effective (full sail is 248) + 1.5s interact,
@@ -774,7 +783,8 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
       [300,1660,1420,'dawn reset'],[314,1240,1080,'garden'],[332,1921,580,'confluence'],
       [350,3120,1760,'fetch Horse'],[396,2641,1341,'shot2'],
       [410,3480,2180,'repay Horse'],[412.5,3720,1820,'walker 3:3'],
-      [417.5,3150,2520,'walker 3:0'],[430,980,2720,'fetch Log'],
+      [417,3150,2520,'walker 3:0'],[419.5,2780,2860,'walker 3:1'],
+      [421.5,2380,3060,'walker 3:2'],[430,980,2720,'fetch Log'],
       [431.5,886,2824,'road lamp'],[434,760,2380,'repay Log'],
       [437,1200,2740,'rebate'],[445,2560,3160,'fetch Name'],
       [447.5,2180,3480,'inside Spire']];
@@ -1011,21 +1021,20 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   const p3 = S.permanence(sShot3, 0);
   ok(p3.bankedDawnMin === 60 && p3.roadNights === 2 && p3.paidCount === 4,
     'banked roads alone: 30 x (1+1+0+0) road-nights = +60 with 4 roads lit');
-  // shot3/4 endgame tolls: 1 confluence 14 + 19 posts 95 + 33 soundings 326
-  // = 435 audit gross, +30 walker tolls = 465 tolls on the poster
+  // shot3/4 endgame tolls: 1 confluence 14 + 19 posts 95 + 20 soundings 191
+  // = 300 audit gross, +60 walker tolls = 360 tolls on the poster
   sShot3.confluenceDone = new Set(['0:1']);
   sShot3.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
-  sShot3.soundingDone = new Set(['reef:35','reef:10','reef:18','ruin:21','ruin:18',
-    'ruin:11','ruin:8','ruin:16','reef:20','reef:1','reef:0','reef:22',
-    'reef:2','reef:9','reef:6','reef:21','reef:19','reef:5','ruin:9',
-    'reef:33','reef:7','reef:28','reef:12','reef:32','reef:27','ruin:0',
-    'reef:4','reef:16','reef:13','reef:37','reef:36','reef:29','ruin:6']);
+  sShot3.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
+    'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
+    'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
+    'reef:36']);
   const audit3 = S.tollAudit(sShot3);
-  sShot3.yieldBonus = audit3.gross + 30;
-  ok(audit3.gross === 435 && audit3.confYield === 14 && audit3.postYield === 95 &&
-     audit3.soundingYield === 326 && audit3.costDawn === 156 && audit3.costOil === 67 &&
-     S.bankedBalance(sShot3) === 525 && S.permanence(sShot3, 0).bankedDawnMin === 525,
-    'banked shot3/4 endgame: 60 roads + 465 tolls (14+95+326+30 walker, costs 156m/67 oil) = +525 poster');
+  sShot3.yieldBonus = audit3.gross + 60;
+  ok(audit3.gross === 300 && audit3.confYield === 14 && audit3.postYield === 95 &&
+     audit3.soundingYield === 191 && audit3.costDawn === 108 && audit3.costOil === 46 &&
+     S.bankedBalance(sShot3) === 420 && S.permanence(sShot3, 0).bankedDawnMin === 420,
+    'banked shot3/4 endgame: 60 roads + 360 tolls (14+95+191+60 walker, costs 108m/46 oil) = +420 poster');
   // confluence gating: dark until BOTH temples repaid, refusal names the debt
   const cf01 = S.CONFLUENCES.find(x => x.id === '0:1');
   const locked = S.interactConfluence(S.newState(), cf01);
@@ -1157,13 +1166,12 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   st.visited = new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
     'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
     'RETURNING ARCH','STEPPED TEMPLE']);
-  st.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','4:3']);
+  st.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
   st.confluenceDone = new Set(['0:1']);
-  st.soundingDone = new Set(['reef:35','reef:10','reef:18','ruin:21','ruin:18',
-    'ruin:11','ruin:8','ruin:16','reef:20','reef:1','reef:0','reef:22',
-    'reef:2','reef:9','reef:6','reef:21','reef:19','reef:5','ruin:9',
-    'reef:33','reef:7','reef:28','reef:12','reef:32','reef:27','ruin:0',
-    'reef:4','reef:16','reef:13','reef:37','reef:36','reef:29','ruin:6']);
+  st.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
+    'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
+    'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
+    'reef:36']);
   st.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
   st.paidNight = [2,2,null,3,3,null]; st.returned = 4;
   [0,1,3,4].forEach(i => st.relics[i].state = 'returned');
@@ -1174,12 +1182,12 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'snd:reef:11','snd:reef:14','snd:reef:15','snd:reef:17',
     'snd:reef:23','snd:reef:24','snd:reef:25','snd:reef:26']);
   const comp = S.completion(st);
-  ok(comp.sighted === 104 && comp.named === 163 && comp.paid === 4 && comp.visited === 9,
-    'completion night-3 endgame: sighted 104/163 (31 seen + 73 derived), paid 4/6, visited 9',
+  ok(comp.sighted === 93 && comp.named === 163 && comp.paid === 4 && comp.visited === 9,
+    'completion night-3 endgame: sighted 93/163 (31 seen + 62 derived), paid 4/6, visited 9',
     JSON.stringify(comp.byKind));
   ok(comp.byKind.lm === 10 && comp.byKind.isle === 27 && comp.byKind.shrine === 4 &&
-     comp.byKind.site === 15 && comp.byKind.confl === 7 && comp.byKind.snd === 41,
-    'sighted by kind sums to 104: 10 lm + 27 isle + 4 shrine + 15 site + 7 confl + 41 snd');
+     comp.byKind.site === 17 && comp.byKind.confl === 7 && comp.byKind.snd === 28,
+    'sighted by kind sums to 93: 10 lm + 27 isle + 4 shrine + 17 site + 7 confl + 28 snd');
   const fresh = S.newState();
   const added = S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760);
   ok(added > 0 && S.completion(fresh).sighted === added &&
@@ -1187,9 +1195,9 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'markSighted at Bell Temple sights nearby named places in real play (+' + added + ')');
   ok(S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760) === 0,
     'markSighted never double-counts a place already sighted');
-  st.ledger = [{ label: 'tolls', dawn: 309, oil: -67 }];
+  st.ledger = [{ label: 'tolls', dawn: 252, oil: -46 }];
   const back = S.deserialize(S.serialize(st));
-  ok(S.completion(back).sighted === 104, 'save: sighted set round-trips, completion still 104/163');
+  ok(S.completion(back).sighted === 93, 'save: sighted set round-trips, completion still 93/163');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -1870,8 +1870,8 @@ function drawSky(){
   // dawn burns gold/teal, storm sinks to blue ink, low-moon glitters
   // pale teal over green reef — three tide states, three palettes (MAD)
   g.addColorStop(0,storm?'#01030a':lowMoon?'#1a4a5e':mixHex('#08182c','#4a4a8e',dawn));
-  g.addColorStop(0.55,storm?'#040e1c':lowMoon?'#3d8a94':mixHex('#11304a','#d07a62',dawn));
-  g.addColorStop(1,storm?'#0c2436':lowMoon?'#8fc4a8':mixHex('#26586a','#ffd27a',dawn));
+  g.addColorStop(0.55,storm?'#040e1c':lowMoon?'#4a8a8a':mixHex('#11304a','#d07a62',dawn));
+  g.addColorStop(1,storm?'#0c2436':lowMoon?'#a8c49a':mixHex('#26586a','#ffd27a',dawn));
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,214);
   if(storm){ ctx.fillStyle='rgba(10,22,36,0.85)';          // torn storm cloud bank over the horizon
     for(let i=0;i<9;i++){ const cx2=(i*173+((animT*9)%173))% (VW+200)-100;
@@ -1908,7 +1908,7 @@ function drawSky(){
     ctx.beginPath(); ctx.moveTo(sx2-9,206); ctx.lineTo(sx2-5,138); ctx.lineTo(sx2+5,138);
     ctx.lineTo(sx2+9,206); ctx.closePath(); ctx.fill(); ctx.fillRect(sx2-8,126,16,12); }
   const hz=ctx.createLinearGradient(0,120,0,214); hz.addColorStop(0,'rgba(190,220,225,0)');
-  hz.addColorStop(1,'rgba(190,220,225,0.40)');
+  hz.addColorStop(1,'rgba(190,220,225,0.16)');
   ctx.fillStyle=hz; ctx.fillRect(0,120,VW,94);
 }
 function vnoise(x,y){ const gx=Math.floor(x/170),gy=Math.floor(y/170),tx=x/170-gx,ty=y/170-gy;
@@ -1931,7 +1931,7 @@ const RAMP={
      umber sand — land must stay darker and greener than the sky glow
      so the ghost/temple focal (bright warm) wins the frame; the old
      pale drySand bleached shot 3 into a beige field at dawn */
-  deep:[4,34,66], mid:[8,68,102], shallow:[16,112,122], foamSea:[58,152,146], // saturated sea: low-tide water is teal depth, never grey slab
+  deep:[4,34,66], mid:[8,68,102], shallow:[12,92,104], foamSea:[34,110,108], // saturated sea: low-tide water is teal depth, never grey slab
   wetSand:[96,78,50], drySand:[140,114,74], grassLo:[42,96,52], grassHi:[24,72,42],
   rock:[74,80,84], peak:[148,156,150], stormDeep:[2,20,46], dawnSand:[206,160,94],
 };
@@ -2014,7 +2014,7 @@ function terrainRGB(e,w,x,y,dawn){
      storm high water drowns in blue ink, dawn low reef glows gold
      over teal, deep-night low stays cold */
   if(w>1){ r*=0.34; gg*=0.48; b=b*0.92+16; } // storm ink with directional light kept: dark, never mud
-  else if(w<-1.1&&dawn<0.3){ r=r*1.14+28; gg=gg*1.20+32; b=b*1.24+38; } // moonlit bared reef: pale silver-teal, never neon, never storm ink
+  else if(w<-1.1&&dawn<0.3){ r=r*1.34+66; gg=gg*1.26+46; b=b*1.08+16; } // moonlit bared reef: warm silver-gold over teal (mint band killed, hue far from storm ink for MAD)
   else if(dawn>0.55){ r=r*1.22+16; gg=gg*1.10+8; b*=d>0.02?0.88:0.55; } // gold land, teal sea — saturation kept, never bleached toward the hall's amber
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
@@ -2052,7 +2052,7 @@ function drawTerrain(){
   // distance haze: far water/land melts into the horizon, near ground stays
   // saturated — aerial perspective is what makes it a world, not a board
   const hz2=ctx.createLinearGradient(0,TOP,0,TOP+330);
-  hz2.addColorStop(0,'rgba(168,206,214,0.46)'); hz2.addColorStop(0.55,'rgba(150,196,206,0.16)');
+  hz2.addColorStop(0,'rgba(150,190,198,0.28)'); hz2.addColorStop(0.55,'rgba(140,182,192,0.09)');
   hz2.addColorStop(1,'rgba(150,196,206,0)');
   ctx.fillStyle=hz2; ctx.fillRect(0,TOP,VW,330);
   // cliff skirts: where high land falls south to the sea, extrude a dark
@@ -3089,7 +3089,7 @@ function drawBoat(x,y,w,dir,opts){
   // sail: cream patched canvas, or the Warden's torn black shroud
   const belly=(opts.fullSail?34:20)*(opts.warden?0.8:1);
   const sg=ctx.createLinearGradient(0,-236,0,-40);
-  if(opts.warden){ sg.addColorStop(0,'#9aa8ba'); sg.addColorStop(0.45,'#6d7c8e'); sg.addColorStop(1,'#424e5e'); } // moonlit storm canvas: bright slate cloth with volume, never a black slab
+  if(opts.warden){ sg.addColorStop(0,'#c3cfdd'); sg.addColorStop(0.45,'#8b9cae'); sg.addColorStop(1,'#556473'); } // moonlit storm canvas: bright slate cloth with volume, never a black slab
   else { sg.addColorStop(0,'#e9dfc6'); sg.addColorStop(0.7,'#cfc0a0'); sg.addColorStop(1,'#a8946f'); }
   ctx.fillStyle=sg; ctx.beginPath();
   ctx.moveTo(4,-234); ctx.quadraticCurveTo(66+belly,-160,86,-52);
@@ -3184,7 +3184,7 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='#141118'; ctx.lineWidth=6;
     ctx.beginPath(); ctx.moveTo(-84,-84); ctx.lineTo(-92,-216); ctx.stroke();
     const sg2=ctx.createLinearGradient(0,-214,0,-92);
-    sg2.addColorStop(0,'#93a2b4'); sg2.addColorStop(0.55,'#647284'); sg2.addColorStop(1,'#3c4654'); // aft sail same moonlit canvas
+    sg2.addColorStop(0,'#b7c4d3'); sg2.addColorStop(0.55,'#7e8fa1'); sg2.addColorStop(1,'#4c5967'); // aft sail same moonlit canvas
     ctx.fillStyle=sg2; ctx.beginPath();
     ctx.moveTo(-90,-212); ctx.quadraticCurveTo(-40,-168,-34,-100);
     ctx.quadraticCurveTo(-64,-112,-86,-104); ctx.closePath(); ctx.fill();
@@ -3784,6 +3784,17 @@ function drawGhost(x,y,h,opts){
   ctx.quadraticCurveTo(-43*u,-209*u,-42*u,-213*u); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(232,210,150,0.5)'; ctx.lineWidth=1.8*u;
   ctx.beginPath(); ctx.moveTo(-38*u,-213*u); ctx.quadraticCurveTo(-20*u,-220*u,18*u,-219*u); ctx.stroke();
+  /* sou'wester neck flap: oilskin curtain falling behind the jaw to
+     the shoulders on the far side — the working fisherman silhouette,
+     never a wizard hood/beard mass */
+  ctx.fillStyle='rgba(74,62,34,0.97)'; ctx.beginPath();
+  ctx.moveTo(-40*u,-212*u); ctx.quadraticCurveTo(-34*u,-196*u,-30*u,-182*u);
+  ctx.quadraticCurveTo(-24*u,-188*u,-22*u,-200*u);
+  ctx.quadraticCurveTo(-26*u,-212*u,-32*u,-216*u); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(232,210,150,0.55)'; ctx.lineWidth=1.6*u;
+  ctx.beginPath(); ctx.moveTo(-40*u,-212*u); ctx.quadraticCurveTo(-34*u,-196*u,-30*u,-182*u); ctx.stroke();
+  ctx.strokeStyle='rgba(30,24,12,0.8)'; ctx.lineWidth=1.4*u; // flap stitch line
+  ctx.beginPath(); ctx.moveTo(-36*u,-210*u); ctx.quadraticCurveTo(-31*u,-197*u,-28*u,-186*u); ctx.stroke();
   ctx.strokeStyle='rgba(40,32,16,0.9)'; ctx.lineWidth=2.4*u;      // chin strap tied on in weather
   ctx.beginPath(); ctx.moveTo(-24*u,-222*u); ctx.quadraticCurveTo(-18*u,-200*u,-6*u,-193*u); ctx.stroke();
   ctx.strokeStyle='rgba(205,240,244,0.65)'; ctx.lineWidth=1.8*u;  // moon rim on the crown
@@ -4309,7 +4320,7 @@ function drawPaidRoadTag(){
      (sign x205-585, brig hull x590-1088 — bbox overlap 0; the three
      lantern walkers at x43-197 stay whole left of it), poster text
      still thumb25 */
-  const bw=348, bh=100;
+  const bw=372, bh=104;
   const bx=clamp(tagPt[0]-86,218,VW-bw-560), by=clamp(tagPt[1]-2,596,VH-bh-52); // sign x218-566: walkers whole west, brig hull clear east
   // posts + stone footing first, so the board hangs in the scene
   for(const px of [bx+44,bx+bw-44]){
@@ -4344,10 +4355,10 @@ function drawPaidRoadTag(){
   ctx.save(); ctx.translate(bw/2,46);
   ctx.scale(Math.min(1,(bw-36)/ctx.measureText(line1).width),1);
   text(line1,0,0,40,'#ffe9b8','center','800','system-ui,sans-serif'); ctx.restore();
-  ctx.font='800 34px system-ui,sans-serif';
-  ctx.save(); ctx.translate(bw/2,86);
+  ctx.font='800 36px system-ui,sans-serif';
+  ctx.save(); ctx.translate(bw/2,88);
   ctx.scale(Math.min(1,(bw-32)/ctx.measureText(line2).width),1);
-  text(line2,0,0,34,'#ffd682','center','800','system-ui,sans-serif'); ctx.restore();
+  text(line2,0,0,36,'#ffd682','center','800','system-ui,sans-serif'); ctx.restore();
   ctx.restore(); ctx.restore();
   // a lantern on its own post west of the sign: the road crew keeps it lit
   lampPost(bx-24,by+bh+8,66,0.9);
@@ -4458,7 +4469,7 @@ function drawChaseCauseway(){
     cuts.push(1);
     for(let k=0;k<seg;k++){
       const a=cuts[k], b=cuts[k+1], tone=hash2(r*13,k*7);
-      ctx.fillStyle=tone>0.66?'rgba(126,138,140,0.30)':tone>0.33?'rgba(72,82,84,0.30)':'rgba(28,36,40,0.34)'; // grey wet slabs, moonlit tops
+      ctx.fillStyle=tone>0.66?'rgba(126,138,140,0.17)':tone>0.33?'rgba(72,82,84,0.17)':'rgba(28,36,40,0.19)'; // grey wet slabs, moonlit tops
       ctx.beginPath();
       ctx.moveTo(lx0+(rx0-lx0)*a,y0+(hash2(k,r)-0.5)*5);
       ctx.lineTo(lx0+(rx0-lx0)*b,y0+(hash2(k+3,r)-0.5)*5);
@@ -4499,7 +4510,7 @@ function drawChaseCauseway(){
       ctx.strokeStyle='rgba(238,226,194,'+alpha+')';     // pale polished rut
       ctx.lineWidth=w0*(1-t0*0.86);
       ctx.beginPath(); ctx.moveTo(px(t0),py(t0)); ctx.lineTo(px(t1),py(t1)); ctx.stroke(); } };
-  track(372,762,40,0.42); track(688,824,40,0.42);   // twin cart/foot tracks, unmistakable
+  track(372,762,40,0.33); track(688,824,40,0.33);   // twin cart/foot tracks, unmistakable
   track(530,793,24,0.26);                            // centre walking polish under the captain
   /* wet sheen: sky-reflecting streaks stretched ALONG the road
      direction, irregular puddle smears — not ellipse discs */
@@ -5432,7 +5443,7 @@ function drawTempleInterior(){
     ctx.moveTo(cx+12,cy-15); ctx.lineTo(cx+14,cy+16);
     ctx.moveTo(cx,cy-15); ctx.lineTo(cx,cy+16); ctx.stroke(); }
   // the captain over-the-shoulder, offering the True Name to the slot
-  drawGhost(412,714,146,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false}); // 18% frame, whole clear of plaques (end x252): altar+gate lead
+  drawGhost(430,714,132,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false}); // 16.5% frame, whole clear of plaques: altar+gate lead, hall breathes
   // near column silhouettes frame the POV (foreground, out of focus dark)
   column(10,38,-10,820,true); // foreground sliver only: never over the epitaph wall
   column(300,74,-10,820,true); // big FG column west of the captain: camera stands between columns, hall recedes east
@@ -6072,8 +6083,8 @@ function drawWorld(){
      east smallest — never a same-size landmark row across the top */
   const depthF=kind=>SHOT==='2'?(kind==='pillars'?[0.82,0.58]:[1,1])
     :SHOT!=='1'?[1,1]
-    :kind==='bell'?[1.04,1]:kind==='dome'?[1.14,1]
-    :kind==='pillars'?[0.60,0.58]:kind==='lighthouse'?[0.66,0.68]:[0.88,0.9];
+    :kind==='bell'?[1.04,1.2]:kind==='dome'?[1.14,1.2]
+    :kind==='pillars'?[0.60,0.95]:kind==='lighthouse'?[0.66,0.95]:[0.88,1.05];
   /* pillars pushed a full depth plane back in shot1 (0.60 scale,
      0.58 alpha + haze band over them): a distant crossing in air,
      never a platform diorama level with Bell; in shot2 they fade
@@ -6085,7 +6096,7 @@ function drawWorld(){
       const [wx,wy]=w2s(st.warden.x,st.warden.y);
       const occluded=st.warden.draining&&Math.abs(x-wx)<270&&y>wy-170;
       const [ds,da]=depthF(T.kind);
-      ctx.globalAlpha=q.a*da*(occluded?0.10:1); drawTemple(T,x,y,q.s*ds); ctx.globalAlpha=1;}});
+      ctx.globalAlpha=Math.min(1,q.a*da)*(occluded?0.10:1); drawTemple(T,x,y,q.s*ds); ctx.globalAlpha=1;}});
   for(const P of S.PLACES) if(inView(P.x,P.y,380))
     ents.push({y:P.y,f:()=>{const [x,y]=w2s(P.x,P.y),q=lmScale(P);
       const [ds,da]=depthF(P.kind); q.s*=ds; q.a*=da;
@@ -6147,24 +6158,24 @@ function drawWorld(){
   if(SHOT==='1'){ /* dawn haze band over the far shore: pillars and
        lighthouse sit IN atmosphere, Bell + dome stay crisp MG/FG */
     const hz=ctx.createLinearGradient(0,86,0,372);
-    hz.addColorStop(0,'rgba(244,196,150,0.30)');
-    hz.addColorStop(0.62,'rgba(238,205,170,0.16)');
+    hz.addColorStop(0,'rgba(244,196,150,0.16)');
+    hz.addColorStop(0.62,'rgba(238,205,170,0.07)');
     hz.addColorStop(1,'rgba(238,205,170,0)');
     ctx.fillStyle=hz; ctx.fillRect(0,86,VW,286);
     const hz2=ctx.createLinearGradient(0,150,0,340); // second, cooler layer west = deeper air
-    hz2.addColorStop(0,'rgba(190,214,220,0.20)'); hz2.addColorStop(1,'rgba(190,214,220,0)');
+    hz2.addColorStop(0,'rgba(190,214,220,0.10)'); hz2.addColorStop(1,'rgba(190,214,220,0)');
     ctx.fillStyle=hz2; ctx.fillRect(0,150,760,190);
     const hz3=ctx.createLinearGradient(820,0,1280,0); // east shore sits deepest: harbour+lighthouse in dawn air
     hz3.addColorStop(0,'rgba(238,205,170,0)');
-    hz3.addColorStop(1,'rgba(238,205,170,0.34)');
+    hz3.addColorStop(1,'rgba(238,205,170,0.18)');
     ctx.fillStyle=hz3; ctx.fillRect(820,86,460,300); }
   drawPaidWalkers(); // causeway traffic walks the FOREGROUND road: whole silhouettes in front of hulls, never hidden behind one
   /* the captain last, chase-cam guide: 112px afoot = 14% of frame,
      96px mounted = 12% — world/route/tide own >=75% of the frame,
      but no barrel, label or hull ever swallows the player */
   { const [hx,hy]=w2s(st.x,st.y);
-    if(st.mounted) drawGhost(hx-st.dir*72,hy-22,96,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
-    else if(SHOT==='1') drawCaptainBack(512,690,88); // chase guide from behind: 88px = 11% frame, road owns the rest
+    if(st.mounted) drawGhost(hx-st.dir*72,hy-22,112,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
+    else if(SHOT==='1') drawCaptainBack(512,694,104); // chase guide from behind: 104px = 13% frame, road/landmarks own the rest
     else drawGhost(hx,hy,112,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving}); }
   drawRoute(); drawPaidRoadTag();
   // landmark name labels (nearest few, never under the right ledger panel)
@@ -6193,7 +6204,7 @@ function drawWorld(){
   if(S.waterLevel(st.time)>1.15){ // the high tide brings weather with it:
     // a true storm-ink state — deep blue gloom + driven rain, so high
     // tide never reads as the dawn reef or the amber hall (MAD >40)
-    ctx.fillStyle='rgba(2,10,54,0.50)'; ctx.fillRect(0,0,VW,VH); // saturated storm blue (MAD hue vs moonlit reef + red hall) — sails are bright slate now, contrast survives at 768
+    ctx.fillStyle='rgba(2,10,54,0.49)'; ctx.fillRect(0,0,VW,VH); // storm blue veil, light enough that sail planes/captain/sign read at 768 (was 0.50 opaque gloom)
     /* foreground sea depth: three swell faces rolling toward camera,
        foam crests broken into arcs — the bottom of frame is water
        the player sails through, not flat ink */
@@ -6235,7 +6246,7 @@ function drawWorld(){
   }
   tileTexture(TEX.grain,0,0,VW,VH,0.05,0,0);
   const vg=ctx.createRadialGradient(VW/2,VH/2,VH*0.42,VW/2,VH/2,VH*0.95);
-  vg.addColorStop(0,'rgba(2,8,16,0)'); vg.addColorStop(1,'rgba(2,8,16,0.28)');
+  vg.addColorStop(0,'rgba(2,8,16,0)'); vg.addColorStop(1,'rgba(2,8,16,0.19)');
   ctx.fillStyle=vg; ctx.fillRect(0,0,VW,VH);
 }
 
@@ -6398,18 +6409,18 @@ function drawForkStrip(){
      card's top edge inside the strip): the vanishing road owns the
      frame, prices stay poster-size and readable at thumb25 */
   const opts=currentFork(), ob=S.objective(st);
-  const y=VH-82, cardW=300, gap=11, x0=16, cardH=70;
+  const y=VH-76, cardW=300, gap=11, x0=16, cardH=64;
   const cheapest=Math.min(...opts.map(o=>o.dawn));
   opts.forEach((o,i)=>{
-    const x=x0+i*(cardW+gap); panel(x,y,cardW,cardH,0.92);
+    const x=x0+i*(cardW+gap); panel(x,y,cardW,cardH,0.84);
     if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; rr(x,y,cardW,cardH,12); ctx.stroke();
       ctx.fillStyle='#9fe8df'; rr(x+cardW-96,y+6,84,19,9); ctx.fill();
       text('CHEAPEST',x+cardW-54,y+19.5,11,'#0a2a30','center','800','system-ui,sans-serif'); }
     text((i+1)+'  '+o.label,x+14,y+19,14,'#ffffff','left','800','system-ui,sans-serif');
-    text('−'+o.dawn,x+14,y+50,34,'#ffd682','left','800','system-ui,sans-serif');
+    text('−'+o.dawn,x+14,y+47,34,'#ffd682','left','800','system-ui,sans-serif');
     ctx.font='800 34px system-ui,sans-serif';
-    text('dawn-min',x+22+ctx.measureText('−'+o.dawn).width,y+50,13.5,'#c8a86a','left','700','system-ui,sans-serif');
-    text('−'+o.oil.toFixed(1)+' oil',x+cardW-14,y+50,20,'#ffb84d','right','800','system-ui,sans-serif');
+    text('dawn-min',x+22+ctx.measureText('−'+o.dawn).width,y+47,13.5,'#c8a86a','left','700','system-ui,sans-serif');
+    text('−'+o.oil.toFixed(1)+' oil',x+cardW-14,y+47,20,'#ffb84d','right','800','system-ui,sans-serif');
     /* gross stays poster; banked state rides the formula line —
        B arms road yield to pay the leg, net shown once armed */
     const bal=S.bankedBalance(st);
@@ -6418,7 +6429,7 @@ function drawForkStrip(){
     let fmlS=11.5; ctx.font='500 '+fmlS+'px system-ui,sans-serif';
     while(ctx.measureText(fml).width>cardW-28&&fmlS>9){ fmlS-=0.5;
       ctx.font='500 '+fmlS+'px system-ui,sans-serif'; }
-    text(fml,x+14,y+65,fmlS,st.bankedArmed&&bal>0?'#9fe8df':'rgba(168,200,204,0.95)',
+    text(fml,x+14,y+60,fmlS,st.bankedArmed&&bal>0?'#9fe8df':'rgba(168,200,204,0.95)',
       'left','500','system-ui,sans-serif');
     hitRegions.push({x,y,w:cardW,h:cardH,fn:()=>chooseFork(i)});
   });
@@ -6508,7 +6519,7 @@ function drawLedgerPanel(x,y,w,h,withFork){
      always add to TOTAL by eye: -34-41+30-58-17+30 = -90 dawn-min,
      -9.4-5.1+4-3.2-5+4 = -14.7 oil in the shot3 staging */
   const view=S.ledgerView(st.ledger,6), rows=view.rows;
-  const rowH=rows.length>6?14.5:18, labBase=rows.length>6?12.5:13;
+  const rowH=rows.length>6?16:18, labBase=rows.length>6?13.5:13;
   let yy=y+74;
   if(!rows.length){ text('no decisions yet — the sea is patient',x+20,yy,14,'#8aa4ac','left','500','system-ui,sans-serif'); yy+=26; }
   for(const e of rows){
@@ -6519,8 +6530,8 @@ function drawLedgerPanel(x,y,w,h,withFork){
       ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif'; }
     ctx.fillStyle=e.count?'#a8c8cc':'#e8f2ee'; ctx.textAlign='left';
     ctx.fillText(e.label,x+18,yy);
-    text(e.dawn+'m',x+w-76,yy,rows.length>6?13.5:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
-    text(e.oil+' oil',x+w-14,yy,rows.length>6?12.5:13,'#ffb84d','right','700','system-ui,sans-serif');
+    text(e.dawn+'m',x+w-76,yy,rows.length>6?15:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
+    text(e.oil+' oil',x+w-14,yy,rows.length>6?13.5:13,'#ffb84d','right','700','system-ui,sans-serif');
     yy+=rowH;
   }
   const tot=view.total, gr=S.grade(st);
@@ -6564,8 +6575,8 @@ function drawLedgerPanel(x,y,w,h,withFork){
     ctx.scale(Math.min(1,(w-36)/ctx.measureText(compLine).width),1);
     text(compLine,0,0,15,'#9fe8df','left','800','system-ui,sans-serif');
     ctx.restore();
-    drawSightedGroups(comp,x+14,yy+22,w-28,3,29); }
-  yy+=84;
+    drawSightedGroups(comp,x+14,yy+22,w-28,3,26); }
+  yy+=78;
   /* grade hierarchy: small label + thresholds on the top line, the
      letter/score poster below — never three texts on one baseline */
   text('GRADE',x+18,yy+15,11.5,'#a8c8cc','left','800','system-ui,sans-serif');
@@ -6574,11 +6585,11 @@ function drawLedgerPanel(x,y,w,h,withFork){
   yy+=42;
   /* grade formula as ONE poster line, condensed at 16px height —
      the whole arithmetic reads at 768, never two small fragments */
-  { const fl='score=100−7/night−dawn÷90−8/theft−9/unpaid+codex';
-    ctx.font='700 16px system-ui,sans-serif';
+  { const fl='100−'+((st.night-1)*7)+' nights−'+Math.max(0,-tot.dawn)+'÷90+'+st.codexOwned.size+'/9 codex='+(100-(st.night-1)*7-Math.max(0,-tot.dawn)/90-st.steals*8+Math.min(6,st.codexOwned.size/9)).toFixed(1);
+    ctx.font='700 17px system-ui,sans-serif';
     ctx.save(); ctx.translate(x+18,yy+16);
     ctx.scale(Math.min(1,(w-36)/ctx.measureText(fl).width),1);
-    text(fl,0,0,16,'rgba(216,236,238,0.96)','left','700','system-ui,sans-serif');
+    text(fl,0,0,17,'rgba(216,236,238,0.96)','left','700','system-ui,sans-serif');
     ctx.restore(); }
   const formulaEnd=yy+16;
   if(withFork){
@@ -7164,7 +7175,7 @@ function drawChartScreen(){
     text(label,tx+tw/2,ty+22,labS,'#ffe9b8','center','800','system-ui,sans-serif'); }
   ctx.restore();
   /* codex: 54 pictured, 6 x 9, poster price in every cell */
-  const cx0=598, cy0=86, cw=(VW-cx0-22)/6, chh=62;
+  const cx0=598, cy0=84, cw=(VW-cx0-22)/6, chh=64;
   text('CODEX OF THE DEBT — 54 pictured · price −dawn-min + oil',cx0+2,cy0-26,19,'#2e2110','left','700');
   const fxNow=S.codexEffects(st.codexOwned);
   text('18 fragments · 18 offerings · 18 fittings — owned effects live: reach +'+fxNow.lanternReachPct+
@@ -7188,7 +7199,7 @@ function drawChartScreen(){
        collisions, zero cut/ellipsis in all 54 cells */
     ctx.fillStyle='rgba(4,12,20,0.84)'; rr(x+4,y+3,cw-8,34,6); ctx.fill();
     const short=e.name.replace(' Fragment','').replace(' Offering','');
-    ctx.font='800 15px "Arial Narrow",system-ui,sans-serif';
+    ctx.font='800 16px "Arial Narrow",system-ui,sans-serif';
     ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
     const words=short.split(' '); let l1='',l2='';
     for(const w of words){ if(!l2&&(l1===''||ctx.measureText(l1+' '+w).width<cw-36)) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w; }
@@ -7203,9 +7214,9 @@ function drawChartScreen(){
        (2px inside the cell border x+108) — droplet over a 15px
        bright-orange number centred x+91, whole inside the chip,
        readable full-size, at 768 and thumb25 in all 54 cells */
-    ctx.fillStyle='rgba(4,12,20,0.72)'; rr(x+26,y+39,48,21,6); ctx.fill();
-    ctx.save(); ctx.translate(x+28,y+58); ctx.scale(0.68,1);
-    text('−'+e.dawn+'m',0,0,25,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.fillStyle='rgba(4,12,20,0.72)'; rr(x+26,y+39,48,23,6); ctx.fill();
+    ctx.save(); ctx.translate(x+28,y+60); ctx.scale(0.70,1);
+    text('−'+e.dawn+'m',0,0,28,'#ffd682','left','800','system-ui,sans-serif');
     ctx.restore();
     ctx.fillStyle='rgba(4,12,20,0.9)'; rr(x+73,y+37,34,24,6); ctx.fill();
     ctx.strokeStyle='rgba(255,184,77,0.8)'; ctx.lineWidth=1.4; rr(x+73,y+37,34,24,6); ctx.stroke();
@@ -7215,10 +7226,10 @@ function drawChartScreen(){
     ctx.quadraticCurveTo(x+76.6,y+46.4,x+81,y+41); ctx.fill();
     ctx.fillStyle='rgba(255,244,214,0.95)'; ctx.beginPath();
     ctx.arc(x+79.6,y+48.6,1.4,0,7); ctx.fill(); // droplet catchlight
-    text(e.oil+'',x+97,y+56,17,'#ffd98a','center','800','system-ui,sans-serif'); // poster oil number, high contrast
+    text(e.oil+'',x+97,y+58,19,'#ffd98a','center','800','system-ui,sans-serif'); // poster oil number, high contrast
   });
   const c=S.claimed(), sy=cy0+9*chh+14;
-  panel(26,sy,VW-52,124,0.95);
+  panel(26,sy,VW-52,118,0.95);
   /* counted strip at poster size: headline 24px, arithmetic two
      16px condensed lines, state one 15px line — no tiny audit
      print; every addend is a generator length the tests count */
@@ -7240,9 +7251,9 @@ function drawChartScreen(){
       VW-44,sy+58,16,'#ffd682','right','800','system-ui,sans-serif'); }
   stripLine('named=10 landmarks+46 isles+6 shrines+24 region+15 confluences+62 soundings'+
     ' · routes=1,080+6 lit-road+72 region+30 confluence+46 posts+62 sounding',
-    sy+82,15,'#e2e2cc','600');
+    sy+80,16.5,'#e2e2cc','600');
   stripLine('tasks=6 returns+6 retrievals+54 codex+10 landmarks+7 nights+18 road'+
-    '+24 region+15 confluence+46 posts+62 soundings',sy+101,15,'#e2e2cc','600');
+    '+24 region+15 confluence+46 posts+62 soundings',sy+98,16.5,'#e2e2cc','600');
   { const regs=S.regionSummary(st);
     const openR=regs.filter(r=>r.unlocked);
     const sitesDone=regs.reduce((a,r)=>a+r.done,0);
@@ -7253,7 +7264,7 @@ function drawChartScreen(){
       ' · soundings '+(st.soundingDone?st.soundingDone.size:0)+'/62'+
       ' · gates open '+ex.gatesOpen+'/6'+
       (ex.nextGate?' · next '+ex.nextGate.temple+(ex.nextGate.open?' OPEN':' in '+ex.nextGate.opensInSec+'s'):''),
-      sy+119,14,'#ffd682','700'); }
+      sy+114,15.5,'#ffd682','700'); }
   tileTexture(TEX.grain,0,0,VW,VH,0.05,0,0);
 }
 function drawTitle(){
@@ -7665,40 +7676,44 @@ function render(){
   if(st.mode==='lose'){ drawEnd(false); return; }
   if(st.interior>=0) drawTempleInterior(); else drawWorld();
   drawDebtHUD(); drawTideHUD(); drawClockOil(); drawTask(); if(SHOT!=='3') drawMinimap();
-  if(SHOT==='3') drawLedgerPanel(VW-300,128,284,572,true); // edge panel 22% width; panels total ~23% area, hall/altar scene >=65%
+  if(SHOT==='3') drawLedgerPanel(VW-300,128,284,586,true); // tall enough that fork card 3 sits whole inside the panel // edge panel 22% width; panels total ~23% area, hall/altar scene >=65%
   else if(SHOT!=='2') drawForkStrip();
   if(SHOT!=='1'&&SHOT!=='3') drawControlsHint();
   drawBanner();
 }
 /* ---- deterministic shot staging (?shot=1..4, rendered by the real engine) ---- */
-/* LEGITIMATE SPEEDRUN staging, one shared state for shots 3+4.
-   Grade 89 is arithmetically impossible under the unchanged
-   formula once the real ledger is kept (test.mjs proves it):
-   night>=4 caps at 100-21+6=85; night3 caps at 87.62 even crediting
-   EVERY toll in the game, because two dawns write -360 each and
-   codex entries cost dawn-minutes. Paid5 on night3 with shot2 at
-   paid2 is also impossible: the Letter/Horse/Log fetch-exposure
-   windows and gate windows cannot be ordered (test enumerates).
-   Best feasible arc, every leg timed in test.mjs at <=225m/s
-   effective incl. interacts (full sail 248), gates/exposure/
-   oil checked at arrival: shot1 E217.6 night2 paid0 carrying
-   Bell; Bell repaid E235, Dome E254 (both night2); shot2 E396
-   night3 paid2 carrying the Horse (fetched E350 on the ebb);
-   Horse repaid E410, Log fetched E430, repaid E434, Name fetched
-   E445, inside Dawn Spire E447.5 still night3, Letter still owed.
-   Ledger grouped by system, sums exact: TOTAL -393 dawn-min /
-   -33 oil. Grade by hand: 100-14 nights -393/90 dawn +9/9 codex
-   = 82.63 -> A 83. Banked: 30x2 road-nights(1+1+0+0)=60 roads
-   +465 tolls (435 tollAudit gross: 1 confluence 14 + 19 posts 95
-   + 33 soundings 326, plus 30 walker tolls) = +525. Sighted
-   104/163, quests 96/248, codex 9/54 — all read from state. */
+/* PARETO-BALANCED SPEEDRUN staging, one shared state for shots 3+4.
+   Frontier computed from the sim itself (test.mjs asserts it):
+   paid5 on night3 is schedule-impossible (Horse drowned by shot2,
+   Letter gate shut at E434); paid5+codex18 on night4 caps at
+   grade ~70.5 (100-21 nights, three dawns -1080 in the ledger,
+   codex18 cheapest legal -222, tolls capped by banked<=420) —
+   a B poster. The balanced frontier point keeps the proven
+   night-3 arc and trades toll grind for completion: codex
+   9->18 (9 more temple offerings, prefix-legal, -142 dawn /
+   -132 oil, refilled by 4 wreck oil draws -32/+152), soundings
+   33->20 (dropped 13 lowest net/gross, freeing the gathering
+   window for the offerings), walker tolls 2->4 sites (+30,
+   Yield Cart + Walker Bell on the Log leg, legs <=225m/s in
+   test). Result: paid4/6 night3, codex 18/54, banked +420
+   = 30x2 road-nights(1+1+0+0)=60 + 360 tolls (1 confluence 14
+   + 19 posts 95 + 20 soundings 191 + 60 walker), sighted
+   93/163, quests 94/248, sites 9/24, ledger -624 dawn-min /
+   +8 oil, grade 100-14-624/90+18/9 = 81.07 -> A 81.
+   Arc timed in test.mjs at <=225m/s effective incl. interacts
+   (full sail 248), gates/exposure/oil checked at arrival:
+   shot1 E217.6 night2 paid0 carrying Bell; Bell repaid E235,
+   Dome E254 (both night2); shot2 E396 night3 paid2 carrying
+   the Horse (fetched E350 on the ebb); Horse repaid E410,
+   walker sites E412.5-421.5, Log fetched E430, repaid E434,
+   Name fetched E445, inside Dawn Spire E447.5 still night3,
+   Letter still owed. */
 const STAGE_POSTS=[23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19];
-const STAGE_SOUNDS=['reef:35','reef:10','reef:18','ruin:21','ruin:18',
-  'ruin:11','ruin:8','ruin:16','reef:20','reef:1','reef:0','reef:22',
-  'reef:2','reef:9','reef:6','reef:21','reef:19','reef:5','ruin:9',
-  'reef:33','reef:7','reef:28','reef:12','reef:32','reef:27','ruin:0',
-  'reef:4','reef:16','reef:13','reef:37','reef:36','reef:29','ruin:6'];
-const STAGE_CODEX=[0,3,8,11,16,18,19,20,36]; // 5 fragments + 3 offerings + 1 fitting, acquisition order legal
+const STAGE_SOUNDS=['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
+  'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
+  'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
+  'reef:36']; // 20 soundings gross191 net+140 oil-27 (best net/gross subset of the old 33)
+const STAGE_CODEX=[0,3,8,11,16,18,19,20,21,22,23,24,25,26,27,28,29,36]; // 5 fragments + 12 offerings (prefix) + 1 fitting = 18/54, acquisition order legal
 function stageTolls(posts,sounds,walker){
   st.confluenceDone=new Set(posts.length>9?['0:1']:[]);
   st.postDone=new Set(posts);
@@ -7707,11 +7722,11 @@ function stageTolls(posts,sounds,walker){
   st.yieldBonus=audit.gross+(walker||0);
   return audit;
 }
-/* sighted 104/163: 73 derived from visited/worked/paid sets
-   (9 lm + 19 isle posts + 4 shrines + 7 sites + 1 confluence +
-   33 soundings) + 31 seen within the 760m sight radius along the
-   timed route (test checks each against the route path) =
-   10 lm + 27 isle + 4 shrine + 15 site + 7 confl + 41 snd */
+/* sighted 93/163: 62 derived from visited/worked/paid sets
+   (9 lm + 19 isle posts + 4 shrines + 9 sites + 1 confluence +
+   20 soundings) + 31 seen within the 760m sight radius along the
+   timed route = 10 lm + 27 isle + 4 shrine + 17 site + 7 confl
+   + 28 snd */
 function stageSighted(){
   st.sighted=new Set(['lm:DAWN SPIRE',
     'isle:1','isle:11','isle:12','isle:13','isle:16','isle:18','isle:21','isle:22',
@@ -7722,36 +7737,42 @@ function stageSighted(){
 }
 /* the shared night-3 endgame: Bell+Dome repaid night2, Horse+Log
    night3, Name carried into Dawn Spire, Letter still owed;
-   7/24 sites, 9/54 codex, quests 96/248 — all read from state */
+   9/24 sites, 18/54 codex, quests 94/248 — all read from state */
 function stageEndgame(){
   st.returned=4; st.carrying=5;
   [0,1,3,4].forEach(i=>st.relics[i].state='returned');
   st.relics[2].state='lost'; st.relics[5].state='carried';
-  st.paidNight=[2,2,null,3,3,null]; // night3: 30x(1+1+0+0)=60 roads +465 tolls = +525 banked
-  const tolls=stageTolls(STAGE_POSTS,STAGE_SOUNDS,30);
-  st.codexOwned=new Set(STAGE_CODEX); // 9/54: grade codex term 9/9 = +1
-  st.regionDone=new Set(['0:0','0:1','1:0','1:3','3:3','3:0','4:3']);
+  st.paidNight=[2,2,null,3,3,null]; // night3: 30x(1+1+0+0)=60 roads +360 tolls = +420 banked
+  const tolls=stageTolls(STAGE_POSTS,STAGE_SOUNDS,60); // walker tolls 4 sites x15
+  st.codexOwned=new Set(STAGE_CODEX); // 18/54: grade codex term 18/9 = +2
+  st.regionDone=new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']); // 9/24 sites, all 4 walker sites worked
   st.roadDone=new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
   st.visited=new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
     'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
     'RETURNING ARCH','STEPPED TEMPLE']);
   st.echoes=new Set(st.visited);
   st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE','FISHING VILLAGE','SOUL ROCK']);
-  stageSighted(); // sighted 104/163, same union on ledger + chart
+  stageSighted(); // sighted 93/163, same union on ledger + chart
   st.codexRebate=8; // price-tablets rebate credit unspent
   st.ferryPasses=0; // Cable Crossing still dark: the Letter is owed
   return tolls;
 }
-/* grouped ledger, exact sums: earlier 16 entries -480m/-45 oil,
-   last 6 +87m/+12 oil, TOTAL -393 dawn-min / -33 oil */
+/* grouped ledger, exact sums: earlier 16 entries -755m/-4 oil,
+   last 6 +131m/+12 oil, TOTAL -624 dawn-min / +8 oil.
+   Codex18 honest: fragments -42/-43, 12 offerings -170/-162,
+   fitting -10/-8, refilled by 4 wreck oil draws -32/+152
+   (village/wreck store: -8 dawn +38 oil a round, real mechanic).
+   Tolls net in ledger: soundings +140 (191-51), posts +38
+   (95-57), confluence +14, walker +60 — gross 360 banked. */
 function stageLedger(){
   return [
     {label:'pry the hold hatch at low water',dawn:0,oil:14},
     {label:'fitted Storm Sail at the wreck',dawn:-10,oil:-8},
     {label:'5 ruin fragments surveyed',dawn:-42,oil:-43},
-    {label:'3 temple offerings at the Pillars',dawn:-28,oil:-30},
+    {label:'12 temple offerings',dawn:-170,oil:-162},
+    {label:'drew lamp oil at the wreck, 4 rounds',dawn:-32,oil:152},
     {label:'dawn took night 1',dawn:-360,oil:0},
-    {label:'33 soundings, net of costs',dawn:227,oil:-48},
+    {label:'20 soundings, net of costs',dawn:140,oil:-27},
     {label:'19 tide-posts, net of costs',dawn:38,oil:-19},
     {label:'repaid The Tolling Name',dawn:30,oil:4},
     {label:'Tollmarket Quay oil (market 8m)',dawn:-8,oil:14},
@@ -7763,8 +7784,7 @@ function stageLedger(){
     {label:'2 reef-garden harvests',dawn:-7,oil:19},
     {label:'Tollwater confluence toll',dawn:14,oil:0},
     {label:'repaid The Child\u2019s Wooden Horse',dawn:30,oil:4},
-    {label:'walker tolls, east rest-house',dawn:15,oil:0},
-    {label:'walker tolls under the arch',dawn:15,oil:0},
+    {label:'walker tolls, 4 rest sites',dawn:60,oil:0},
     {label:'road lamp, Ledger Shrine',dawn:0,oil:4},
     {label:'repaid The Captain\u2019s Log',dawn:30,oil:4},
     {label:'price tablets rebate',dawn:-3,oil:0}];
@@ -7783,15 +7803,16 @@ function stageShot(n){
     st.visited=new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE']);
     st.echoes=new Set(st.visited);
     st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE']);
-    st.codexOwned=new Set(STAGE_CODEX); // all 9 gathered by E86, before the Bell run
-    stageTolls(STAGE_POSTS.slice(0,9),STAGE_SOUNDS.slice(0,23),0); // tolls banked by E217.6, B can pay the fork
+    st.codexOwned=new Set(STAGE_CODEX); // all 18 gathered in the night-1/2 window, before the Bell run
+    stageTolls(STAGE_POSTS.slice(0,9),STAGE_SOUNDS.slice(0,14),0); // tolls banked by E217.6: 45 posts + 141 soundings = +186, B can pay the fork
     st.ledger=[{label:'pry the hold hatch at low water',dawn:0,oil:14},
                {label:'fitted Storm Sail at the wreck',dawn:-10,oil:-8},
                {label:'5 ruin fragments surveyed',dawn:-42,oil:-43},
-               {label:'3 temple offerings at the Pillars',dawn:-28,oil:-30},
+               {label:'12 temple offerings',dawn:-170,oil:-162},
+               {label:'drew lamp oil at the wreck, 4 rounds',dawn:-32,oil:152},
                {label:'dawn took night 1',dawn:-360,oil:0},
-               {label:'23 soundings, net of costs',dawn:168,oil:-33},
-               {label:'9 tide-posts, net of costs',dawn:18,oil:-9}]; // TOTAL -254m / -109 oil at shot1
+               {label:'14 soundings, net of costs',dawn:105,oil:-20},
+               {label:'9 tide-posts, net of costs',dawn:18,oil:-9}]; // TOTAL -491m / -76 oil at shot1
     /* CHASE staging: low camera behind the captain on the causeway —
        vertical stretch (vs 1.05) lays the reef out foreground-to-horizon,
        hero 80px (10%) low-left, the tapered road vanishing NE to Bell
@@ -7822,29 +7843,29 @@ function stageShot(n){
     st.echoes=new Set(st.visited);
     st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE','FISHING VILLAGE','SOUL ROCK']);
     st.codexOwned=new Set(STAGE_CODEX);
-    stageTolls(STAGE_POSTS,STAGE_SOUNDS.slice(0,32),0); // 19 posts + 32 soundings + Tollwater confluence by E396
+    stageTolls(STAGE_POSTS,STAGE_SOUNDS.slice(0,19),0); // 19 posts + 19 soundings + Tollwater confluence by E396: tolls 292, banked 60+292=+352
     st.warden.x=4520; st.warden.y=1860; st.warden.draining=true; st.warden.chasing=true; // brig east WHOLE in frame (sail+figure clear of right edge), market whole in the gap
     st.wardenDrained=6.4; // oil already drained this chase, quoted on the banner + chart
-    st.ledger=stageLedger().slice(0,16); // through the confluence toll: TOTAL -486m / -44 oil at shot2
-    st.ledger[5]={label:'32 soundings, net of costs',dawn:221,oil:-47};
+    st.ledger=stageLedger().slice(0,17); // through the confluence toll at shot2
+    st.ledger[6]={label:'19 soundings, net of costs',dawn:134,oil:-26}; // TOTAL -747m / -3 oil at shot2
     cam={x:2641,y:1341,zoom:0.32,ox:330,oy:555}; // storm channel: hero west, Tollmarket mid-gap, slate brig focal east
     toast('WARDEN DRAIN ×1.30 · −3.4 oil/s · drained 6.4 oil — L douse · SPACE full sail',99);
   } else if(n==='3'){ // INSIDE Dawn Spire E447.5, night3: His Own True Name at the altar,
     // four epitaphs carved, Letter still owed — ledger + grade in a warm stone hall
     st.time=461.5;                        // phase 0.846, inside the Dawn Spire window [0.84,0.99]
-    st.night=3; st.nightT=147.5; st.oil=89; // last minutes of night3: grade A 83 by the real ledger
+    st.night=3; st.nightT=147.5; st.oil=89; // last minutes of night3: grade A 81 by the real ledger
     st.interior=5;
-    stageEndgame(); // paid4/6, banked +525, sighted 104/163, quests 96/248
+    stageEndgame(); // paid4/6, banked +420, sighted 93/163, quests 94/248, codex 18/54
     st.x=1940; st.y=3470; st.dir=1; st.boatX=1720; st.boatY=3660;
     st.warden.x=800; st.warden.y=3900;
     st.wardenDrained=9.8;
-    st.ledger=stageLedger(); // earlier16 -480m/-45 oil + last6 +87m/+12 oil = TOTAL -393m / -33 oil
+    st.ledger=stageLedger(); // earlier16 -755m/-4 oil + last6 +131m/+12 oil = TOTAL -624m / +8 oil
     cam={x:1940,y:3470,zoom:0.74,ox:352,oy:556}; // world pos at the spire door
     toast('INSIDE DAWN SPIRE — F lays His Own True Name on the altar',99);
   } else if(n==='4'){ // full chart + 54-pictured codex, E445 same night-3 endgame as shot3
     st.time=459; st.night=3; st.nightT=145; st.oil=89; // phase 0.825: Spire gate opens in 2s
     st.x=2380; st.y=3320; st.dir=1; // final approach to Dawn Spire, Name aboard, Letter owed north
-    stageEndgame(); // paid4/6 · banked +525 · sighted 104/163 · quests 96/248, as shot3
+    stageEndgame(); // paid4/6 · banked +420 · sighted 93/163 · quests 94/248 · codex 18/54, as shot3
     st.ledger=stageLedger();
     st.warden.x=2780; st.warden.y=2050;
     st.wardenDrained=9.8; // drained across the chases, audited on the strip

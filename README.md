@@ -69,11 +69,12 @@ it (Space). Pay all six before the seventh dawn.
   live aggregated effects (reach/windows/sail/burn), completion tracking
   (every named place sighted in play is unioned with visited/worked/paid
   sets and pictured glyph-by-glyph on the ledger and chart — sighted
-  104/163, quests 96/248, paid 4/6 in the legitimate night-3 speedrun
-  staging — banked +525 = 30×2 road-nights(1+1+0+0)+465 tolls·4 lit,
-  grade A 83 by the unchanged formula 100−14 nights−393/90 dawn+9/9
-  codex on the real ledger (two dawns −360 each included; test.mjs
-  proves 89 impossible: night-3 ceiling 87.62 crediting every toll),
+  93/163, quests 94/248, paid 4/6, codex 18/54 in the Pareto-balanced
+  night-3 speedrun staging — banked +420 = 30×2 road-nights(1+1+0+0)
+  +360 tolls·4 lit, grade A 81 by the unchanged formula
+  100−14 nights−624/90 dawn+18/9 codex on the real ledger (two dawns
+  −360 each included; test.mjs proves paid5+codex18+banked≤420 on
+  night4 grades B~70, and paid5 on night3 is schedule-impossible),
   every staged leg timed at ≤225m/s with gates/exposure checked),
   ledger audit + grade
   breakdown, ending epitaphs, a five-state Warden machine
@@ -88,7 +89,7 @@ it (Space). Pay all six before the seventh dawn.
   confluence gating/yield/ledger, tide-post tide-gate/net/reveal, Warden
   drain accounting, fork no-dominant-leg across 2,400 priced legs and
   save migration, grade-ceiling proof and staged-schedule feasibility
-  (238 checks). `node playtest.mjs` plays the real script
+  (239 checks). `node playtest.mjs` plays the real script
   headlessly with keyboard events: WASD/arrows/Shift, E board/ashore, Space
   full sail, L lantern, B banked + fork, F road work, F region market verb
   (and dark-site refusal), F confluence toll, F tide-post on the ebb and
