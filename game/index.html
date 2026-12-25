@@ -3393,59 +3393,62 @@ function drawBoat(x,y,w,dir,opts){
     /* a sea-captain's mass, not a hat on a post: broad shoulders, coat
        skirt to the deck, legs braced, one arm down to the wheel, beard
        wedge under a low wide tricorn — silhouette only, no face */
-    ctx.save(); ctx.translate(-97,-58); ctx.scale(0.99,0.99); ctx.translate(97,58); // rival figure whole at the stern wheel, readable silhouette, subordinate to brig
-    const wcg=ctx.createLinearGradient(-130,-150,-68,-56);    // cloak value planes, not a black cutout
+    ctx.save(); ctx.translate(-97,-58); ctx.scale(0.92,1.12); ctx.translate(97,58); // elongated rival: taller + narrower than round 7, hem anchored on deck, still subordinate to brig
+    const wcg=ctx.createLinearGradient(-132,-152,-66,-56);    // cloak value planes, not a black cutout
     wcg.addColorStop(0,'#6d7f92'); wcg.addColorStop(0.5,'#3a4756'); wcg.addColorStop(1,'#151c26'); // moonlit slate: lit windward plane, dark lee
-    ctx.fillStyle=wcg; ctx.beginPath();                       // CLOAK: hood shoulders, wind-blown tail, tattered hem to the deck
-    ctx.moveTo(-116,-142);
-    ctx.quadraticCurveTo(-97,-154,-79,-141);                  // shoulders under the hood
-    ctx.quadraticCurveTo(-70,-112,-74,-78);                   // lee side falls straight
-    ctx.lineTo(-82,-64); ctx.lineTo(-90,-76); ctx.lineTo(-98,-62); // tattered hem points
-    ctx.lineTo(-107,-75); ctx.lineTo(-116,-63); ctx.lineTo(-122,-78);
-    ctx.quadraticCurveTo(-140,-92,-138,-116);                 // cloak tail streaming astern in the squall
-    ctx.quadraticCurveTo(-130,-104,-124,-108);
-    ctx.quadraticCurveTo(-128,-126,-116,-142); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=wcg; ctx.beginPath();                       // CLOAK: broad angular shoulders, pinched waist, flared ragged skirt + tail streaming astern — a drowned captain, not a round mascot
+    ctx.moveTo(-124,-146);
+    ctx.quadraticCurveTo(-97,-155,-70,-146);                  // broad shoulder bar under the hood
+    ctx.quadraticCurveTo(-76,-124,-82,-106);                  // east side drawn IN to the waist
+    ctx.quadraticCurveTo(-74,-86,-70,-66);                    // skirt flares back out below the waist
+    ctx.lineTo(-80,-78); ctx.lineTo(-88,-59); ctx.lineTo(-97,-75); // long tattered hem points, legs show between
+    ctx.lineTo(-106,-57); ctx.lineTo(-114,-74); ctx.lineTo(-122,-61);
+    ctx.quadraticCurveTo(-127,-76,-126,-88);                  // west skirt rising to the flying tail
+    ctx.lineTo(-147,-77);                                     // ragged tail point streaming astern in the squall
+    ctx.lineTo(-124,-97);                                     // notch under the tail
+    ctx.quadraticCurveTo(-113,-108,-112,-112);                // west waist pinch
+    ctx.quadraticCurveTo(-116,-130,-124,-146); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(5,9,15,0.92)'; ctx.lineWidth=3.2; ctx.stroke(); // inked edge: cloak separates from the pale aft sail
-    ctx.strokeStyle='rgba(238,248,255,0.95)'; ctx.lineWidth=3.4; ctx.lineCap='round'; // moon rim: shoulder + streaming tail edge
-    ctx.beginPath(); ctx.moveTo(-79,-141); ctx.quadraticCurveTo(-70,-112,-74,-78); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-116,-142); ctx.quadraticCurveTo(-128,-126,-124,-108);
-    ctx.quadraticCurveTo(-136,-100,-138,-116); ctx.stroke();
-    ctx.strokeStyle='rgba(198,180,242,0.78)'; ctx.lineWidth=3; // ghost-violet fold lines down the cloak
-    for(const fx of [-108,-97,-86]){ ctx.beginPath();
-      ctx.moveTo(fx,-136); ctx.quadraticCurveTo(fx-4,-104,fx-2,-72); ctx.stroke(); }
-    ctx.strokeStyle='rgba(8,12,20,0.65)'; ctx.lineWidth=2.4;   // shadow folds between the lit ones
-    for(const fx of [-102,-91]){ ctx.beginPath();
-      ctx.moveTo(fx,-134); ctx.quadraticCurveTo(fx-3,-104,fx-1,-74); ctx.stroke(); }
+    ctx.strokeStyle='rgba(238,248,255,0.95)'; ctx.lineWidth=3.4; ctx.lineCap='round'; // moon rim tracing shoulder -> waist -> skirt
+    ctx.beginPath(); ctx.moveTo(-70,-146);
+    ctx.quadraticCurveTo(-76,-124,-82,-106);
+    ctx.quadraticCurveTo(-74,-86,-70,-66); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-124,-146); ctx.quadraticCurveTo(-116,-130,-112,-112);
+    ctx.lineTo(-124,-97); ctx.lineTo(-147,-77); ctx.stroke(); // rim along the streaming tail's top edge
+    ctx.strokeStyle='rgba(198,180,242,0.78)'; ctx.lineWidth=3; // ghost-violet folds converging at the waist, diverging to the hem
+    for(const [fx0,fx1,fx2] of [[-112,-104,-112],[-97,-97,-97],[-83,-90,-81]]){ ctx.beginPath();
+      ctx.moveTo(fx0,-137); ctx.quadraticCurveTo(fx1,-108,fx2,-70); ctx.stroke(); }
+    ctx.strokeStyle='rgba(8,12,20,0.65)'; ctx.lineWidth=2.4;   // shadow folds between the lit ones, same waist convergence
+    for(const [fx0,fx1,fx2] of [[-104,-100,-104],[-90,-93,-89]]){ ctx.beginPath();
+      ctx.moveTo(fx0,-135); ctx.quadraticCurveTo(fx1,-108,fx2,-72); ctx.stroke(); }
     /* shoulder capelet: a violet-slate plane between hood and
        cloak, scalloped hem + pale lower rim, so the three
        masses read as layers at 768 instead of one blob */
-    ctx.fillStyle='rgba(82,70,112,0.88)'; ctx.beginPath();
-    ctx.moveTo(-119,-139); ctx.quadraticCurveTo(-97,-150,-77,-139);
-    ctx.quadraticCurveTo(-80,-124,-86,-115);
-    ctx.quadraticCurveTo(-93,-121,-98,-114);
-    ctx.quadraticCurveTo(-105,-121,-111,-115);
-    ctx.quadraticCurveTo(-117,-125,-119,-139); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(82,70,112,0.88)'; ctx.beginPath();   // capelet: broad shoulders, sharp zigzag hem — no scalloped roundness
+    ctx.moveTo(-127,-143); ctx.quadraticCurveTo(-97,-154,-67,-143);
+    ctx.lineTo(-73,-119); ctx.lineTo(-85,-129); ctx.lineTo(-97,-115);
+    ctx.lineTo(-109,-129); ctx.lineTo(-119,-117);
+    ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(220,208,248,0.75)'; ctx.lineWidth=2.4;
-    ctx.beginPath(); ctx.moveTo(-86,-115);
-    ctx.quadraticCurveTo(-93,-121,-98,-114);
-    ctx.quadraticCurveTo(-105,-121,-111,-115); ctx.stroke();
-    ctx.fillStyle='rgba(150,170,190,0.16)'; ctx.beginPath();  // cold chest plane, desaturated
-    ctx.moveTo(-112,-138); ctx.quadraticCurveTo(-97,-146,-86,-136);
-    ctx.quadraticCurveTo(-84,-108,-88,-82); ctx.quadraticCurveTo(-104,-80,-112,-88);
-    ctx.quadraticCurveTo(-116,-114,-112,-138); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-73,-119); ctx.lineTo(-85,-129); ctx.lineTo(-97,-115);
+    ctx.lineTo(-109,-129); ctx.lineTo(-119,-117); ctx.stroke();
+    ctx.fillStyle='rgba(150,170,190,0.16)'; ctx.beginPath();  // cold chest plane, desaturated, tapering to the waist
+    ctx.moveTo(-110,-138); ctx.quadraticCurveTo(-97,-145,-84,-136);
+    ctx.quadraticCurveTo(-86,-112,-90,-84); ctx.quadraticCurveTo(-102,-82,-108,-90);
+    ctx.quadraticCurveTo(-112,-114,-110,-138); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(170,190,215,0.4)'; ctx.lineWidth=2; // coat fold + button line
     ctx.beginPath(); ctx.moveTo(-97,-134); ctx.quadraticCurveTo(-94,-108,-96,-82); ctx.stroke();
     ctx.fillStyle='rgba(200,215,235,0.7)';
     for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(-97,-126+i*13,1.9,0,7); ctx.fill(); }
-    ctx.strokeStyle='#0a0812'; ctx.lineWidth=9; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(-104,-86); ctx.lineTo(-108,-62);   // braced legs to the deck
-    ctx.moveTo(-90,-86); ctx.lineTo(-84,-62); ctx.stroke();
+    ctx.strokeStyle='#0a0812'; ctx.lineWidth=8; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-103,-84); ctx.lineTo(-110,-57);   // long braced legs to the deck, seen between hem points
+    ctx.moveTo(-91,-84); ctx.lineTo(-82,-57); ctx.stroke();
     /* near arm reaches down to the stern rail, hand swallowed by
        cloak shadow — deliberately no wheel ring at the waist,
        which read as a stray target. Two passes: dark limb, then
        a thin moon rim offset toward the light. */
-    for(const [armCol,armW,pts] of [['#0a0812',8,[-86,-128,-76,-112,-78,-94]],
-        ['rgba(238,248,255,0.5)',2,[-84,-126,-74,-112,-76,-96]]]){
+    for(const [armCol,armW,pts] of [['#0a0812',7.5,[-84,-130,-71,-108,-73,-86]],
+        ['rgba(238,248,255,0.5)',2,[-82,-128,-69,-108,-71,-88]]]){
       ctx.strokeStyle=armCol; ctx.lineWidth=armW; ctx.beginPath();
       ctx.moveTo(pts[0],pts[1]);
       ctx.quadraticCurveTo(pts[2],pts[3],pts[4],pts[5]); ctx.stroke(); }
@@ -3478,26 +3481,26 @@ function drawBoat(x,y,w,dir,opts){
     /* sou'wester HOOD, never a wide tricorn/umbrella brim: close
        dome over the skull, short peak, long ghost flap falling
        behind to the shoulders, violet-cold rim */
-    ctx.fillStyle='#2a3a50'; ctx.beginPath();           // HOOD a value step above the cloak, ROUNDED crown — no leaf point astern
-    ctx.moveTo(-110,-136);
-    ctx.quadraticCurveTo(-117,-154,-108,-163);
-    ctx.quadraticCurveTo(-100,-170,-92,-168);          // crown rolls over, blunt and heavy with rain
-    ctx.quadraticCurveTo(-80,-165,-84,-140);           // dome
-    ctx.quadraticCurveTo(-78,-122,-81,-106);           // back flap to the shoulder
-    ctx.quadraticCurveTo(-90,-113,-97,-111);
-    ctx.quadraticCurveTo(-106,-115,-112,-106);
-    ctx.quadraticCurveTo(-113,-122,-110,-136); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#2a3a50'; ctx.beginPath();           // HOOD a value step above the cloak: taller, narrower, straight sides — no round dome, no leaf point astern
+    ctx.moveTo(-111,-134);
+    ctx.quadraticCurveTo(-115,-156,-107,-167);
+    ctx.quadraticCurveTo(-99,-175,-91,-172);           // crown rolls over, blunt and heavy with rain
+    ctx.quadraticCurveTo(-81,-168,-84,-140);           // steep east side
+    ctx.quadraticCurveTo(-79,-120,-82,-104);           // back flap falling long to the shoulder
+    ctx.quadraticCurveTo(-90,-112,-97,-110);
+    ctx.quadraticCurveTo(-105,-114,-111,-104);
+    ctx.quadraticCurveTo(-113,-120,-111,-134); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(5,9,15,0.92)'; ctx.lineWidth=3; ctx.stroke(); // hood inked clear of cloak + sail
     ctx.fillStyle='#3a5070'; ctx.beginPath();           // short front peak, lightest hood plane
-    ctx.moveTo(-112,-146); ctx.quadraticCurveTo(-97,-152,-83,-147);
-    ctx.quadraticCurveTo(-90,-142,-97,-142);
-    ctx.quadraticCurveTo(-105,-142,-112,-146); ctx.closePath(); ctx.fill();
+    ctx.moveTo(-112,-148); ctx.quadraticCurveTo(-97,-154,-82,-149);
+    ctx.quadraticCurveTo(-90,-143,-97,-143);
+    ctx.quadraticCurveTo(-105,-143,-112,-148); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(206,190,248,0.9)'; ctx.lineWidth=3.2; // ghost-violet hood rim, reads at 768
-    ctx.beginPath(); ctx.moveTo(-110,-138);
-    ctx.quadraticCurveTo(-116,-154,-107,-162);
-    ctx.quadraticCurveTo(-100,-168,-93,-167); ctx.stroke(); // violet rim follows the rounded crown
-    ctx.beginPath(); ctx.moveTo(-93,-167);
-    ctx.quadraticCurveTo(-82,-163,-85,-141); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-111,-136);
+    ctx.quadraticCurveTo(-114,-156,-107,-166);
+    ctx.quadraticCurveTo(-99,-173,-92,-171); ctx.stroke(); // violet rim follows the tall crown
+    ctx.beginPath(); ctx.moveTo(-92,-171);
+    ctx.quadraticCurveTo(-82,-167,-85,-141); ctx.stroke();
     /* face crescent OVER the hood shadow, lantern side (local -x,
        toward the ghost lamp): a soft gradient plane with an
        irregular inner edge melting into hood dark — never a hard
@@ -3526,9 +3529,12 @@ function drawBoat(x,y,w,dir,opts){
     ctx.quadraticCurveTo(-104.5,-141.6,-101.5,-142.4); ctx.stroke();
     ctx.fillStyle='rgba(160,150,198,0.35)'; ctx.beginPath(); // cheek plane, dimmer than the crescent crest
     ctx.ellipse(-102.5,-146,2.6,4.6,0.15,0,7); ctx.fill();
-    ctx.strokeStyle='rgba(235,245,255,0.95)'; ctx.lineWidth=3.2; // moon rim whole round the silhouette
-    ctx.beginPath(); ctx.moveTo(-84,-134); ctx.quadraticCurveTo(-78,-112,-80,-86); ctx.stroke();
+    ctx.strokeStyle='rgba(235,245,255,0.95)'; ctx.lineWidth=3.2; // moon rim down the hood flap into the waist pinch
+    ctx.beginPath(); ctx.moveTo(-84,-134); ctx.quadraticCurveTo(-79,-118,-82,-104); ctx.stroke();
     const glx=-138+Math.sin(animT*1.7)*3, gly=-96;            // ghost lantern swinging from his extended hand, clear of the cloak
+    ctx.strokeStyle='rgba(10,8,18,0.9)'; ctx.lineWidth=2;    // bail chain up to his fist (drawn in figure space)
+    ctx.beginPath(); ctx.moveTo(glx,gly-11); ctx.lineTo(-137,-112); ctx.stroke();
+    ctx.save(); ctx.translate(glx,gly); ctx.scale(1/0.92,1/1.12); ctx.translate(-glx,-gly); // counter the figure stretch: the lamp stays round
     const gg=ctx.createRadialGradient(glx,gly,2,glx,gly,58);
     gg.addColorStop(0,'rgba(230,242,255,0.95)'); gg.addColorStop(0.4,'rgba(170,195,225,0.42)');
     gg.addColorStop(1,'rgba(120,80,220,0)');
@@ -3544,9 +3550,8 @@ function drawBoat(x,y,w,dir,opts){
     ctx.beginPath(); ctx.moveTo(glx-11,gly); ctx.lineTo(glx+11,gly); ctx.stroke();
     ctx.fillStyle='#0a0812'; ctx.fillRect(glx-5,gly-16,10,5);   // cap
     ctx.beginPath(); ctx.arc(glx,gly-18,3.4,Math.PI,0); ctx.stroke();
-    ctx.strokeStyle='rgba(10,8,18,0.9)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(glx,gly-11); ctx.lineTo(-137,-112); ctx.stroke(); // bail chain up to his fist
-    ctx.restore(); // end shrunken Warden figure
+    ctx.restore(); // end lamp counter-scale
+    ctx.restore(); // end elongated Warden figure
   } else {
     ctx.fillStyle='rgba(146,90,60,0.75)'; ctx.fillRect(38,-132,26,22); // patch
     ctx.strokeStyle='rgba(90,60,36,0.8)'; ctx.setLineDash([4,3]); ctx.strokeRect(38,-132,26,22); ctx.setLineDash([]);
@@ -4786,6 +4791,54 @@ function drawChaseCauseway(){
       ctx.ellipse(x,y,16+hash2(i,1333)*30,4.5+hash2(i,1335)*5,-0.05,0,7); ctx.fill();
       ctx.strokeStyle='rgba(150,205,196,0.42)'; ctx.lineWidth=1.7; ctx.beginPath();
       ctx.ellipse(x,y-1.5,13+hash2(i,1333)*26,3.6,-0.05,Math.PI*1.08,Math.PI*1.72); ctx.stroke(); }
+    /* CENTRE SHELF behind the Twin Pillars (x360..800, y262..408):
+       the same soak/rib/algae layering the west shore got in round 7,
+       painted denser here where the shelf was still one flat
+       green-grey band between pillars and Bell. Dark soaked masses
+       alternate with pale wet-sheen masses so the band gains texture
+       at three values without dropping its mean value (MAD 1v2 held).
+       Pillars/Bell/canopy draw after, so nothing here covers them;
+       ribs/hollows skip the centre inlet thread. */
+    { const dawnBand=ctx.createRadialGradient(566,342,8,566,342,224); // dawn sheen raking the centre shelf between pillars and Bell, paying back the soak darkening (MAD 1v2 margin)
+      dawnBand.addColorStop(0,'rgba(255,218,158,0.30)');
+      dawnBand.addColorStop(0.62,'rgba(255,206,140,0.15)');
+      dawnBand.addColorStop(1,'rgba(255,206,140,0)');
+      ctx.fillStyle=dawnBand; ctx.beginPath();
+      ctx.ellipse(566,342,224,62,-0.04,0,7); ctx.fill(); }
+    for(let i=0;i<36;i++){ const x=362+hash2(i,1401)*438, y=264+Math.pow(hash2(i,1403),1.12)*140;
+      if(inRoad(x,y,8)) continue;
+      const rx3=42+hash2(i,1407)*88, ry3=rx3*(0.18+hash2(i,1411)*0.13);
+      const cg3=ctx.createRadialGradient(x,y,3,x,y,rx3);
+      if(i%3===2){ cg3.addColorStop(0,'rgba(190,216,198,0.46)');   // pale wet-sheen flat between the soaks (holds shelf value + MAD 1v2)
+        cg3.addColorStop(0.7,'rgba(164,196,182,0.24)'); cg3.addColorStop(1,'rgba(164,196,182,0)'); }
+      else { const deep3=i%3===0;
+        cg3.addColorStop(0,deep3?'rgba(16,44,42,0.38)':'rgba(28,60,48,0.31)');
+        cg3.addColorStop(0.7,deep3?'rgba(20,52,46,0.20)':'rgba(36,70,54,0.15)');
+        cg3.addColorStop(1,'rgba(28,60,48,0)'); }
+      ctx.fillStyle=cg3; ctx.beginPath();
+      ctx.ellipse(x,y,rx3,ry3,-0.05+hash2(i,1413)*0.10,0,7); ctx.fill(); }
+    ctx.lineCap='round';
+    for(let i=0;i<32;i++){ const x=372+hash2(i,1417)*408, y=274+hash2(i,1419)*122;
+      const len3=42+hash2(i,1421)*82, drop3=8+hash2(i,1423)*20;
+      if(inRoad(x+len3/2,y+drop3/2,8)) continue;
+      if(Math.abs(x+len3/2-(628+14*Math.sin((y+drop3/2)*0.045)))<26&&y>288) continue; // keep the centre inlet thread open
+      ctx.strokeStyle=x>636?'rgba(238,212,160,0.46)'               // dawn-warm rib sheen east, teal west
+        :(i%4?'rgba(138,190,178,0.48)':'rgba(182,210,174,0.44)');
+      ctx.lineWidth=2.4+hash2(i,1425)*2.8; ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.quadraticCurveTo(x+len3*0.5,y+drop3*0.4+(hash2(i,1427)-0.5)*10,x+len3,y+drop3);
+      ctx.stroke();
+      ctx.strokeStyle='rgba(12,36,34,0.44)'; ctx.lineWidth=1.7; ctx.beginPath(); // soaked shadow lip under each rib
+      ctx.moveTo(x,y+4.5);
+      ctx.quadraticCurveTo(x+len3*0.5,y+drop3*0.4+4.5,x+len3,y+drop3+4.5);
+      ctx.stroke(); }
+    for(let i=0;i<15;i++){ const x=384+hash2(i,1429)*396, y=284+hash2(i,1431)*114;
+      if(inRoad(x,y,12)) continue;
+      if(Math.abs(x-(628+14*Math.sin(y*0.045)))<30&&y>288) continue;
+      ctx.fillStyle='rgba(14,50,56,0.54)'; ctx.beginPath();   // algae hollow: darkest value, still water
+      ctx.ellipse(x,y,17+hash2(i,1433)*32,4.8+hash2(i,1435)*5.4,-0.05,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(156,210,200,0.48)'; ctx.lineWidth=1.8; ctx.beginPath();
+      ctx.ellipse(x,y-1.6,14+hash2(i,1433)*28,3.8,-0.05,Math.PI*1.08,Math.PI*1.72); ctx.stroke(); }
     // MG masses: clustered dark canopies with moonlit tops + trunks
     const canopy=(x,y,s,seed)=>{ /* painterly cluster: many small
        overlapping crowns in three value layers over branching trunks,
@@ -5619,29 +5672,82 @@ function drawTempleInterior(){
   /* side window, BG west: a tall lancet of dawn between epitaph wall
      and FG column — second light source, breaks the one-arch poster
      symmetry and rakes a shaft across the floor to the altar */
-  { const wx=288,ww=30,wy=216,wh=280; // lancet slit in the hall wall west of the arch, clear of epitaph wall + FG column
-    ctx.fillStyle='#5e3f1c'; ctx.beginPath();
-    ctx.moveTo(wx,wy+wh); ctx.lineTo(wx,wy+52);
-    ctx.quadraticCurveTo(wx,wy,wx+ww/2,wy-16);
-    ctx.quadraticCurveTo(wx+ww,wy,wx+ww,wy+52);
-    ctx.lineTo(wx+ww,wy+wh); ctx.closePath(); ctx.fill();
-    const winG=ctx.createLinearGradient(0,wy,0,wy+wh);
-    winG.addColorStop(0,'#d8a458'); winG.addColorStop(0.55,'#c9853c'); winG.addColorStop(1,'#a85a28'); // lancet dimmer than the gate: second light, never a rival focal
-    ctx.fillStyle=winG; ctx.beginPath();
-    ctx.moveTo(wx+6,wy+wh-4); ctx.lineTo(wx+6,wy+52);
-    ctx.quadraticCurveTo(wx+6,wy+8,wx+ww/2,wy-8);
-    ctx.quadraticCurveTo(wx+ww-6,wy+8,wx+ww-6,wy+52);
-    ctx.lineTo(wx+ww-6,wy+wh-4); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(74,44,20,0.9)'; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.moveTo(wx+ww/2,wy-6); ctx.lineTo(wx+ww/2,wy+wh-4);
-    ctx.moveTo(wx+6,wy+118); ctx.lineTo(wx+ww-6,wy+118);
-    ctx.moveTo(wx+6,wy+196); ctx.lineTo(wx+ww-6,wy+196); ctx.stroke();
-    ctx.strokeStyle='rgba(255,240,200,0.85)'; ctx.lineWidth=2.2;
-    ctx.beginPath(); ctx.moveTo(wx+ww,wy+52); ctx.lineTo(wx+ww,wy+wh); ctx.stroke();
-    const shaft2=ctx.createLinearGradient(wx+ww,wy+120,ax-60,700);
-    shaft2.addColorStop(0,'rgba(255,214,140,0.30)'); shaft2.addColorStop(1,'rgba(255,214,140,0)');
+  { const wx=290,ww=66,wy=196,wh=300; // lancet WINDOW x290..356, apex y180, sill y496: clear of banner column (ends x259) and the gate architrave (starts x408)
+    const lancetPath=(x,w,top,base)=>{ ctx.beginPath();      // true pointed arch: two arcs meeting at the apex, straight jambs
+      ctx.moveTo(x,base); ctx.lineTo(x,top+w*0.62);
+      ctx.quadraticCurveTo(x,top+w*0.10,x+w/2,top);
+      ctx.quadraticCurveTo(x+w,top+w*0.10,x+w,top+w*0.62);
+      ctx.lineTo(x+w,base); ctx.closePath(); };
+    ctx.fillStyle='rgba(18,8,2,0.62)'; lancetPath(wx-8,ww+16,wy-18,wy+wh+10); ctx.fill(); // recess shadow cut into the wall
+    const stoneG=ctx.createLinearGradient(wx-6,0,wx+ww+6,0); // stone surround: shadow jamb, lit arris, dawn-warm east jamb
+    stoneG.addColorStop(0,'#4c3319'); stoneG.addColorStop(0.34,'#8a5f2c');
+    stoneG.addColorStop(0.72,'#a87c40'); stoneG.addColorStop(1,'#5e3f1c');
+    ctx.fillStyle=stoneG; lancetPath(wx-6,ww+12,wy-13,wy+wh+5); ctx.fill();   // outer architrave ring
+    ctx.strokeStyle='rgba(30,16,5,0.75)'; ctx.lineWidth=2;    // voussoir joints radiating round the pointed head
+    for(let i=0;i<=6;i++){ const va=Math.PI*(0.08+0.84*i/6), vcx=wx+ww/2, vcy=wy+44;
+      ctx.beginPath();
+      ctx.moveTo(vcx-Math.cos(va)*(ww/2+1),vcy-Math.sin(va)*(ww/2+16));
+      ctx.lineTo(vcx-Math.cos(va)*(ww/2+8),vcy-Math.sin(va)*(ww/2+23)); ctx.stroke(); }
+    ctx.fillStyle='#2c1a0a'; lancetPath(wx,ww,wy-4,wy+wh); ctx.fill();        // deep reveal between stone and glass
+    const winG=ctx.createLinearGradient(0,wy,0,wy+wh);        // dawn glass: rose zenith -> amber -> pale gold at the sill,
+    winG.addColorStop(0,'#8a3a3e'); winG.addColorStop(0.34,'#d8763a');        // dimmer than the gate: second light, never a rival focal
+    winG.addColorStop(0.68,'#f0a24c'); winG.addColorStop(1,'#ffd98a');
+    ctx.fillStyle=winG; lancetPath(wx+6,ww-12,wy+5,wy+wh-5); ctx.fill();
+    ctx.save(); lancetPath(wx+6,ww-12,wy+5,wy+wh-5); ctx.clip();
+    const winSun=ctx.createRadialGradient(wx+ww/2,wy+wh-64,3,wx+ww/2,wy+wh-64,86); // low sun glow inside the glass
+    winSun.addColorStop(0,'rgba(255,250,226,0.95)'); winSun.addColorStop(0.4,'rgba(255,220,150,0.55)');
+    winSun.addColorStop(1,'rgba(255,200,120,0)');
+    ctx.fillStyle=winSun; ctx.fillRect(wx,wy,ww,wh);
+    ctx.fillStyle='rgba(74,44,52,0.56)'; ctx.beginPath();     // headland silhouette across the lower glass
+    ctx.moveTo(wx,wy+wh-58); ctx.quadraticCurveTo(wx+ww*0.4,wy+wh-88,wx+ww*0.66,wy+wh-66);
+    ctx.quadraticCurveTo(wx+ww*0.85,wy+wh-54,wx+ww,wy+wh-62);
+    ctx.lineTo(wx+ww,wy+wh-40); ctx.lineTo(wx,wy+wh-40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(48,88,96,0.76)'; ctx.fillRect(wx,wy+wh-40,ww,40);     // the sea below the headland, inside the window
+    ctx.strokeStyle='rgba(255,232,180,0.8)'; ctx.lineWidth=1.6; ctx.lineCap='round';
+    for(let i=0;i<5;i++){ const sy2=wy+wh-32+i*6, sl2=10+hash2(i,907)*20;
+      ctx.beginPath(); ctx.moveTo(wx+ww/2-sl2/2,sy2); ctx.lineTo(wx+ww/2+sl2/2,sy2); ctx.stroke(); }
+    ctx.strokeStyle='rgba(120,52,44,0.5)'; ctx.lineWidth=3;   // cloud strata in the rose upper glass
+    for(let i=0;i<4;i++){ const cy3=wy+52+i*34;
+      ctx.beginPath(); ctx.moveTo(wx+8,cy3);
+      ctx.quadraticCurveTo(wx+ww/2,cy3-6,wx+ww-8,cy3+2); ctx.stroke(); }
+    ctx.strokeStyle='rgba(58,32,16,0.34)'; ctx.lineWidth=1.3; // diamond lead came over the whole glazing
+    for(let d=-6;d<7;d++){ ctx.beginPath();
+      ctx.moveTo(wx+d*13,wy+wh); ctx.lineTo(wx+d*13+wh*0.42,wy); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(wx+ww-d*13,wy+wh); ctx.lineTo(wx+ww-d*13-wh*0.42,wy); ctx.stroke(); }
+    ctx.restore();
+    /* stone mullions: centre bar splitting two sub-lancets, their
+       own pointed heads, two transoms, trefoil oculus at the apex —
+       the tracery is what makes it read as a window, not a slit */
+    ctx.fillStyle='#3a2712';
+    ctx.fillRect(wx+ww/2-3.5,wy+34,7,wh-39);                  // centre mullion
+    ctx.fillRect(wx+6,wy+126,ww-12,6); ctx.fillRect(wx+6,wy+208,ww-12,6); // transoms
+    ctx.strokeStyle='#3a2712'; ctx.lineWidth=6; ctx.lineCap='round';
+    for(const sx3 of [wx+6,wx+ww/2]){ ctx.beginPath();        // sub-lancet heads springing from the mullion
+      ctx.moveTo(sx3,wy+96);
+      ctx.quadraticCurveTo(sx3,wy+52,sx3+(ww/2-6)/2,wy+40);
+      ctx.quadraticCurveTo(sx3+ww/2-6,wy+52,sx3+ww/2-6,wy+96); ctx.stroke(); }
+    ctx.lineWidth=5; ctx.beginPath();                         // trefoil oculus in the apex
+    ctx.arc(wx+ww/2,wy+27,10.5,0,7); ctx.stroke();
+    ctx.fillStyle='rgba(255,236,190,0.92)'; ctx.beginPath();
+    ctx.arc(wx+ww/2,wy+27,6.4,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(255,226,170,0.8)'; ctx.lineWidth=2; // dawn catching the mullion's east arris
+    ctx.beginPath(); ctx.moveTo(wx+ww/2+3.5,wy+60); ctx.lineTo(wx+ww/2+3.5,wy+wh-6);
+    ctx.moveTo(wx+ww-6,wy+52); ctx.lineTo(wx+ww-6,wy+wh-5); ctx.stroke();
+    ctx.strokeStyle='rgba(20,10,4,0.8)'; ctx.lineWidth=2.4;   // shadow arris on the west jamb
+    ctx.beginPath(); ctx.moveTo(wx+6,wy+52); ctx.lineTo(wx+6,wy+wh-5); ctx.stroke();
+    ctx.fillStyle='#8a5f2c'; ctx.beginPath();                 // sill ledge with lit top, overhanging both jambs
+    ctx.moveTo(wx-13,wy+wh+5); ctx.lineTo(wx+ww+13,wy+wh+5);
+    ctx.lineTo(wx+ww+7,wy+wh+17); ctx.lineTo(wx-7,wy+wh+17); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,236,190,0.85)'; ctx.fillRect(wx-13,wy+wh+3,ww+26,3.4);
+    ctx.fillStyle='#4c3319';                                  // corbels carrying the sill
+    for(const cbx of [wx+8,wx+ww-18]){ ctx.beginPath();
+      ctx.moveTo(cbx,wy+wh+17); ctx.lineTo(cbx+10,wy+wh+17);
+      ctx.lineTo(cbx+7,wy+wh+34); ctx.lineTo(cbx+3,wy+wh+34); ctx.closePath(); ctx.fill(); }
+    const shaft2=ctx.createLinearGradient(wx+ww,wy+120,ax-60,700); // air shaft raking east toward the altar
+    shaft2.addColorStop(0,'rgba(255,214,140,0.24)'); shaft2.addColorStop(1,'rgba(255,214,140,0)');
     ctx.fillStyle=shaft2; ctx.beginPath();
-    ctx.moveTo(wx+ww,wy+70); ctx.lineTo(wx+ww,wy+wh);
+    ctx.moveTo(wx+ww,wy+80); ctx.lineTo(wx+ww,wy+wh);
     ctx.lineTo(ax+40,760); ctx.lineTo(ax-260,760); ctx.closePath(); ctx.fill(); }
   // the gate arch: tall pointed opening full of dawn
   const arch=(cx,w,top,base)=>{ ctx.beginPath();
@@ -5923,6 +6029,28 @@ function drawTempleInterior(){
   for(let i=0;i<7;i++){ const ry=662+i*19, rw=52+i*17;   // broken glints on the wet stone
     ctx.beginPath(); ctx.moveTo(ax-rw+hash2(i,601)*22,ry);
     ctx.lineTo(ax+rw-hash2(i,603)*22,ry); ctx.stroke(); }
+  /* lancet light PATCH on the floor: the window's pane shape thrown
+     east across the steps toward the altar plinth, split by the
+     mullion's shadow and one transom shadow — proof the west
+     window is a real opening, not a bright slit on the wall */
+  { const patchG=ctx.createLinearGradient(360,590,600,756);
+    patchG.addColorStop(0,'rgba(255,216,150,0.42)');
+    patchG.addColorStop(0.6,'rgba(255,196,120,0.26)');
+    patchG.addColorStop(1,'rgba(255,196,120,0.04)');
+    ctx.fillStyle=patchG; ctx.beginPath();                    // main pane quad, foreshortened by the floor plane
+    ctx.moveTo(368,614); ctx.lineTo(492,594); ctx.lineTo(604,726); ctx.lineTo(458,756);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();                                          // second, fainter pane east of the mullion shadow
+    ctx.moveTo(512,592); ctx.lineTo(586,586); ctx.lineTo(676,700); ctx.lineTo(622,726);
+    ctx.closePath(); ctx.fillStyle='rgba(255,216,150,0.15)'; ctx.fill();
+    ctx.fillStyle='rgba(42,20,6,0.34)'; ctx.beginPath();      // mullion shadow bar dividing the panes
+    ctx.moveTo(492,594); ctx.lineTo(512,592); ctx.lineTo(622,726); ctx.lineTo(604,726);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(42,20,6,0.26)'; ctx.beginPath();      // transom shadow raking across both panes
+    ctx.moveTo(404,664); ctx.lineTo(646,640); ctx.lineTo(664,662); ctx.lineTo(428,690);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(255,240,200,0.4)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(368,614); ctx.lineTo(492,594); ctx.stroke(); } // lit near edge of the patch
   drawRegionPlaques(); // AFTER floor steps + pool: chip text whole, no step line cuts it
   // the altar: stepped plinth, slab, glowing relic slot, carved tide glyphs
   shadow(ax,650,248,28,0.5);
@@ -6027,28 +6155,101 @@ function drawTempleInterior(){
   ctx.beginPath(); ctx.ellipse(ax,486,78+Math.sin(animT*2.6)*6,19,0,0,7); ctx.stroke();
   // braziers flanking the altar, lit in proportion to your oil
   const brazier=(bx,lit,seed)=>{
-    ctx.fillStyle='#2c1a0a'; ctx.beginPath();
-    ctx.moveTo(bx-30,560); ctx.lineTo(bx+30,560); ctx.lineTo(bx+16,592); ctx.lineTo(bx-16,592);
-    ctx.closePath(); ctx.fill();
-    ctx.fillRect(bx-5,592,10,52); ctx.fillRect(bx-24,644,48,9);
-    ctx.strokeStyle='rgba(232,178,90,0.85)'; ctx.lineWidth=2.4;
-    ctx.beginPath(); ctx.moveTo(bx-30,560); ctx.lineTo(bx+30,560); ctx.stroke();
-    if(lit){ const fl=0.86+0.14*Math.sin(animT*9+seed)+0.06*Math.sin(animT*17+seed*2);
-      const fg=ctx.createRadialGradient(bx,532,2,bx,532,92);
-      fg.addColorStop(0,'rgba(255,228,155,'+(0.8*fl)+')');
-      fg.addColorStop(0.45,'rgba(255,160,70,'+(0.4*fl)+')'); fg.addColorStop(1,'rgba(255,150,60,0)');
-      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(bx,532,92,0,7); ctx.fill();
-      ctx.fillStyle='#ffca6a'; ctx.beginPath();
-      ctx.moveTo(bx-15,560); ctx.quadraticCurveTo(bx-13,516,bx,492-16*fl);
-      ctx.quadraticCurveTo(bx+13,516,bx+15,560); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#fff3cf'; ctx.beginPath();
-      ctx.moveTo(bx-7,560); ctx.quadraticCurveTo(bx-6,532,bx,512-10*fl);
-      ctx.quadraticCurveTo(bx+6,532,bx+7,560); ctx.closePath(); ctx.fill(); }
-    else { ctx.fillStyle='rgba(120,110,100,0.5)';
-      ctx.beginPath(); ctx.ellipse(bx,556,22,6,0,0,7); ctx.fill(); } };
-  /* braziers at uneven distances from the altar: west bowl near
-     the hero, east bowl at x878 so flame+bowl+stand (848-908)
-     stay whole west of the foreground column (909-947) */
+    /* a real fire bowl, not a candle: wide bronze dish on a tripod,
+       heaped coals, seven separate flame tongues leaning with the
+       hall draught, embers, a thin smoke curl, and warm glow thrown
+       sideways onto the altar face / FG column beside it */
+    const inward=bx<ax?1:-1;                                  // toward altar centre / nearest column face
+    if(lit){ const fl0=0.88+0.12*Math.sin(animT*9+seed);
+      const poolG=ctx.createRadialGradient(bx,656,4,bx,656,104); // firelight pooling on the floor round the feet
+      poolG.addColorStop(0,'rgba(255,190,105,'+(0.34*fl0)+')'); poolG.addColorStop(1,'rgba(255,170,85,0)');
+      ctx.fillStyle=poolG; ctx.beginPath(); ctx.ellipse(bx,656,104,26,0,0,7); ctx.fill();
+      const washG=ctx.createRadialGradient(bx+inward*64,540,6,bx+inward*64,540,132); // glow raking the stone beside the bowl
+      washG.addColorStop(0,'rgba(255,196,115,'+(0.30*fl0)+')'); washG.addColorStop(1,'rgba(255,180,95,0)');
+      ctx.fillStyle=washG; ctx.beginPath(); ctx.ellipse(bx+inward*64,540,132,118,0,0,7); ctx.fill();
+      const fg=ctx.createRadialGradient(bx,522,2,bx,522,104);
+      fg.addColorStop(0,'rgba(255,228,155,'+(0.72*fl0)+')');
+      fg.addColorStop(0.45,'rgba(255,160,70,'+(0.36*fl0)+')'); fg.addColorStop(1,'rgba(255,150,60,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(bx,522,104,0,7); ctx.fill();
+      ctx.lineCap='round';                                    // thin smoke: three widening, fading curls off the flame tips
+      for(const [sw,sa,sx2] of [[8,0.16,4],[12,0.10,-6],[17,0.055,10]]){
+        ctx.strokeStyle='rgba(206,190,198,'+sa+')'; ctx.lineWidth=sw; ctx.beginPath();
+        ctx.moveTo(bx+sx2*0.3,492);
+        ctx.quadraticCurveTo(bx+sx2+12,452,bx+sx2-8,420);
+        ctx.quadraticCurveTo(bx+sx2-20,396,bx+sx2+2,374); ctx.stroke(); } }
+    ctx.strokeStyle='#241407'; ctx.lineCap='round';           // tripod legs, splayed, with pad feet on the floor
+    for(const [lx0,lx1] of [[-30,-36],[0,0],[30,36]]){
+      ctx.lineWidth=lx0?7:8; ctx.beginPath();
+      ctx.moveTo(bx+lx0,568); ctx.quadraticCurveTo(bx+lx0*1.08,612,bx+lx1,648); ctx.stroke();
+      ctx.fillStyle='#241407'; ctx.beginPath();
+      ctx.ellipse(bx+lx1,650,9,3.6,0,0,7); ctx.fill(); }
+    ctx.strokeStyle='rgba(150,104,52,0.9)'; ctx.lineWidth=3;  // stretcher ring tying the legs
+    ctx.beginPath(); ctx.ellipse(bx,614,31,7.5,0,0.08*Math.PI,0.92*Math.PI); ctx.stroke();
+    ctx.strokeStyle='rgba(255,214,150,0.5)'; ctx.lineWidth=2; // firelit edge on the inward leg
+    ctx.beginPath(); ctx.moveTo(bx+inward*30,570);
+    ctx.quadraticCurveTo(bx+inward*33,612,bx+inward*36,646); ctx.stroke();
+    const bowlG=ctx.createLinearGradient(bx-46,0,bx+46,0);    // bronze dish: dark rim shadow, lit belly, warm inward face
+    bowlG.addColorStop(0,'#33200e'); bowlG.addColorStop(0.42,'#7a5228');
+    bowlG.addColorStop(0.72,'#96682f'); bowlG.addColorStop(1,'#3d2712');
+    ctx.fillStyle=bowlG; ctx.beginPath();                     // curved bowl body under the rim
+    ctx.moveTo(bx-46,548);
+    ctx.quadraticCurveTo(bx-42,574,bx-16,580);
+    ctx.quadraticCurveTo(bx,583,bx+16,580);
+    ctx.quadraticCurveTo(bx+42,574,bx+46,548);
+    ctx.quadraticCurveTo(bx,559,bx-46,548); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(26,14,4,0.65)'; ctx.lineWidth=2;    // turned bands round the dish
+    for(const [by3,br3] of [[560,41],[570,33]]){ ctx.beginPath();
+      ctx.ellipse(bx,by3,br3,br3*0.20,0,0.06*Math.PI,0.94*Math.PI); ctx.stroke(); }
+    ctx.fillStyle='#8a5f2c'; ctx.beginPath();                 // rolled rim
+    ctx.ellipse(bx,548,46,11,0,0,7); ctx.fill();
+    ctx.fillStyle=lit?'#1c0d04':'#2e2a26'; ctx.beginPath();   // coal bed inside the rim
+    ctx.ellipse(bx,547,40,8.6,0,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(255,236,190,0.85)'; ctx.lineWidth=2.2; // rim catching dawn + firelight
+    ctx.beginPath(); ctx.ellipse(bx,548,46,11,0,Math.PI*1.04,Math.PI*1.96); ctx.stroke();
+    for(let i=0;i<11;i++){                                    // heaped coal lumps, cracks glowing when lit
+      const cx4=bx-34+i*6.8+(hash2(i,seed*37)-0.5)*5;
+      const cy4=546-Math.sin(i/10*Math.PI)*5.5-hash2(i,seed*41)*3;
+      ctx.fillStyle=lit?(i%3?'#2a1408':'#3d1c0a'):'#4a4540'; ctx.beginPath();
+      ctx.ellipse(cx4,cy4,5.6,3.8,hash2(i,seed*43)*0.9-0.45,0,7); ctx.fill();
+      if(lit){ ctx.strokeStyle='rgba(255,'+(140+((i*37)%70))+',50,0.95)'; ctx.lineWidth=1.7;
+        ctx.beginPath(); ctx.moveTo(cx4-3.4,cy4+0.6);
+        ctx.quadraticCurveTo(cx4,cy4-1.8,cx4+3.4,cy4+0.4); ctx.stroke();
+        ctx.fillStyle='rgba(255,214,130,0.95)'; ctx.beginPath();
+        ctx.arc(cx4+(hash2(i,seed*47)-0.5)*5,cy4-1.6,1.15,0,7); ctx.fill(); } }
+    if(lit){                                                  // seven flame tongues, tallest centre, all leaning east
+      const tongues=[[-31,32,-7],[-20,50,-4],[-9,65,1],[2,74,5],[13,59,8],[23,45,10],[32,30,12]];
+      for(const [dx4,th4,lean4] of tongues){
+        const fl=0.86+0.14*Math.sin(animT*11+seed+dx4*0.7)+0.05*Math.sin(animT*19+dx4);
+        const tipX=bx+dx4+lean4, tipY=550-th4*fl, baseW=8.5-Math.abs(dx4)*0.09;
+        const tg2=ctx.createLinearGradient(0,550,0,tipY);
+        tg2.addColorStop(0,'rgba(255,128,36,0.92)');
+        tg2.addColorStop(0.55,'rgba(255,178,64,0.90)');
+        tg2.addColorStop(1,'rgba(255,214,110,0.75)');
+        ctx.fillStyle=tg2; ctx.beginPath();
+        ctx.moveTo(bx+dx4-baseW,550);
+        ctx.quadraticCurveTo(bx+dx4-baseW*0.72,550-th4*0.52,tipX,tipY);
+        ctx.quadraticCurveTo(bx+dx4+baseW*0.78,550-th4*0.46,bx+dx4+baseW,550);
+        ctx.quadraticCurveTo(bx+dx4,555,bx+dx4-baseW,550); ctx.closePath(); ctx.fill(); }
+      for(const [dx4,th4,lean4] of [[-9,42,1],[2,50,5],[13,38,8]]){ // pale cores inside the tall tongues
+        const fl=0.88+0.12*Math.sin(animT*13+seed+dx4);
+        ctx.fillStyle='rgba(255,243,207,0.95)'; ctx.beginPath();
+        ctx.moveTo(bx+dx4-4.2,550);
+        ctx.quadraticCurveTo(bx+dx4-3,550-th4*0.55,bx+dx4+lean4,550-th4*fl);
+        ctx.quadraticCurveTo(bx+dx4+3.6,550-th4*0.5,bx+dx4+4.2,550);
+        ctx.quadraticCurveTo(bx+dx4,554,bx+dx4-4.2,550); ctx.closePath(); ctx.fill(); }
+      for(let i=0;i<10;i++){                                  // embers spiralling up out of the bowl
+        const rise=(hash2(i,seed*53)*86+animT*(16+hash2(i,seed*59)*20))%92;
+        const ex=bx+(hash2(i,seed*61)-0.5)*58+Math.sin(animT*3+i*2.1)*7+rise*0.16;
+        ctx.fillStyle='rgba(255,'+(170+((i*29)%60))+',80,'+(0.9-rise/110)+')';
+        ctx.beginPath(); ctx.arc(ex,542-rise,1.9-rise/90,0,7); ctx.fill(); } }
+    else { ctx.fillStyle='rgba(150,142,132,0.55)';           // cold ash heap, one dead wisp
+      ctx.beginPath(); ctx.ellipse(bx,545,26,5.4,0,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(190,182,188,0.20)'; ctx.lineWidth=6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(bx,540);
+      ctx.quadraticCurveTo(bx+10,508,bx-4,482); ctx.stroke(); } };
+  /* braziers flanking the altar face at ax+-214: east bowl
+     816..908 stays whole west of the FG column (981..1023),
+     west bowl 388..480 clear of the hero's head and orb hand */
   for(const [brazierX,litAt,brazierSeed] of [[ax-214,2,1.7],[ax+214,4,4.2]])
     brazier(brazierX,I.braziersLit>=litAt,brazierSeed); // flanking the altar face, uplight on the stone
   // hanging oil lamps on chains before the arch, lit from the same oil,
@@ -6738,7 +6939,7 @@ function drawWorld(){
      west, Twin Pillars pushed back smaller + hazed, lighthouse far
      east smallest — never a same-size landmark row across the top */
   const depthF=kind=>SHOT==='2'?(kind==='pillars'?[0.78,0.44]
-    :kind==='lighthouse'?[0.92,0.50]:[1,1]) // shot2 lighthouse is hazed BG: alpha into the storm, sails own the light
+    :kind==='lighthouse'?[0.92,0.62]:[1,1]) // shot2 lighthouse hazed BG but readable behind the OIL plate (alpha 0.50->0.62): masonry/bands show, sails still own the light
     :SHOT!=='1'?[1,1]
     :kind==='bell'?[1.04,1.2]:kind==='dome'?[1.14,1.2]
     :kind==='pillars'?[0.60,0.95]:kind==='lighthouse'?[0.66,0.95]:[0.88,1.05];

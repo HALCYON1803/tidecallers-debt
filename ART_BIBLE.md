@@ -484,3 +484,65 @@ latest in this competition): banked 430>231, sighted
 now layered; grade A81<A89, paid4/6, 2D vs 3D — still
 NOT_WINNING on grade/art depth, completion + banked + focal
 hierarchy are the gains. NOT submitted.
+
+## Round 8 25/12 (this commit)
+SHOT3 LANCET/BRAZIER + SHOT1 CENTRE SHELF + SHOT2 WARDEN BODY
+restructure, numbers frozen (paid4/6 night3, codex18/54,
+banked +430 with shot2 +352, sighted148/163, quests97/248,
+posts21/46, sites9/24, soundings20/62, confluences1/6,
+ledger -620/+6, grade A81, fork -15/-23/-42; cross-shot
+drift 0, sign +352 untouched). Anchor quoted in tool result
+before first write; all file writes via write/edit tool (no
+exec heredoc); seal mechanism untouched. Shot3: the lancet
+slit (30px bright surfboard) is now a 66px pointed-arch
+WINDOW x290..356 apex y180 sill y496 — stone architrave with
+voussoir joints, deep reveal, dawn-gradient glass (rose ->
+amber -> pale gold) with headland + sea + sun glow + cloud
+strata inside, diamond lead came, centre mullion splitting
+two sub-lancets with their own pointed heads, two transoms,
+trefoil oculus, sill ledge on corbels; its pane shape is
+thrown east across the floor as a light patch split by
+mullion + transom shadow bars. Braziers are real fire bowls:
+92px bronze dish (rolled rim, turned bands, lit belly) on a
+splayed tripod with stretcher ring and pad feet, 11 heaped
+coal lumps with glowing cracks, seven flame tongues leaning
+east with pale cores, rising embers, thin three-curl smoke,
+floor pool + warm wash raking the altar face / FG column
+beside each bowl — no candle teardrops. Shot1: centre shelf
+behind the Twin Pillars (x360..800, y262..408) gets the west
+shore's layering denser — 36 soaked/pale-sheen masses, 32
+draining ribs with shadow lips (teal west, dawn-warm east,
+centre inlet thread kept open), 15 algae hollows, plus a
+dawn-sheen band at (566,342) paying back the soak darkening
+so MAD 1v2 holds 42.1 (exact 42.099, round 7 42.1). Shot2:
+Warden body elongated (figure scale 0.92 x 1.12, hem
+anchored) with a rebuilt cloak — broad angular shoulder bar,
+waist pinch both sides, flared ragged skirt with long hem
+points and legs between, tail point streaming astern,
+zigzag-hem capelet (scallops gone), folds converging at the
+waist, taller narrower hood with straight sides; hood/face
+layer separation from rounds 5-7 kept (face crescent, brow,
+socket, glint untouched), ghost lamp counter-scaled round.
+Lighthouse alpha 0.50 -> 0.62: masonry, rust bands and
+gallery read behind the OIL plate, still BG, sails keep the
+light. MAD 42.1-62.0 all pairs >40 (1v2 42.099 held,
+1v3 48.9, 1v4 46.8, 2v3 43.9, 2v4 54.1, 3v4 62.0), sim
+257/257, playtest 57/57, main.ts from / exit 0, shots
+223-236KiB (<=245), full + 768 + thumb25 + grayscale +
+lancet/brazier/Warden/lighthouse/shelf crops checked,
+overlap/crop/number drift 0; shot4 byte-identical.
+Remaining faults (parent eye): shot1 vendor face featureless
+at stall scale, centre shelf still denser west than east;
+shot2 Warden tail mostly hidden behind the aft sail, hand/
+bail contact faint, storm dark overall; shot3 floor light
+patch edges a touch geometric, hero orb + lantern still one
+hand zone, ledger labels heavily condensed; shot4 codex
+price borderline at thumb25. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89, parent Feed check ~17:04 25/12, still his
+latest in this competition): banked 430>231, sighted
+148/163=57.1%, named 163>144, tasks 248>216, routes
+1296>804, codex 18 pictured owned, hall window/braziers +
+centre shelf + gaunt Warden now layered; grade A81<A89,
+paid4/6, 2D vs 3D — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
