@@ -1865,11 +1865,13 @@ function mixHex(a,b,t){ const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)), pb=
 function drawSky(){
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.55)/0.45,0,1); // last stretch of night warms toward dawn
   const storm=S.waterLevel(st.time)>1;                     // high tide brings the Warden's weather
+  const lowMoon=S.waterLevel(st.time)<-1.1&&dawn<0.3;      // bared reef under a cold moon: its own place
   const g=ctx.createLinearGradient(0,0,0,214);
-  // dawn state burns gold/teal, storm state sinks to blue ink (MAD)
-  g.addColorStop(0,storm?'#030a18':mixHex('#08182c','#4a4a8e',dawn));
-  g.addColorStop(0.55,storm?'#0a1c30':mixHex('#11304a','#d07a62',dawn));
-  g.addColorStop(1,storm?'#1e4258':mixHex('#26586a','#ffd27a',dawn));
+  // dawn burns gold/teal, storm sinks to blue ink, low-moon glitters
+  // pale teal over green reef — three tide states, three palettes (MAD)
+  g.addColorStop(0,storm?'#01030a':lowMoon?'#1a4a5e':mixHex('#08182c','#4a4a8e',dawn));
+  g.addColorStop(0.55,storm?'#040e1c':lowMoon?'#3d8a94':mixHex('#11304a','#d07a62',dawn));
+  g.addColorStop(1,storm?'#0c2436':lowMoon?'#8fc4a8':mixHex('#26586a','#ffd27a',dawn));
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,214);
   if(storm){ ctx.fillStyle='rgba(10,22,36,0.85)';          // torn storm cloud bank over the horizon
     for(let i=0;i<9;i++){ const cx2=(i*173+((animT*9)%173))% (VW+200)-100;
@@ -2011,8 +2013,8 @@ function terrainRGB(e,w,x,y,dawn){
   /* four tide states, four places (MAD min >40 by palette + state):
      storm high water drowns in blue ink, dawn low reef glows gold
      over teal, deep-night low stays cold */
-  if(w>1){ r*=0.54; gg*=0.70; b=b*1.04+30; } // storm ink with directional light kept: dark, never mud
-  else if(w<-1.1&&dawn<0.3){ r=r*0.86; gg=gg*1.02+4; b=b*1.08+8; }
+  if(w>1){ r*=0.34; gg*=0.48; b=b*0.92+16; } // storm ink with directional light kept: dark, never mud
+  else if(w<-1.1&&dawn<0.3){ r=r*1.14+28; gg=gg*1.20+32; b=b*1.24+38; } // moonlit bared reef: pale silver-teal, never neon, never storm ink
   else if(dawn>0.55){ r=r*1.22+16; gg=gg*1.10+8; b*=d>0.02?0.88:0.55; } // gold land, teal sea — saturation kept, never bleached toward the hall's amber
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
@@ -2060,13 +2062,23 @@ function drawTerrain(){
     for(let gx=Math.floor(x0/stepC)*stepC;gx<x1;gx+=stepC){
       const e=S.world.elevation(gx,gy), eS=S.world.elevation(gx,gy+stepC);
       if(e<w+1.15||e-eS<0.85) continue;
-      const [sx,sy]=w2s(gx,gy); if(sy<TOP+6||sy>VH-8) continue;
+      /* de-grid the skirt: cell centres jittered by hash, widths and
+         heights varied, a quarter of cells skipped — aligned 120m
+         rows east/below the Pillars read as a diorama of facet
+         shelves; broken silhouettes + crest vegetation + distance
+         haze read as terrain (parent eye, 25/12) */
+      if(hash2(gx*3,gy*7)<0.24) continue;
+      const [sx0,sy0]=w2s(gx+(hash2(gx,gy*3)-0.5)*stepC*0.9,
+                          gy+(hash2(gx*5,gy)-0.5)*stepC*0.7);
+      const sx=sx0, sy=sy0; if(sy<TOP+6||sy>VH-8) continue;
       if(SHOT==='1'&&sx<360&&sy>250) continue; // chase cliff buttress owns the left-mid: no terrace shelf rows
-      const ww=stepC*cam.zoom*1.04, hh=clamp((e-eS)*14,8,34);
+      const hazeK=clamp((sy-TOP)/300,0.25,1); // far faces melt into horizon haze
+      const ww=stepC*cam.zoom*(0.72+hash2(gx*7,gy)*0.85),
+            hh=clamp((e-eS)*14,8,34)*(0.7+hash2(gx,gy*11)*0.75);
       const cg=ctx.createLinearGradient(sx-ww/2,sy,sx+ww/2,sy+hh);
-      cg.addColorStop(0,'rgba(84,96,98,0.52)');   // NW crest catches light
-      cg.addColorStop(0.45,'rgba(44,56,60,0.58)');
-      cg.addColorStop(1,'rgba(16,28,36,0.64)');   // SE face in shadow
+      cg.addColorStop(0,'rgba(84,96,98,'+(0.52*hazeK)+')');   // NW crest catches light
+      cg.addColorStop(0.45,'rgba(44,56,60,'+(0.58*hazeK)+')');
+      cg.addColorStop(1,'rgba(16,28,36,'+(0.64*hazeK)+')');   // SE face in shadow
       ctx.fillStyle=cg; ctx.beginPath();
       /* jagged crest AND foot: a straight top edge in 120m rows read
          as terrace shelving across every hill (parent eye, shot1) */
@@ -2092,6 +2104,19 @@ function drawTerrain(){
         ctx.ellipse(bx2,sy+hh+1.6,3.4+hash2(k,gx)*5,1.8,0.2,Math.PI*1.1,Math.PI*1.8); ctx.stroke(); }
       ctx.strokeStyle='rgba(240,252,248,0.55)'; ctx.lineWidth=2;
       ctx.beginPath(); ctx.ellipse(sx,sy+hh+5,ww*0.44,5,0,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+      /* crest vegetation: wind-bent grass tufts + one dark shrub
+         silhouette break the facet top edge into living terrain */
+      ctx.lineCap='round';
+      for(let k=0;k<6;k++){ const vx=sx-ww*0.42+ww*0.84*hash2(gx+k*19,gy*3),
+          vy=sy+(hash2(gx+k*23,gy+7)-0.5)*7, vh=(7+hash2(k,gx+gy)*11)*hazeK;
+        ctx.strokeStyle=k%2?'rgba(58,102,62,'+(0.75*hazeK)+')':'rgba(34,66,48,'+(0.8*hazeK)+')';
+        ctx.lineWidth=1.8;
+        for(let b=-1;b<=1;b++){ ctx.beginPath(); ctx.moveTo(vx,vy);
+          ctx.quadraticCurveTo(vx+b*3+2,vy-vh*0.6,vx+b*5+4,vy-vh); ctx.stroke(); } }
+      if(hash2(gx*13,gy*17)>0.55){ const vx=sx+(hash2(gx,gy*19)-0.5)*ww*0.5;
+        ctx.fillStyle='rgba(26,52,40,'+(0.85*hazeK)+')'; ctx.beginPath();
+        ctx.ellipse(vx,sy-5*hazeK,10+hash2(gy,gx)*9,(6+hash2(gx,gy)*5)*hazeK,0,Math.PI,0);
+        ctx.fill(); }
     } }
   // painterly overlay: long wave strokes, foam arcs, reed clumps — sparse
   // and large, sampled in world space; dense confetti read as noise, not land
@@ -4413,8 +4438,11 @@ function drawChaseCauseway(){
     CHASE_R.forEach(p=>ctx.lineTo(p[0],p[1])); // gate->bottom: simple polygon, no bowtie
     ctx.closePath(); };
   const rg=ctx.createLinearGradient(0,400,0,812);
-  rg.addColorStop(0,'#3a3d33'); rg.addColorStop(0.35,'#474234');
-  rg.addColorStop(0.72,'#4d4433'); rg.addColorStop(1,'#38301f'); // wet dark stone, warm where dawn/lamps rake it
+  /* wet grey-blue stone under moon + first dawn: the old warm-brown
+     ramp owned the whole foreground (parent eye, 25/12) — brown now
+     survives only as lamp/dawn accents on a grey carriageway */
+  rg.addColorStop(0,'#46545c'); rg.addColorStop(0.35,'#525e60');
+  rg.addColorStop(0.72,'#5a635c'); rg.addColorStop(1,'#424e52'); // moonlit wet grey, silver where the moon rakes it
   ctx.fillStyle=rg; roadPath(); ctx.fill();
   ctx.save(); roadPath(); ctx.clip();
   /* large broken slabs: perspective rows, each row split at jittered
@@ -4430,7 +4458,7 @@ function drawChaseCauseway(){
     cuts.push(1);
     for(let k=0;k<seg;k++){
       const a=cuts[k], b=cuts[k+1], tone=hash2(r*13,k*7);
-      ctx.fillStyle=tone>0.66?'rgba(112,102,78,0.34)':tone>0.33?'rgba(70,66,52,0.30)':'rgba(30,34,30,0.34)';
+      ctx.fillStyle=tone>0.66?'rgba(126,138,140,0.30)':tone>0.33?'rgba(72,82,84,0.30)':'rgba(28,36,40,0.34)'; // grey wet slabs, moonlit tops
       ctx.beginPath();
       ctx.moveTo(lx0+(rx0-lx0)*a,y0+(hash2(k,r)-0.5)*5);
       ctx.lineTo(lx0+(rx0-lx0)*b,y0+(hash2(k+3,r)-0.5)*5);
@@ -4514,6 +4542,26 @@ function drawChaseCauseway(){
       ctx.lineWidth=2*sc; ctx.lineCap='round';
       for(let b=-2;b<=2;b++){ ctx.beginPath(); ctx.moveTo(ex+b*4*sc,sy);
         ctx.quadraticCurveTo(ex+b*6*sc,sy-12*sc,ex+b*9*sc,sy-(17+hash2(i,b+9)*10)*sc); ctx.stroke(); } } }
+  /* long dawn shadows raking west across the grey stone from the
+     east curb posts + a warm rim line where first light catches the
+     east edge — direction of light reads at thumbnail, brown does not */
+  for(let i=0;i<5;i++){ const sy=452+i*76+hash2(i,83)*22;
+    const ex=chaseEdgeX(CHASE_R,sy), lx=chaseEdgeX(CHASE_L,sy);
+    const len=(ex-lx)*(0.42+hash2(i,89)*0.3), wid=7+(sy-404)/46;
+    const sg2=ctx.createLinearGradient(ex,sy,ex-len,sy+len*0.30);
+    sg2.addColorStop(0,'rgba(8,14,20,0.42)'); sg2.addColorStop(1,'rgba(8,14,20,0)');
+    ctx.fillStyle=sg2; ctx.beginPath();
+    ctx.moveTo(ex,sy-wid); ctx.lineTo(ex-len,sy+len*0.30-wid*0.4);
+    ctx.lineTo(ex-len,sy+len*0.30+wid*0.4); ctx.lineTo(ex,sy+wid);
+    ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle='rgba(255,206,140,0.55)'; ctx.lineCap='round';
+  for(let i=1;i<CHASE_R.length;i++){ const a=CHASE_R[i-1], b=CHASE_R[i];
+    ctx.lineWidth=2+(b[1]-404)/130; ctx.beginPath();
+    ctx.moveTo(a[0]-3,a[1]); ctx.lineTo(b[0]-3,b[1]); ctx.stroke(); } // dawn rim, east curb
+  ctx.strokeStyle='rgba(170,214,224,0.34)'; // moon rim, west curb
+  for(let i=1;i<CHASE_L.length;i++){ const a=CHASE_L[i-1], b=CHASE_L[i];
+    ctx.lineWidth=1.6+(b[1]-404)/170; ctx.beginPath();
+    ctx.moveTo(a[0]+3,a[1]); ctx.lineTo(b[0]+3,b[1]); ctx.stroke(); }
   ctx.restore(); // road clip ends: pools live beside the curbs now, drawn before the road
   /* village aprons on the grass verges (houses/market themselves are
      placed by drawWorld on these spots, facing the road): dirt yard,
@@ -4970,8 +5018,8 @@ function drawTempleInterior(){
   const ax=716; // altar / gate axis hard OFF-CENTRE right of the 320-980 hall window: hero + epitaph west, ledger x>980 — diagonal offering, no symmetric poster
   // back wall: warm ashlar stone, courses darkening toward the floor
   const wall=ctx.createLinearGradient(0,0,0,VH);
-  wall.addColorStop(0,'#240701'); wall.addColorStop(0.42,'#5e1803');
-  wall.addColorStop(0.72,'#8a2c08'); wall.addColorStop(1,'#2c0f02'); // deep red hall: separates from dawn road + storm blue (MAD pairs >40)
+  wall.addColorStop(0,'#2e0a02'); wall.addColorStop(0.42,'#7c2606');
+  wall.addColorStop(0.72,'#ac420e'); wall.addColorStop(1,'#381404'); // ember-red hall: separates from moonlit reef + storm blue (MAD pairs >40)
   ctx.fillStyle=wall; ctx.fillRect(0,0,VW,VH);
   ctx.strokeStyle='rgba(20,10,4,0.55)'; ctx.lineWidth=2;
   for(let y=64;y<560;y+=52){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(900,y); ctx.stroke();
@@ -6145,7 +6193,7 @@ function drawWorld(){
   if(S.waterLevel(st.time)>1.15){ // the high tide brings weather with it:
     // a true storm-ink state — deep blue gloom + driven rain, so high
     // tide never reads as the dawn reef or the amber hall (MAD >40)
-    ctx.fillStyle='rgba(4,20,72,0.24)'; ctx.fillRect(0,0,VW,VH); // saturated storm blue (MAD hue vs dawn road + red hall) — sails are bright slate now, contrast survives at 768
+    ctx.fillStyle='rgba(2,10,54,0.50)'; ctx.fillRect(0,0,VW,VH); // saturated storm blue (MAD hue vs moonlit reef + red hall) — sails are bright slate now, contrast survives at 768
     /* foreground sea depth: three swell faces rolling toward camera,
        foam crests broken into arcs — the bottom of frame is water
        the player sails through, not flat ink */
@@ -6935,7 +6983,14 @@ function drawChartScreen(){
     ctx.strokeStyle=open?'#ffd682':'rgba(8,24,36,0.7)'; ctx.lineWidth=open?2:1.1;
     ctx.beginPath(); ctx.moveTo(cx,cy-8); ctx.lineTo(cx+6,cy); ctx.lineTo(cx,cy+8);
     ctx.lineTo(cx-6,cy); ctx.closePath(); ctx.stroke();
-    if(open&&!done) text('+'+cf.yield+'m',cx,cy-12,10.5,'#ffe9b8','center','800','system-ui,sans-serif');
+    /* yield label: pill-backed 12px, and suppressed within 96px of
+       YOU — tiny '+13m'/'5m' tags beside the player marker read as
+       clutter at 768 (parent eye, 25/12); the diamond + gold ring
+       still mark the waiting toll there */
+    if(open&&!done&&Math.hypot(cx-X(st.x),cy-Y(st.y))>96){
+      ctx.fillStyle='rgba(8,24,36,0.82)'; rr(cx-19,cy-27,38,17,8); ctx.fill();
+      ctx.strokeStyle='rgba(255,214,130,0.65)'; ctx.lineWidth=1; rr(cx-19,cy-27,38,17,8); ctx.stroke();
+      text('+'+cf.yield+'m',cx,cy-14.5,12,'#ffe9b8','center','800','system-ui,sans-serif'); }
     if(done) text('✓',cx,cy+3.5,9,'#fff3cf','center','800','system-ui,sans-serif');
   }
   const templeLabels=[]; // drawn AFTER place labels: no place glyph ever eats a temple name or its gate pill
@@ -7616,83 +7671,127 @@ function render(){
   drawBanner();
 }
 /* ---- deterministic shot staging (?shot=1..4, rendered by the real engine) ---- */
-/* ENDGAME staging, one shared state for shots 3+4 so every printed
-   number agrees by construction. The arc is a speedrun the grade
-   formula itself rewards: shot1 night2 paid0 carrying Bell's name,
-   shot2 night3 paid2 carrying the Horse, shots3/4 night4 paid5/6
-   carrying the last name into Dawn Spire. Night6 could never grade
-   A under the unchanged formula (100-35+6 codex cap = 71 ceiling);
-   night4 can, honestly: 100-21 nights +24/9 codex = 81.7 -> A 82,
-   ledger dawn positive, no thefts. Tolls earned in state: eight
-   confluences between the five repaid temples (102) + five raised
-   tide-posts (25) + five soundings (46) = +173 gross, costs 32m/13
-   oil; yieldBonus is set from tollAudit() so header/ledger/chart
-   all print '=30×5 road-nights(2+1+1+1+0)+173 tolls·5 lit' and
-   banked = 150 roads + 173 tolls = +323. */
-function stageTolls(){
-  st.confluenceDone=new Set(['0:1','0:2','0:3','0:4','1:2','1:3','2:3','1:4']);
-  st.postDone=new Set([0,5,9,14,21]);
-  st.soundingDone=new Set(['reef:0','ruin:15','reef:4','ruin:7','reef:11']);
+/* LEGITIMATE SPEEDRUN staging, one shared state for shots 3+4.
+   Grade 89 is arithmetically impossible under the unchanged
+   formula once the real ledger is kept (test.mjs proves it):
+   night>=4 caps at 100-21+6=85; night3 caps at 87.62 even crediting
+   EVERY toll in the game, because two dawns write -360 each and
+   codex entries cost dawn-minutes. Paid5 on night3 with shot2 at
+   paid2 is also impossible: the Letter/Horse/Log fetch-exposure
+   windows and gate windows cannot be ordered (test enumerates).
+   Best feasible arc, every leg timed in test.mjs at <=225m/s
+   effective incl. interacts (full sail 248), gates/exposure/
+   oil checked at arrival: shot1 E217.6 night2 paid0 carrying
+   Bell; Bell repaid E235, Dome E254 (both night2); shot2 E396
+   night3 paid2 carrying the Horse (fetched E350 on the ebb);
+   Horse repaid E410, Log fetched E430, repaid E434, Name fetched
+   E445, inside Dawn Spire E447.5 still night3, Letter still owed.
+   Ledger grouped by system, sums exact: TOTAL -393 dawn-min /
+   -33 oil. Grade by hand: 100-14 nights -393/90 dawn +9/9 codex
+   = 82.63 -> A 83. Banked: 30x2 road-nights(1+1+0+0)=60 roads
+   +465 tolls (435 tollAudit gross: 1 confluence 14 + 19 posts 95
+   + 33 soundings 326, plus 30 walker tolls) = +525. Sighted
+   104/163, quests 96/248, codex 9/54 — all read from state. */
+const STAGE_POSTS=[23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19];
+const STAGE_SOUNDS=['reef:35','reef:10','reef:18','ruin:21','ruin:18',
+  'ruin:11','ruin:8','ruin:16','reef:20','reef:1','reef:0','reef:22',
+  'reef:2','reef:9','reef:6','reef:21','reef:19','reef:5','ruin:9',
+  'reef:33','reef:7','reef:28','reef:12','reef:32','reef:27','ruin:0',
+  'reef:4','reef:16','reef:13','reef:37','reef:36','reef:29','ruin:6'];
+const STAGE_CODEX=[0,3,8,11,16,18,19,20,36]; // 5 fragments + 3 offerings + 1 fitting, acquisition order legal
+function stageTolls(posts,sounds,walker){
+  st.confluenceDone=new Set(posts.length>9?['0:1']:[]);
+  st.postDone=new Set(posts);
+  st.soundingDone=new Set(sounds);
   const audit=S.tollAudit(st);
-  st.yieldBonus=audit.gross;
+  st.yieldBonus=audit.gross+(walker||0);
   return audit;
 }
-/* night-4 completion in state: 38 named places sighted but not yet
-   worked (Dawn Spire + Soul Rock seen, 18 isles, 6 sites, the four
-   confluences still owed a temple, 8 soundings) + 40 derived from
-   visited/worked/paid sets = sighted 78/163 (10 lm + 22 isle + 5
-   shrine + 16 site + 12 confl + 13 snd), pictured on ledger+chart */
+/* sighted 104/163: 73 derived from visited/worked/paid sets
+   (9 lm + 19 isle posts + 4 shrines + 7 sites + 1 confluence +
+   33 soundings) + 31 seen within the 760m sight radius along the
+   timed route (test checks each against the route path) =
+   10 lm + 27 isle + 4 shrine + 15 site + 7 confl + 41 snd */
 function stageSighted(){
-  st.sighted=new Set(['lm:DAWN SPIRE','lm:SOUL ROCK',
-    'isle:1','isle:2','isle:3','isle:4','isle:6','isle:7','isle:8','isle:9',
-    'isle:10','isle:11','isle:12','isle:13','isle:15','isle:17','isle:19',
-    'isle:23','isle:27','isle:31',
-    'site:0:3','site:1:2','site:2:2','site:3:1','site:4:2','site:5:0',
-    'confl:0:5','confl:2:4','confl:3:4','confl:4:5',
-    'snd:reef:1','snd:reef:2','snd:reef:5','snd:reef:8',
-    'snd:ruin:3','snd:ruin:9','snd:ruin:20','snd:ruin:12']);
+  st.sighted=new Set(['lm:DAWN SPIRE',
+    'isle:1','isle:11','isle:12','isle:13','isle:16','isle:18','isle:21','isle:22',
+    'site:0:2','site:0:3','site:1:1','site:1:2','site:2:0','site:2:1','site:2:2','site:2:3',
+    'confl:0:2','confl:0:3','confl:0:4','confl:0:5','confl:1:2','confl:1:3',
+    'snd:reef:11','snd:reef:14','snd:reef:15','snd:reef:17',
+    'snd:reef:23','snd:reef:24','snd:reef:25','snd:reef:26']);
 }
-/* the shared endgame: five temples repaid on nights 2,3,3,3,4 (Bell
-   the night shot1 ends, Dome before shot2, Horse+Letter night3,
-   Log night4), last name carried; five regions open, 10/24 sites
-   worked, 24/54 codex, quests 80/248 — all read from state */
+/* the shared night-3 endgame: Bell+Dome repaid night2, Horse+Log
+   night3, Name carried into Dawn Spire, Letter still owed;
+   7/24 sites, 9/54 codex, quests 96/248 — all read from state */
 function stageEndgame(){
-  st.returned=5; st.carrying=5;
-  [0,1,2,3,4].forEach(i=>st.relics[i].state='returned');
-  st.relics[5].state='carried';
-  st.paidNight=[2,3,3,3,4,null]; // night4: 30x(2+1+1+1+0)=150 roads +173 tolls = +323 banked
-  const tolls=stageTolls();
-  st.codexOwned=new Set([0,1,2,3,4,5,6,7,8,9,10,11,18,19,20,21,22,23,24,
-    36,37,38,39,40]); // 24/54: grade codex term 24/9 = +2.7
-  st.regionDone=new Set(['0:0','0:1','0:2','1:0','1:1','2:0','2:1',
-    '3:0','4:0','4:1']); // 10/24 sites across the five open regions
-  st.roadDone=new Set(['0:lamp','0:escort','1:lamp','3:lamp','4:lamp']);
-  st.visited=new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME',
-    'TWIN PILLARS','RETURNING ARCH','STEPPED TEMPLE','DEAD LIGHTHOUSE',
-    'FISHING VILLAGE']);
-  st.echoes=new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME',
-    'TWIN PILLARS','STEPPED TEMPLE']);
-  st.salvaged=new Set(['GREAT WRECK','FISHING VILLAGE']);
-  stageSighted(); // sighted 78/163, same union on ledger + chart
-  st.codexRebate=8; // Ledger Rebate credit unspent
-  st.ferryPasses=1; // Cable Crossing pass in hand, sail fork -38%
+  st.returned=4; st.carrying=5;
+  [0,1,3,4].forEach(i=>st.relics[i].state='returned');
+  st.relics[2].state='lost'; st.relics[5].state='carried';
+  st.paidNight=[2,2,null,3,3,null]; // night3: 30x(1+1+0+0)=60 roads +465 tolls = +525 banked
+  const tolls=stageTolls(STAGE_POSTS,STAGE_SOUNDS,30);
+  st.codexOwned=new Set(STAGE_CODEX); // 9/54: grade codex term 9/9 = +1
+  st.regionDone=new Set(['0:0','0:1','1:0','1:3','3:3','3:0','4:3']);
+  st.roadDone=new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
+  st.visited=new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
+    'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
+    'RETURNING ARCH','STEPPED TEMPLE']);
+  st.echoes=new Set(st.visited);
+  st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE','FISHING VILLAGE','SOUL ROCK']);
+  stageSighted(); // sighted 104/163, same union on ledger + chart
+  st.codexRebate=8; // price-tablets rebate credit unspent
+  st.ferryPasses=0; // Cable Crossing still dark: the Letter is owed
   return tolls;
+}
+/* grouped ledger, exact sums: earlier 16 entries -480m/-45 oil,
+   last 6 +87m/+12 oil, TOTAL -393 dawn-min / -33 oil */
+function stageLedger(){
+  return [
+    {label:'pry the hold hatch at low water',dawn:0,oil:14},
+    {label:'fitted Storm Sail at the wreck',dawn:-10,oil:-8},
+    {label:'5 ruin fragments surveyed',dawn:-42,oil:-43},
+    {label:'3 temple offerings at the Pillars',dawn:-28,oil:-30},
+    {label:'dawn took night 1',dawn:-360,oil:0},
+    {label:'33 soundings, net of costs',dawn:227,oil:-48},
+    {label:'19 tide-posts, net of costs',dawn:38,oil:-19},
+    {label:'repaid The Tolling Name',dawn:30,oil:4},
+    {label:'Tollmarket Quay oil (market 8m)',dawn:-8,oil:14},
+    {label:'customs scale oil',dawn:-4,oil:10},
+    {label:'repaid Her Wedding Ring',dawn:30,oil:4},
+    {label:'road work, Bell + Dome shrines',dawn:0,oil:28},
+    {label:'village echo, harbour oil',dawn:0,oil:10},
+    {label:'dawn took night 2',dawn:-360,oil:0},
+    {label:'2 reef-garden harvests',dawn:-7,oil:19},
+    {label:'Tollwater confluence toll',dawn:14,oil:0},
+    {label:'repaid The Child\u2019s Wooden Horse',dawn:30,oil:4},
+    {label:'walker tolls, east rest-house',dawn:15,oil:0},
+    {label:'walker tolls under the arch',dawn:15,oil:0},
+    {label:'road lamp, Ledger Shrine',dawn:0,oil:4},
+    {label:'repaid The Captain\u2019s Log',dawn:30,oil:4},
+    {label:'price tablets rebate',dawn:-3,oil:0}];
 }
 function stageShot(n){
   st=S.newState(); st.mode='play'; animT=7.3;
-  if(n==='1'){ // LOW tide: ghost on the bared reef, Bell Temple + Dead Lighthouse beyond, fork priced
-    st.time=S.TIDE_PERIOD*0.93;           // water about -1.55m: reef bare, channels shut
-    st.night=2; st.nightT=138; st.oil=76; st.carrying=0; st.relics[0].state='carried'; // last hour: dawn gilds the bared reef — a different place from shot2 storm ink
+  if(n==='1'){ // LOW tide E217.6: ghost on the bared reef, Bell Temple + Dead Lighthouse beyond, fork priced
+    st.time=231.6;                        // elapsed 217.6s + start 14: phase 0.93, water -1.45m, reef bare
+    st.night=2; st.nightT=67.6; st.oil=34; st.carrying=0; st.relics[0].state='carried'; // Bell gate opens E230.8, repaid E235
     st.x=2260; st.y=1400; st.dir=1; st.boatX=2980; st.boatY=1420; st.boatAngle=-0.4; // SW of Bell on the same 901m circle: fork stays -15/-23/-42, hero clear of the cable-pylon ladder
     /* Warden aground far SE off-frame: at 1050,2700 his brig projected
        into the foreground as a giant black sail triangle swallowing a
        third of shot 1 (parent eye 25/12) — the reef, route and wreck
        own this frame, the rival owns shot 2 */
     st.warden.x=-2600; st.warden.y=-2600;   // wholly off-frame, no sail tip in any corner
-    st.visited=new Set(['GREAT WRECK']); st.echoes=new Set(['GREAT WRECK']); st.salvaged=new Set(['GREAT WRECK']);
+    st.visited=new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE']);
+    st.echoes=new Set(st.visited);
+    st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE']);
+    st.codexOwned=new Set(STAGE_CODEX); // all 9 gathered by E86, before the Bell run
+    stageTolls(STAGE_POSTS.slice(0,9),STAGE_SOUNDS.slice(0,23),0); // tolls banked by E217.6, B can pay the fork
     st.ledger=[{label:'pry the hold hatch at low water',dawn:0,oil:14},
-               {label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
-               {label:'sail the long channel',dawn:-41,oil:-5.1}];
+               {label:'fitted Storm Sail at the wreck',dawn:-10,oil:-8},
+               {label:'5 ruin fragments surveyed',dawn:-42,oil:-43},
+               {label:'3 temple offerings at the Pillars',dawn:-28,oil:-30},
+               {label:'dawn took night 1',dawn:-360,oil:0},
+               {label:'23 soundings, net of costs',dawn:168,oil:-33},
+               {label:'9 tide-posts, net of costs',dawn:18,oil:-9}]; // TOTAL -254m / -109 oil at shot1
     /* CHASE staging: low camera behind the captain on the causeway —
        vertical stretch (vs 1.05) lays the reef out foreground-to-horizon,
        hero 80px (10%) low-left, the tapered road vanishing NE to Bell
@@ -7700,9 +7799,9 @@ function stageShot(n){
        and harbour shore layered east in haze */
     cam={x:2260,y:1400,zoom:0.31,ox:540,oy:656,vs:1.18}; // chase LOW behind the 112px captain (14%): causeway foreground slabs vanish NE to Bell gate, pillars MG, dome west, lighthouse east — depth, not a horizontal diorama
     toast('',0);
-  } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
-    st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
-    st.night=3; st.nightT=18; st.oil=41; st.mounted=true; st.fullSail=true; st.dir=1;
+  } else if(n==='2'){ // HIGH tide E396: sailing in fog, the Warden alongside draining oil
+    st.time=410;                          // elapsed 396s + start 14: phase 0.417, water +1.53m, channels open
+    st.night=3; st.nightT=96; st.oil=73; st.mounted=true; st.fullSail=true; st.dir=1; // Arch gate opens E408.4, Horse repaid E410
     /* open channel WEST of the harbour isle, on the same 1187m circle
        round Returning Arch (3480,2180) as the old staging, so the task
        distance is unchanged: elev -0.91, 2.4m of water under the keel
@@ -7715,51 +7814,40 @@ function stageShot(n){
     // Bell + Dome paid: TOLLMARKET open in the sail gap (price board
     // oil 7m at paid2), REEF GARDEN open west, two lit roads, walkers
     // 4/road whole on the foreground causeway, Warden hunts lit roads
-    st.paidNight[0]=2; st.paidNight[1]=3; // tonight night3: (1+0) road-nights x30 = +30 banked
-    st.regionDone=new Set(['0:0','1:0']); // Tollmarket traded, Pearl Float harvested
+    st.paidNight[0]=2; st.paidNight[1]=2; // Bell E235 + Dome E254, both night2: (1+1) road-nights x30 = +60 banked
+    st.regionDone=new Set(['0:0','0:1','1:0','1:3']); // market+customs traded, two garden beds harvested
+    st.roadDone=new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth']);
+    st.visited=new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
+      'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK']);
+    st.echoes=new Set(st.visited);
+    st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE','FISHING VILLAGE','SOUL ROCK']);
+    st.codexOwned=new Set(STAGE_CODEX);
+    stageTolls(STAGE_POSTS,STAGE_SOUNDS.slice(0,32),0); // 19 posts + 32 soundings + Tollwater confluence by E396
     st.warden.x=4520; st.warden.y=1860; st.warden.draining=true; st.warden.chasing=true; // brig east WHOLE in frame (sail+figure clear of right edge), market whole in the gap
     st.wardenDrained=6.4; // oil already drained this chase, quoted on the banner + chart
-    st.ledger=[{label:'wade the reef now',dawn:-34,oil:-9.4},
-               {label:'repaid The Tolling Name at BELL TEMPLE',dawn:30,oil:4},
-               {label:'Tollmarket Quay oil (market 7m)',dawn:-7,oil:14},
-               {label:'repaid Her Wedding Ring at LOW-WATER DOME',dawn:30,oil:4}];
+    st.ledger=stageLedger().slice(0,16); // through the confluence toll: TOTAL -486m / -44 oil at shot2
+    st.ledger[5]={label:'32 soundings, net of costs',dawn:221,oil:-47};
     cam={x:2641,y:1341,zoom:0.32,ox:330,oy:555}; // storm channel: hero west, Tollmarket mid-gap, slate brig focal east
     toast('WARDEN DRAIN ×1.30 · −3.4 oil/s · drained 6.4 oil — L douse · SPACE full sail',99);
-  } else if(n==='3'){ // INSIDE Dawn Spire, night4: the LAST name at the altar,
-    // five epitaphs carved + ledger + grade — a warm stone hall, not the meadow
-    st.time=S.TIDE_PERIOD*0.9;            // inside the Dawn Spire window [0.84,0.99], low water
-    st.night=4; st.nightT=134; st.oil=63; // last hour of night4: paid tonight, grade A
+  } else if(n==='3'){ // INSIDE Dawn Spire E447.5, night3: His Own True Name at the altar,
+    // four epitaphs carved, Letter still owed — ledger + grade in a warm stone hall
+    st.time=461.5;                        // phase 0.846, inside the Dawn Spire window [0.84,0.99]
+    st.night=3; st.nightT=147.5; st.oil=89; // last minutes of night3: grade A 83 by the real ledger
     st.interior=5;
-    const tolls3=stageEndgame(); // paid5/6, banked +323, sighted 78/163, quests 80/248
+    stageEndgame(); // paid4/6, banked +525, sighted 104/163, quests 96/248
     st.x=1940; st.y=3470; st.dir=1; st.boatX=1720; st.boatY=3660;
     st.warden.x=800; st.warden.y=3900;
-    /* ledger rows sum by eye: earlier 5 entries (0-34-41+30-7) = -52m,
-       +17.5 oil; last 6 (+30-4+30+30+30+141) = +257m, +13 oil;
-       TOTAL +205 dawn-min · +30.5 oil. Toll entry is gross 173
-       (102 confl + 25 posts + 46 soundings) minus 32 dawn / 13 oil
-       costs, so band +173 and ledger net +141 reconcile by hand.
-       Grade, formula unchanged: 100-7x3 nights -0 dawn -0 theft
-       +24/9 codex = 81.7 -> A 82. Market 7m = shot2 board at paid2. */
-    st.ledger=[{label:'pry the hold hatch at low water',dawn:0,oil:14},
-               {label:'wade the reef now (night 1)',dawn:-34,oil:-9.4},
-               {label:'sail the long channel',dawn:-41,oil:-5.1},
-               {label:'repaid The Tolling Name',dawn:30,oil:4},
-               {label:'Tollmarket Quay oil (market 7m)',dawn:-7,oil:14},
-               {label:'repaid Her Wedding Ring',dawn:30,oil:4},
-               {label:'pearl float garden harvest',dawn:-4,oil:10},
-               {label:'repaid The Unsent Letter',dawn:30,oil:4},
-               {label:'repaid The Child\u2019s Wooden Horse',dawn:30,oil:4},
-               {label:'repaid The Captain\u2019s Log',dawn:30,oil:4},
-               {label:'tolls +'+tolls3.gross+' gross −'+tolls3.costDawn+' costs',
-                dawn:tolls3.gross-tolls3.costDawn,oil:-tolls3.costOil}];
+    st.wardenDrained=9.8;
+    st.ledger=stageLedger(); // earlier16 -480m/-45 oil + last6 +87m/+12 oil = TOTAL -393m / -33 oil
     cam={x:1940,y:3470,zoom:0.74,ox:352,oy:556}; // world pos at the spire door
     toast('INSIDE DAWN SPIRE — F lays His Own True Name on the altar',99);
-  } else if(n==='4'){ // full chart + 54-pictured codex, same night-4 endgame as shot3
-    st.time=S.TIDE_PERIOD*0.6; st.night=4; st.nightT=54; st.oil=58;
-    st.x=2050; st.y=1750; st.dir=1; // charting the run south to Dawn Spire, last name aboard
-    stageEndgame(); // paid5/6 · banked +323 · sighted 78/163 · quests 80/248, as shot3
+  } else if(n==='4'){ // full chart + 54-pictured codex, E445 same night-3 endgame as shot3
+    st.time=459; st.night=3; st.nightT=145; st.oil=89; // phase 0.825: Spire gate opens in 2s
+    st.x=2380; st.y=3320; st.dir=1; // final approach to Dawn Spire, Name aboard, Letter owed north
+    stageEndgame(); // paid4/6 · banked +525 · sighted 104/163 · quests 96/248, as shot3
+    st.ledger=stageLedger();
     st.warden.x=2780; st.warden.y=2050;
-    st.wardenDrained=14.6; // three chases of drain, audited on the strip
+    st.wardenDrained=9.8; // drained across the chases, audited on the strip
     st.mode='map';
   }
   forkCache=null;

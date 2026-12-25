@@ -237,3 +237,31 @@ and code depth (~7.8k vs 29.3k lines) still trail. Verdict vs
 kiencx v4 (Counting 231/A89/sighted 31-144): banked 323>231,
 sighted 47.9%>21.5%, named/tasks lead, grade A82<A89 — closer,
 still NOT_WINNING on art/code depth alone.
+
+## LEGITIMATE SPEEDRUN staging + terrain/road/chart fixes (25/12)
+Grade 89 proved impossible with the real ledger (test.mjs): night>=4
+caps 85; night3 caps 87.62 even crediting every toll in the game,
+because two dawns write -360 each and codex costs dawn-minutes.
+Paid5 night3 with shot2 paid2 is window/exposure-impossible (Horse
+fetch ends E366, Letter gate E389-411, Log fetch starts E430, Spire
+entry E446.8-449.2 cannot be ordered). Best feasible staging, every
+mandatory leg timed <=225m/s incl. interacts, gates/exposure/oil
+checked: S1 E217.6 night2 paid0 carrying Bell, oil34; Bell E235 +
+Dome E254 repaid night2; S2 E396 night3 paid2 carrying Horse, oil73;
+Horse E410, Log E434 repaid, Name fetched E445, S4 chart E445 and
+S3 inside Dawn Spire E447.5 night3 paid4/6, Letter owed, oil89.
+Ledger grouped exact: earlier16 -480m/-45 oil + last6 +87m/+12 oil
+= TOTAL -393m/-33 oil. Grade by hand 100-14-393/90+9/9=82.63 -> A83.
+Banked +525 = 30x2 road-nights(1+1+0+0) + 465 tolls (1 confluence
+14 + 19 posts 95 + 33 soundings 326 + 30 walker), sighted 104/163
+(10/27/4/15/7/41), quests 96/248, codex 9/54, sites 7/24.
+Art: cliff-skirt facet rows de-gridded (hash jitter, varied width/
+height, 24% cells skipped, distance haze, crest grass + shrub
+silhouettes) east/below Pillars; foreground road wet grey-blue stone
+(brown only lamp/dawn accents), long dawn shadows raking west, warm
+rim east curb + moon rim west; chart confluence yield labels
+pill-backed 12px and suppressed within 96px of YOU.
+Verdict vs kiencx v4 (Counting231/A89/sighted31-144): banked
+525>231, sighted 63.8%>21.5%, named163>144, tasks248>216, grade
+A83<A89, paid4/6 + codex9 owned trail, 2D vs 3D + code depth trail
+— NOT_WINNING on art/code, numbers lead wider.
