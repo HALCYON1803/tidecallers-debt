@@ -5203,14 +5203,37 @@ function drawGhost(x,y,h,opts){
        (below), centre shade between them */
     const dawn39=ctx.createLinearGradient(46*u,-196*u,10*u,-52*u);
     dawn39.addColorStop(0,'rgba(255,192,112,0.64)');
-    dawn39.addColorStop(0.45,'rgba(255,172,92,0.34)');
-    dawn39.addColorStop(0.78,'rgba(255,168,88,0.17)'); // warm reaches the east skirt, where arm/lapel no longer cover it
-    dawn39.addColorStop(1,'rgba(255,168,88,0)');
+    dawn39.addColorStop(0.45,'rgba(255,172,92,0.38)');
+    dawn39.addColorStop(0.78,'rgba(255,168,88,0.30)'); // round 41: warm carried a step stronger down to the hem, not fading out at the belt
+    dawn39.addColorStop(1,'rgba(255,168,88,0.14)');
     ctx.fillStyle=dawn39; ctx.beginPath();
     ctx.moveTo(46*u,-196*u); ctx.lineTo(14*u,-188*u);
     ctx.quadraticCurveTo(20*u,-140*u,26*u,-104*u);
     ctx.quadraticCurveTo(30*u,-76*u,34*u,-52*u);
     ctx.lineTo(46*u,-48*u); ctx.closePath(); ctx.fill();
+    /* round 41: east skirt plane below the arm/orb — the part
+       of the coat nothing covers gets its own warm dawn plane
+       from belt to hem, brightest at the east edge, so the
+       coat splits warm-east / deep-west at thumb25 instead of
+       one blue mass; clipped to the coat, waistcoat/belt/arm/
+       orb draw over, captain stays support, runner/crescent/
+       ledger clear */
+    const skirt41=ctx.createLinearGradient(12*u,0,45*u,0);
+    skirt41.addColorStop(0,'rgba(255,176,96,0)');
+    skirt41.addColorStop(0.55,'rgba(255,180,100,0.22)');
+    skirt41.addColorStop(1,'rgba(255,190,110,0.44)');
+    ctx.fillStyle=skirt41; ctx.beginPath();
+    ctx.moveTo(15*u,-100*u); ctx.lineTo(38*u,-100*u);
+    ctx.quadraticCurveTo(44*u,-78*u,43*u,-60*u);
+    ctx.quadraticCurveTo(42*u,-50*u,34*u,-48*u);
+    ctx.lineTo(19*u,-50*u);
+    ctx.quadraticCurveTo(15*u,-74*u,15*u,-100*u); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(255,216,152,0.66)'; ctx.lineWidth=2.6*u; ctx.lineCap='round'; // lit east hem edge under the arm
+    ctx.beginPath(); ctx.moveTo(40.5*u,-98*u);
+    ctx.quadraticCurveTo(43.5*u,-76*u,41.5*u,-56*u); ctx.stroke();
+    ctx.strokeStyle='rgba(255,206,140,0.50)'; ctx.lineWidth=2.1*u; // skirt fold ridge carrying the plane down
+    ctx.beginPath(); ctx.moveTo(29*u,-100*u);
+    ctx.quadraticCurveTo(32*u,-76*u,33.5*u,-54*u); ctx.stroke();
     const lamp39=ctx.createLinearGradient(-46*u,-58*u,-10*u,-132*u);
     lamp39.addColorStop(0,'rgba(255,202,116,0.20)');   // round 40: west lantern warmth thinned — west reads deep against the east dawn
     lamp39.addColorStop(0.6,'rgba(255,190,100,0.08)');
@@ -8463,14 +8486,24 @@ function drawTempleInterior(){
       ctx.fillStyle=cp; ctx.beginPath(); ctx.arc(0,0,162,0,7); ctx.fill();
       ctx.restore(); }
     for(let i=-5;i<=5;i++){ if(!i) continue; // sheen streaks converging on the altar foot
-      const xTop=ax+i*44, xBot=ax+i*118, wTop=3.2, wBot=9+Math.abs(i)*1.6;
-      const sg3=ctx.createLinearGradient(0,652,0,VH);
-      sg3.addColorStop(0,'rgba(255,220,158,'+(0.20-Math.abs(i)*0.016)+')');
-      sg3.addColorStop(0.6,'rgba(255,206,140,'+(0.11-Math.abs(i)*0.010)+')');
+      /* round 41: lengths, widths, alpha and foot jitter all
+         irregular per streak (hash-seeded) so the floor sheen
+         stops keeping a parallel rhythm beside the captain's
+         shadow — some streaks die mid-floor, some rake to the
+         frame foot, none march in step; shadow layers below
+         still separate, runner/crescents/ledger untouched */
+      const h41a=hash2(i+9,611), h41b=hash2(i+9,613), h41c=hash2(i+9,617);
+      const yTop41=642+h41a*34, yBot41=VH-h41b*h41b*126;
+      const xTop=ax+i*44+(h41c-0.5)*14, xBot=ax+i*118+(h41a-0.5)*44;
+      const wTop=2.4+h41b*2.0, wBot=(9+Math.abs(i)*1.6)*(0.65+h41c*0.75);
+      const a41=0.52+h41b*0.80; // alpha irregular streak to streak, mean held near round 40
+      const sg3=ctx.createLinearGradient(0,yTop41,0,yBot41);
+      sg3.addColorStop(0,'rgba(255,220,158,'+((0.20-Math.abs(i)*0.016)*a41).toFixed(3)+')');
+      sg3.addColorStop(0.6,'rgba(255,206,140,'+((0.11-Math.abs(i)*0.010)*a41).toFixed(3)+')');
       sg3.addColorStop(1,'rgba(255,196,128,0)');
       ctx.fillStyle=sg3; ctx.beginPath();
-      ctx.moveTo(xTop-wTop,652); ctx.lineTo(xTop+wTop,652);
-      ctx.lineTo(xBot+wBot,VH); ctx.lineTo(xBot-wBot,VH);
+      ctx.moveTo(xTop-wTop,yTop41); ctx.lineTo(xTop+wTop,yTop41);
+      ctx.lineTo(xBot+wBot,yBot41); ctx.lineTo(xBot-wBot,yBot41);
       ctx.closePath(); ctx.fill(); }
     for(const [sa,sw] of [[0.18,54],[0.27,37],[0.41,20]]){ // captain shadow, three feathered layers SE
       /* round 40: core one step denser and a touch narrower so
@@ -9903,16 +9936,17 @@ function drawWorld(){
           ctx.beginPath(); ctx.arc(qx,qy,r,0,7); ctx.fill();
           ctx.fillStyle='rgba(232,214,255,'+(0.50+0.45*t).toFixed(3)+')';   // hot core grows east, under sail value
           ctx.beginPath(); ctx.arc(qx-r*0.22,qy-r*0.26,r*0.48,0,7); ctx.fill();
-          if(i%3===0){ const od=r*0.66+0.8, oy=qy+r*1.62;  // round 40: gold oil drops fewer, larger, hotter — read at thumb25, not only 768
-            ctx.fillStyle='rgba(46,26,2,0.72)';
-            ctx.beginPath(); ctx.arc(qx+od*0.3,oy+od*0.35,od*1.24,0,7); ctx.fill();
-            ctx.fillStyle='rgba(255,214,92,'+(0.92+0.08*t).toFixed(3)+')';
-            ctx.beginPath(); ctx.moveTo(qx,oy-od*1.55);
-            ctx.quadraticCurveTo(qx+od,oy-od*0.2,qx+od*0.82,oy+od*0.55);
-            ctx.quadraticCurveTo(qx,oy+od*1.15,qx-od*0.82,oy+od*0.55);
-            ctx.quadraticCurveTo(qx-od,oy-od*0.2,qx,oy-od*1.55); ctx.fill();
+          if(i%5===1){ const od=r*0.92+1.5, oy=qy+r*1.95;  // round 41: six oil drops only, big long teardrops hanging under the stream — a gold bead with a dark seat outline reads at thumb25, not a speck; phase keeps the eastmost drop west of the cloak/rings, clear of drain text, OIL plate and banked sign
+            ctx.fillStyle='rgba(40,22,2,0.78)';               // dark seat halo, taller than wide like the drop
+            ctx.beginPath(); ctx.ellipse(qx+od*0.22,oy-od*0.28,od*1.22,od*2.05,0,0,7); ctx.fill();
+            ctx.fillStyle='rgba(255,214,92,'+(0.94+0.06*t).toFixed(3)+')';
+            ctx.beginPath(); ctx.moveTo(qx,oy-od*2.35);
+            ctx.quadraticCurveTo(qx+od*0.92,oy-od*0.55,qx+od*0.80,oy+od*0.62);
+            ctx.quadraticCurveTo(qx,oy+od*1.38,qx-od*0.80,oy+od*0.62);
+            ctx.quadraticCurveTo(qx-od*0.92,oy-od*0.55,qx,oy-od*2.35); ctx.fill();
+            ctx.strokeStyle='rgba(52,30,2,0.92)'; ctx.lineWidth=2.3; ctx.lineJoin='round'; ctx.stroke(); // seat outline round the gold, thumb25 separation on cream sail and dark cloak alike
             ctx.fillStyle='rgba(255,252,230,0.98)';
-            ctx.beginPath(); ctx.arc(qx-od*0.3,oy+od*0.25,od*0.34,0,7); ctx.fill(); }
+            ctx.beginPath(); ctx.ellipse(qx-od*0.30,oy+od*0.18,od*0.30,od*0.52,0,0,7); ctx.fill(); }
           if(t>0.55&&i%2===0){ const so=(hash2(i,2711)-0.5)*26*(t-0.4);  // satellite droplets torn off near the lamp
             ctx.fillStyle='rgba(198,150,255,'+(0.45+0.45*t).toFixed(3)+')';
             ctx.beginPath(); ctx.arc(qx+so*0.4,qy+so,r*0.40,0,7); ctx.fill(); } }
@@ -9921,17 +9955,23 @@ function drawWorld(){
           lg40.addColorStop(0.45,'rgba(160,96,255,0.10)');
           lg40.addColorStop(1,'rgba(150,96,255,0)');
           ctx.fillStyle=lg40; ctx.beginPath(); ctx.arc(x1,y1,60,0,7); ctx.fill(); }
-        /* round 40: TWO suction rings only, each a bright violet
-           core seated on a wider dark-violet under-stroke so the
-           ring edge separates from sail, cloak and glow alike at
-           thumb25; broken arcs opening west, lamp glass uncovered,
-           drain/OIL/banked clear, east leech still brightest gray */
+        /* round 41: TWO suction rings, bright violet core on a
+           dark-violet seat (round 40), but the east arc now
+           BREAKS at the lantern glass — a clean gap due east on
+           both rings (wider on the inner, which crossed the
+           glass; narrower on the outer) so no arc cuts the
+           glass, core brightness kept; drain/OIL/banked clear,
+           east leech still brightest grayscale */
         for(const [rr3,ra3,rw3,off3] of [[32,0.96,4.6,0],[52,0.88,4.0,0.55]]){
-          for(const [a0,a1,dim] of [[Math.PI*0.58,Math.PI*1.52,1],[-Math.PI*0.30,Math.PI*0.34,0.62]]){
+          const east41=rr3===32
+            ? [[-Math.PI*0.30,-Math.PI*0.145,0.62],[Math.PI*0.165,Math.PI*0.34,0.62]]
+            : [[-Math.PI*0.30,-Math.PI*0.085,0.62],[Math.PI*0.105,Math.PI*0.34,0.62]];
+          for(const [a0,a1,dim] of [[Math.PI*0.58,Math.PI*1.52,1],...east41]){
+            const sh41=dim===1?off3*0.35:0; // west arc keeps its stagger; east gap stays centred on the glass
             ctx.strokeStyle='rgba(38,16,74,'+(0.66*dim).toFixed(3)+')'; ctx.lineWidth=rw3+3.4;
-            ctx.beginPath(); ctx.arc(x1,y1,rr3,a0+off3*0.35,a1+off3*0.35); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x1,y1,rr3,a0+sh41,a1+sh41); ctx.stroke();
             ctx.strokeStyle='rgba(216,172,255,'+(ra3*dim).toFixed(3)+')'; ctx.lineWidth=rw3;
-            ctx.beginPath(); ctx.arc(x1,y1,rr3,a0+off3*0.35,a1+off3*0.35); ctx.stroke(); } }
+            ctx.beginPath(); ctx.arc(x1,y1,rr3,a0+sh41,a1+sh41); ctx.stroke(); } }
         ctx.strokeStyle='rgba(38,16,74,0.66)'; ctx.lineWidth=6.4;      // tick seats, same separation
         for(const ta of [Math.PI*0.78,Math.PI,Math.PI*1.22]){
           ctx.beginPath();
@@ -10319,13 +10359,14 @@ function drawForkStrip(){
     if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; rr(x,y,cardW,cardH,12); ctx.stroke();
       ctx.fillStyle='#9fe8df'; rr(x+cardW-96,y+6,84,19,9); ctx.fill();
       text('CHEAPEST',x+cardW-54,y+19.5,11,'#0a2a30','center','800','system-ui,sans-serif'); }
-    /* round 40: title holds contrast on the bright card top —
-       dark outline + cast shadow seat the white caps, card top
-       plane itself stays bright (it pays 1v2); label, prices,
-       keys and formula unmoved */
+    /* round 41: title outline a step thinner (3.4 -> 2.2) so
+       it stops reading heavy at full size — the cast shadow
+       seat underneath still holds the white caps' contrast on
+       the bright card top; label, prices, keys, formula and
+       the bright card plane (pays 1v2) unmoved */
     ctx.font='800 13.5px system-ui,sans-serif'; ctx.textAlign='left'; ctx.lineJoin='round';
     ctx.fillStyle='rgba(1,10,14,0.88)'; ctx.fillText((i+1)+'  '+o.label,x+15.3,y+18.5);
-    ctx.strokeStyle='rgba(2,16,22,0.96)'; ctx.lineWidth=3.4;
+    ctx.strokeStyle='rgba(2,16,22,0.96)'; ctx.lineWidth=2.2;
     ctx.strokeText((i+1)+'  '+o.label,x+14,y+17);
     text((i+1)+'  '+o.label,x+14,y+17,13.5,'#ffffff','left','800','system-ui,sans-serif');
     text('−'+o.dawn,x+14,y+43,30,'#ffd682','left','800','system-ui,sans-serif');
@@ -10349,13 +10390,13 @@ function drawForkStrip(){
     const pw=ctx.measureText(pill).width+22;
     /* pill floats wholly ABOVE the cards: riding the top edge it
        overprinted card 1's title (parent eye, shot1) */
-    const pill40=ctx.createLinearGradient(0,y-24,0,y-2); // round 40: header pill plane a full step brighter so it lifts off the dark reeds, gold rim bold
-    pill40.addColorStop(0,'rgba(104,152,160,0.96)'); pill40.addColorStop(0.55,'rgba(66,112,124,0.96)');
-    pill40.addColorStop(1,'rgba(38,78,92,0.96)');
+    const pill40=ctx.createLinearGradient(0,y-24,0,y-2); // round 41: pill plane half a step down from round 40 — no longer the lightest HUD element at the frame foot; gold rim + cast seat still lift it off the dark reeds, text/prices/keys unmoved
+    pill40.addColorStop(0,'rgba(86,132,142,0.96)'); pill40.addColorStop(0.55,'rgba(52,94,106,0.96)');
+    pill40.addColorStop(1,'rgba(30,64,78,0.96)');
     ctx.fillStyle='rgba(2,10,12,0.55)'; rr(x0+12,y-21,pw,22,11); ctx.fill(); // cast seat on the reeds
     ctx.fillStyle=pill40; rr(x0+10,y-24,pw,22,11); ctx.fill();
     ctx.strokeStyle='rgba(255,214,130,0.98)'; ctx.lineWidth=2.3; rr(x0+10,y-24,pw,22,11); ctx.stroke();
-    ctx.strokeStyle='rgba(235,252,252,0.80)'; ctx.lineWidth=1.5; ctx.lineCap='round';
+    ctx.strokeStyle='rgba(235,252,252,0.58)'; ctx.lineWidth=1.5; ctx.lineCap='round'; // round 41: catch-light softened with the plane, gold rim carries the separation
     ctx.beginPath(); ctx.moveTo(x0+22,y-22.4); ctx.lineTo(x0+pw-2,y-22.4); ctx.stroke();
     text(pill,x0+10+pw/2+1,y-7.4,12,'rgba(4,20,24,0.90)','center','800','system-ui,sans-serif');
     text(pill,x0+10+pw/2,y-8.5,12,'#fff0c0','center','800','system-ui,sans-serif'); }
@@ -11552,15 +11593,17 @@ function drawChartScreen(){
     if(owned){ const bx3=x+cw-13, by3=y+17; // round 26: owned badge — gold disc r10 with a bold dark check, reads at thumb25; clear of name (ends <x+83), price band (y+35) and cell edge
       ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(bx3,by3+1.6,10,0,7); ctx.fill();
       const badgeG=ctx.createRadialGradient(bx3-3.6,by3-4,1.5,bx3,by3,10.5);
-      /* round 40: badge one step desaturated + thin dark rim so
-         the price digit wins on value in owned rows; badge size,
-         check, numbers and names unchanged */
-      badgeG.addColorStop(0,'#f0e0b4'); badgeG.addColorStop(0.55,'#d8b96c'); badgeG.addColorStop(1,'#a37a38');
+      /* round 41: badge face matte and a step duller (no pale
+         gold hotspot), rim catch-light thinned, check in dark
+         bronze — the badge stops competing with the owned-row
+         price digit, whose soft highlight keeps the value win;
+         badge size, numbers, names and all 54 cells unchanged */
+      badgeG.addColorStop(0,'#d6c193'); badgeG.addColorStop(0.55,'#b39355'); badgeG.addColorStop(1,'#7d5c28');
       ctx.fillStyle=badgeG; ctx.beginPath(); ctx.arc(bx3,by3,10,0,7); ctx.fill();
       ctx.strokeStyle='rgba(46,30,8,0.98)'; ctx.lineWidth=1.7; ctx.stroke();
-      ctx.strokeStyle='rgba(255,250,224,0.42)'; ctx.lineWidth=1.1; ctx.beginPath();
-      ctx.arc(bx3,by3,8.2,Math.PI*1.05,Math.PI*1.65); ctx.stroke(); // NW rim catch-light
-      ctx.strokeStyle='#3a2408'; ctx.lineWidth=3.4; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.strokeStyle='rgba(255,250,224,0.20)'; ctx.lineWidth=1.1; ctx.beginPath();
+      ctx.arc(bx3,by3,8.2,Math.PI*1.05,Math.PI*1.65); ctx.stroke(); // NW rim catch-light, matte now
+      ctx.strokeStyle='#402810'; ctx.lineWidth=3.4; ctx.lineCap='round'; ctx.lineJoin='round'; // dark bronze check
       ctx.beginPath(); ctx.moveTo(bx3-4.6,by3+0.4); ctx.lineTo(bx3-1.2,by3+3.9);
       ctx.lineTo(bx3+4.9,by3-3.7); ctx.stroke(); }
     if(owned){ const mh=ctx.createRadialGradient(x+9.75,y+48,2,x+9.75,y+48,15); // round 18 light pool behind the owned medallion only; round 19 one notch denser (0.20 -> 0.28, r15 held) so disc/glyph separate at thumb25 — unowned cells, owned ground, price band x+19.5 and name band untouched; round 22 pool centre follows the medallion east

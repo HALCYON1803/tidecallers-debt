@@ -2935,3 +2935,83 @@ target sizes and every MAD floor held; grade A81<A89,
 paid4/6, 2D painterly vs his 3D foreground — still
 NOT_WINNING on grade/art depth, completion + banked +
 focal hierarchy are the gains. NOT submitted.
+
+## Round 41 25/12 (this commit)
+Shot2 oil drops stop being specks: six drops only
+(was ten), each a big long teardrop hanging under the
+stream (taller than wide, hot gold core, dark seat
+halo plus a dark seat outline round the gold) so the
+stolen oil reads as gold beads at thumb25 and plainly
+at 768; phase keeps the eastmost drop west of the
+cloak/rings. The suction rings' east arc now BREAKS
+at the lantern glass — a clean gap due east on both
+rings (wider on the inner ring that crossed the
+glass, narrower on the outer), bright violet core
+kept, no arc cuts the glass. Drain text, OIL plate
+and banked sign uncovered; east leech still the
+brightest grayscale mass.
+1v2 43.697, 2v3 43.617 after this change alone.
+Shot1 THE FORK pill plane half a step down (teal
+lifted less, catch-light softened) so it is no longer
+the lightest HUD element at the frame foot; gold rim
+and cast seat still separate it from the reeds.
+Fork title outline thinned 3.4 to 2.2 so it stops
+reading heavy at full size, cast shadow seat kept
+for contrast on the bright card top. Numbers, text
+and keys unmoved. 1v2 43.679 after.
+Shot3 east warm plane carried down to the hem: dawn
+gradient a step stronger at skirt depth plus its own
+east skirt plane below the arm/orb (belt to hem,
+brightest at the east edge, lit hem edge and fold
+ridge) where nothing covers it, so the coat splits
+warm-east / deep-west instead of one blue mass at
+768 and crop. Floor sheen streaks irregular per
+streak (hash-seeded length, width, alpha, foot
+jitter — some die mid-floor, some rake to the frame
+foot) breaking the parallel rhythm beside the
+captain's shadow. Captain stays support; runner,
+crescents, altar and ledger untouched, nothing
+covered. 2v3 43.620 >= 43.50 held.
+Shot4 owned badge face matte and a step duller (no
+pale gold hotspot, rim catch-light thinned) with the
+check in dark bronze, so the badge stops competing
+with the owned-row price digit; digit soft highlight
+kept and still wins on value. Numbers and names
+unchanged; codex glyph1.12, digit34, m x+54.5,
+oil30.5, name16px and all 54 cells untouched.
+Shot4 JPEG 229.7KiB (<=238), 1v4 48.193 (>=47.8).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.679
+>=43.35, 1v3 47.282, 1v4 48.193, 2v3 43.620 >=43.50,
+2v4 56.126, 3v4 60.613), numbers frozen (paid4/6 night3
+codex18/54 banked+430 shot2+352 sighted148/163
+quests97/248 posts21/46 sites9/24 soundings20/62
+confluences1/6 ledger-620/+6 grade A81 fork-15/-23/-42
+drift0), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 231.4/229.0/236.2/229.7KiB (<=245), full +
+768 + thumb25 + grayscale + drops-ring/fork/captain/
+codex before-after crops checked, overlap/crop/number
+drift 0.
+Remaining faults (parent eye): shot2 six gold
+teardrops and the ring gap at the glass read at crop
+and 768, at thumb25 the drops are gold beads rather
+than specks but still small; shot1 pill no longer
+the lightest foot element and title outline is
+lighter, pill text contrast is the next thing to
+watch if the plane drops further; shot3 warm east
+skirt splits the coat at crop/768 yet the captain is
+still mostly a blue mass at thumb25, and the sheen
+streaks, though irregular in length/alpha now, still
+form broad diagonal wedges east of the shadow;
+shot4 badge is matte bronze and digits win value,
+badge check still the warmest mark in owned rows;
+1v2 buffer over 43.35 is 0.329, 2v3 buffer over
+43.50 is 0.120. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231,
+sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, oil teardrops, ring glass gap, pill
+value, captain skirt plane and matte badge all read
+at their target sizes and every MAD floor held;
+grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
