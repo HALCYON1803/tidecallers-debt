@@ -1410,3 +1410,71 @@ darker upper fray + bigger orb hand + bolder codex glyphs;
 grade A81<A89, paid4/6, 2D painterly vs his 3D foreground —
 still NOT_WINNING on grade/art depth, completion + banked +
 focal hierarchy are the gains. NOT submitted.
+
+## Round 21 25/12 (this commit)
+ART POLISH on candidate 4395654, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 whole
+vendor figure steps down/forward 4.5s toward the counter
+(~5.9px at s=1.32, arm hand compensated back up inside the
+group so it still rests on the board) so cap dome + head clear
+the awning front edge/shade band instead of the cap top hiding
+behind it, counter board covering the lower body naturally;
+stall/awning size, head +6%, east cheek 0.52/jaw 0.40/bounce
+0.22/cap dawn rim, teal neckerchief + brass pin, beard
+notches, eye/brow held, no glow, no clown face, fork/hero/
+minimap/signpost uncovered; shot1 alone MAD 1v2 42.569 ->
+42.571. Shot2 upper strands east of the lantern: slate root
+membrane (0.42) webs the three strand roots into one torn-
+cloth mass, west edge dipping to both notch apexes, creases
+fanning root -> strand, plus a deep wedge shadow (0.58) in
+each notch gap widening from apex toward the tips so the
+separations read as torn depth, not gaps between fingers;
+blunt/wide tips, deep notches, folds to tips, wet lower-edge
+bands drawn over the membrane, darker lower prong, halo/
+scrim, upper gradient, wedge, lantern position, sparkle arch
+and storm MG luminance held, sails still brightest grayscale,
+hull/OIL uncovered; MAD 1v2 held 42.571, no east-soak
+compensation spent (soaks52 deep0.70 held). Shot3 finger
+spacing 9.3u -> 9.9u symmetric about the pad-row centre (west
+pad centre -13.8 -> -14.7u, east 14.1 -> 15.0u, west pad
+19.7u from orb centre r20 so pads stay on the glass) and
+light wedges 2.0u -> 2.3u; pad 4.3x5.2u, thumb pad below/
+separate, core 0.55 + rim, hand mass round 20, orb clear of
+brazier flame after the spread, lantern low west held, face/
+body uncovered; ledger labels untouched. Shot4 medallion
+scale 0.40 -> 0.43 with centre x+9.7 -> x+9.4 (disc
+x-0.49..19.29 clear of price band x+19.5, y+38.1..57.9 clear
+of name band ending y+34; pool/shadow centres follow), glyph
+stroke 5.2/scale 1.10 grows with the disc; owned pool 0.28,
+owned/unowned grounds held, digit weight900 34px cap0.78
+right-aligned x+53.5, m straight column x+54.5, oil chip
+30.5, name 16px, 54 cells no overflow/cut. MAD 42.6-62.0 all
+pairs >40 (1v2 42.571, target >=42.50 met; 1v3 48.727, 1v4
+47.232, 2v3 43.800, 2v4 54.892, 3v4 61.996), sim 257/257,
+playtest 57/57, main.ts from / exit 0, shots 223.8-242.6KiB
+(<=245), full + 768 + thumb25 + grayscale + vendor/upper-
+tail/orb-hand/medallion before-after crops checked, overlap/
+crop/number drift 0. Remaining faults (parent eye): shot1
+vendor head + cap now whole below the awning edge but the
+face is still tiny at full size (crop-readable only, by
+design, no glow); shot2 notch wedges + root membrane darken
+the separations, yet the pale strand tips east of the lantern
+can still hint fingers at extreme crop, storm dark by design;
+shot3 pads separate by wider light slits at 768, hand still
+small, ledger labels readable at 768 not thumb25; shot4
+medallion/glyph one notch bigger, disc bleeds ~0.5px past the
+cell's left edge into the gutter (touches nothing, reads as a
+badge), glyph still small in cell. Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, vendor head clear of the awning + webbed
+notch-shadowed upper fray + wider-spaced orb pads + bigger
+codex medallions; grade A81<A89, paid4/6, 2D painterly vs his
+3D foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains. NOT
+submitted.

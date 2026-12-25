@@ -2666,6 +2666,16 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
      whole between board (y-33s) and awning edge (y-44s) — a
      person selling, never a face squeezed behind the crates */
   const vx=x+13*s;
+  /* round 21: whole vendor figure steps down/forward 4.5s toward
+     the counter (~5.9px at shot1 s=1.32) so cap dome + head clear
+     the awning front edge/shade band instead of the cap top hiding
+     behind it; stall/awning size, head +6%, cheek 0.52/jaw 0.40/
+     bounce 0.22/cap rim, teal neckerchief + brass pin, beard
+     notches and eye/brow all stand inside the shift, and the
+     counter board (drawn after) covers the lower body naturally.
+     The near arm's hand is compensated back up inside the group
+     so it still rests on the board, forearm reaching forward */
+  ctx.save(); ctx.translate(0,4.5*s);
   ctx.fillStyle=seed>0.5?'#6d4438':'#3d5c58'; ctx.beginPath(); // torso/shoulders, one value up so it separates from the awning shade
   ctx.moveTo(vx-10.5*s,y-24*s); ctx.quadraticCurveTo(vx-11.5*s,y-40*s,vx-4*s,y-43*s);
   ctx.lineTo(vx+4*s,y-43*s); ctx.quadraticCurveTo(vx+11.5*s,y-40*s,vx+10.5*s,y-24*s);
@@ -2790,9 +2800,10 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
   ctx.strokeStyle='rgba(255,226,170,0.8)'; ctx.lineWidth=1.9*s; // dawn rim on the road-side shoulder
   ctx.beginPath(); ctx.moveTo(vx+8.5*s,y-41*s); ctx.quadraticCurveTo(vx+11.5*s,y-33*s,vx+10*s,y-25*s); ctx.stroke();
   ctx.strokeStyle=seed>0.5?'#5c3a34':'#33504e'; ctx.lineWidth=4.6*s; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(vx-9*s,y-38*s); // near arm down to the board, hand by the jars
-  ctx.quadraticCurveTo(vx-13*s,y-32*s,vx-11*s,y-27*s); ctx.stroke();
-  ctx.fillStyle='#e8c49c'; ctx.beginPath(); ctx.arc(vx-11*s,y-26.5*s,2.6*s,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(vx-9*s,y-38*s); // near arm reaching forward/down to the board (round 21: endpoint compensated -4.5s inside the shifted group, hand stays on the board by the jars)
+  ctx.quadraticCurveTo(vx-13*s,y-36.5*s,vx-11*s,y-31.5*s); ctx.stroke();
+  ctx.fillStyle='#e8c49c'; ctx.beginPath(); ctx.arc(vx-11*s,y-31*s,2.6*s,0,7); ctx.fill();
+  ctx.restore(); // end round 21 vendor shift (awning/counter/crates unshifted)
   const cols=seed>0.5?['#a84a3a','#e8dcc0']:['#3e6a72','#e8dcc0'];
   for(let i=0;i<6;i++){ ctx.fillStyle=cols[i%2]; ctx.beginPath();
     const x0=x-37*s+i*12.4*s;
@@ -3743,6 +3754,44 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='rgba(226,238,252,0.26)'; ctx.lineWidth=1.3;
     ctx.beginPath(); ctx.moveTo(-133,-75.5);
     ctx.quadraticCurveTo(-145,-68,-152,-60.5); ctx.stroke();   // lit crease between the two dark bands, same sag
+    /* round 21: root membrane + notch depth — the three upper
+       strands still hinted fingers/wing at crop zoom because each
+       stood alone against the sail. A slate cloth membrane now
+       webs their roots into one torn-cloth mass (west edge dipping
+       between the strands short of the notch apexes, east edge
+       lost in the prong body), and each notch gap gets a deep
+       wedge shadow widening from its apex toward the tips, so the
+       separations read as torn depth in one cloth, not gaps
+       between fingers. Blunt/wide tips, deep notches, folds to
+       tips, wet lower-edge bands (drawn over this below), lower
+       prong, halo/scrim, gradient, wedge, lantern, sparkle arch
+       and storm MG luminance all stand; sails stay brightest */
+    ctx.fillStyle='rgba(74,94,124,0.42)'; ctx.beginPath();   // root membrane webbing the 3 upper strand roots
+    ctx.moveTo(-155,-85.5);
+    ctx.quadraticCurveTo(-161,-86,-163.5,-90);
+    ctx.quadraticCurveTo(-164.5,-94,-161,-97.6);              // dip to notch 1 apex
+    ctx.quadraticCurveTo(-164.5,-101,-164,-104);
+    ctx.quadraticCurveTo(-163.5,-106.5,-161,-107.4);          // dip to notch 2 apex
+    ctx.quadraticCurveTo(-163,-110.5,-161,-112.5);
+    ctx.quadraticCurveTo(-156,-113.5,-153,-108);
+    ctx.quadraticCurveTo(-151,-97,-155,-85.5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(226,238,252,0.30)'; ctx.lineWidth=1.3; ctx.lineCap='round'; // membrane creases fanning root -> each strand
+    ctx.beginPath(); ctx.moveTo(-154,-92);
+    ctx.quadraticCurveTo(-160,-92,-165,-91.5);
+    ctx.moveTo(-153,-101);
+    ctx.quadraticCurveTo(-159,-101.5,-165,-102);
+    ctx.moveTo(-154,-109);
+    ctx.quadraticCurveTo(-159,-110,-163,-110.8); ctx.stroke();
+    ctx.fillStyle='rgba(6,12,24,0.58)'; ctx.beginPath();      // notch 1 wedge shadow: apex deep, mouth between strand edges
+    ctx.moveTo(-160.5,-97.6);
+    ctx.quadraticCurveTo(-165,-96.4,-169.5,-95.7);
+    ctx.quadraticCurveTo(-166.5,-97.5,-169.5,-98.9);
+    ctx.quadraticCurveTo(-164.5,-98.6,-160.5,-97.6); ctx.closePath(); ctx.fill();
+    ctx.beginPath();                                          // notch 2 wedge shadow, same torn depth
+    ctx.moveTo(-160.5,-107.4);
+    ctx.quadraticCurveTo(-165,-106.8,-169,-106.3);
+    ctx.quadraticCurveTo(-166,-107.5,-168.5,-108.7);
+    ctx.quadraticCurveTo(-164,-108.2,-160.5,-107.4); ctx.closePath(); ctx.fill();
     /* round 20: dark wet fold band lengthwise along the lower
        edge of each upper strand, inside the sagging underside —
        same wet-hem language the lower prong got in round 18, so
@@ -4664,11 +4713,19 @@ function drawGhost(x,y,h,opts){
        merging at 768; skin core, warm rim, palm/heel kept, orb
        still clear of the flame, lantern low west untouched */
     ctx.lineCap='round';
-    for(let i=0;i<3;i++){ const gx3=oHaX+(-9.15+i*9.3)*u;          // light gap between finger i and i+1, centred between pad centres
+    /* round 21: pads still slightly merged at 768, so finger
+       spacing spreads 9.3u -> 9.9u symmetric about the row centre
+       (west pad centre -13.8 -> -14.7u, east 14.1 -> 15.0u, both
+       still on the orb glass: west pad 19.7u from orb centre r20)
+       and the light wedges widen 2.0u -> 2.3u in the bigger gaps;
+       pad size 4.3x5.2u, thumb pad below/separate, core 0.55 +
+       rim, hand mass round 20 and lantern low west all stand,
+       orb/flame clearance rechecked after the spread */
+    for(let i=0;i<3;i++){ const gx3=oHaX+(-9.75+i*9.9)*u;          // light gap between finger i and i+1, centred between pad centres
       ctx.fillStyle='rgba(255,216,152,0.68)'; ctx.beginPath();
-      ctx.ellipse(gx3,oHaY-6.5*u,2.0*u,5.8*u,0.12,0,7); ctx.fill(); }
+      ctx.ellipse(gx3,oHaY-6.5*u,2.3*u,5.8*u,0.12,0,7); ctx.fill(); }
     const tipY=[-9.5,-12.5,-13.5,-10.5];
-    for(let i=0;i<4;i++){ const fx=oHaX+(-15.0+i*9.3)*u, ty=oHaY+tipY[i]*u;
+    for(let i=0;i<4;i++){ const fx=oHaX+(-15.9+i*9.9)*u, ty=oHaY+tipY[i]*u;
       for(const [col,lw] of [['rgba(88,52,34,0.95)',6.1],['rgba(208,156,108,0.97)',4.2]]){ // round 20 finger core +6% with the hand (5.8/4.0 -> 6.1/4.2); spacing 9.3u/wedge 2.0u held
         ctx.strokeStyle=col; ctx.lineWidth=lw*u; ctx.beginPath();  // dark edge, then skin core inside it
         ctx.moveTo(fx,oHaY+5*u);
@@ -8972,11 +9029,11 @@ function drawChartScreen(){
     if(l2){ ctx.fillText(l1,x+9,y+16.5); ctx.fillText(l2,x+9,y+30.5); }
     else ctx.fillText(l1,x+9,y+24);
     if(owned) text('✓',x+cw-12,y+17,15,'#9fe8df','center','800','system-ui,sans-serif');
-    if(owned){ const mh=ctx.createRadialGradient(x+9.7,y+48,2,x+9.7,y+48,15); // round 18 light pool behind the owned medallion only; round 19 one notch denser (0.20 -> 0.28, r15 held) so disc/glyph separate at thumb25 — unowned cells, owned ground, price band x+19.5 and name band untouched
+    if(owned){ const mh=ctx.createRadialGradient(x+9.4,y+48,2,x+9.4,y+48,15); // round 18 light pool behind the owned medallion only; round 19 one notch denser (0.20 -> 0.28, r15 held) so disc/glyph separate at thumb25 — unowned cells, owned ground, price band x+19.5 and name band untouched; round 21 pool centre follows the medallion west
       mh.addColorStop(0,'rgba(255,242,205,0.28)'); mh.addColorStop(1,'rgba(255,242,205,0)');
-      ctx.fillStyle=mh; ctx.beginPath(); ctx.arc(x+9.7,y+48,15,0,7); ctx.fill(); }
-    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.7,y+58,9,2.8,0,0,7); ctx.fill();
-    drawCodexIcon(e,x+9.7,y+48,0.40,owned); // round 17: medallion centre 0.5px west (disc x+0.5..18.9, y+38.8..57.2) so the minus tip stops riding its rim; still clear of price band (x+19.5) and name band (ends y+34); round 20 glyph stroke 5.2/scale 1.10, extent inside disc
+      ctx.fillStyle=mh; ctx.beginPath(); ctx.arc(x+9.4,y+48,15,0,7); ctx.fill(); }
+    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.4,y+58,9,2.8,0,0,7); ctx.fill();
+    drawCodexIcon(e,x+9.4,y+48,0.43,owned); // round 21: medallion scale 0.40 -> 0.43 (glyph stroke 5.2/scale 1.10 grows with the disc), centre x+9.7 -> x+9.4 so disc x-0.49..19.29 stays clear of price band x+19.5 and y+38.1..57.9 clear of name band (ends y+34); owned pool 0.28, grounds, digit column, m column, oil chip and name 16px all stand, 54 cells no overflow/cut
     /* poster price + oil chip, two dark zones that never touch.
        Cell is 110px: price band x+18..74.5 (27px tall, near-black
        with a lit top edge + strong gold rim); oil chip shrinks
