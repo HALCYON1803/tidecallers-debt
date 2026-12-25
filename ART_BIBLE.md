@@ -179,3 +179,30 @@ counted strip 24/16/16/15px poster lines. Sim 224, playtest expanded
 with a real F-key sounding. Verdict vs kiencx counting 229/144/216:
 counts and banked now lead; chase-road frame share and hero scale
 (14% vs ~7%) still trail — NOT_WINNING on art/world focal alone.
+
+## CAMERA/WORLD FOCAL restructure (25/12, session after 7d31591)
+No new counts. Shot1 is a true chase ground-plane: one paved
+causeway polygon (shoelace 396k px = 38.7% of frame, 77.4% of the
+lower half gross; ~25% frame visible after fork strip/minimap/pools)
+vanishing to the Bell Temple door, slab rows + converging joints,
+lamp rows on both curbs, five tide pools with reef teeth in the
+paving either side of the walking line. Captain from BEHIND at
+88px = 11% frame height (was 112px/14% front), sou'wester back +
+lantern arm; minor props suppressed inside the chase corridor,
+landmarks keep the edges (dome FG west, pillars MG, lighthouse BG
+east), cliff buttress west with vertical fractures, OIL plate whole.
+Fork strip 94px incl. pill = 11.75%. Shot2 brig sails are moonlit
+slate canvas (main/jib/aft gradients + seams + dark reef bands +
+leech rim + ratlines), hull foam waterline + bow wave, Warden
+figure 0.94 with moon rim + bright ghost lantern whole in frame,
+foreground swell bands clipped east of the banked sign. Shot3 hall
+axis ax=648, big FG column west (x300), side lancet window BG west,
+one banner, uneven braziers/lamps, diagonal floor nosings, hero
+beard cropped to jaw + shallow-droop brim + low collar. Shot4
+gate/PAID sublabels are 12.5px dark pills drawn last (foot pill
+flips above its name, banked band never slices it). Numbers
+unchanged: 163/248/1,296, banked +248 one formula, ledger hand-sum
++31/+12.5. MAD 41.3-56.0 all pairs, sim 224/224, playtest 57/57.
+Verdict: focal gap narrowed hard (road ~5% -> 38.7% gross, hero
+14% -> 11% back-view) but still NOT_WINNING vs kiencx chase road
+65-75% frame share on art alone; counts/banked lead.
