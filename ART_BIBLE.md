@@ -2105,3 +2105,83 @@ fields; grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 31 25/12 (this commit)
+MAD BUFFER BOUGHT BACK + LAST FLAT FIELDS MODELLED, on
+candidate 42b0526 (round 30), numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade
+A81, fork -15/-23/-42; drift 0). Anchor quoted in tool
+result before first write; counted file edited only with
+the write/edit tools; NOT submitted.
+Shot1 east soak one notch deeper (52 soaks held, deep
+0.88->0.92 / mid 0.72->0.76 / pale 0.15->0.12; measured
+alone only +0.005 on 1v2, alpha near saturation), west
+village house roof modelled in two planes (west plane
+sky-lit, east shade plane one step darker than the old
+flat roof, ridge seam) and the house throws a soft
+three-layer shadow west across its yard to the pool's
+north shore, painted at ground level so wreck hull and
+house draw over it; label, stall, hero and fork tags
+untouched. Shot2 pays the buffer: storm sky top one
+value step darker (stops #041a38->#020e20 / #0a2f5c->
+#082747, horizon held; far cloud denser/darker, near
+cloud crown follows) and the east sea under the Warden's
+hull is a dark trough band deepening into the south-east
+corner, painted over terrain before every entity so
+hull, sails, wake foam, drain motes, captain, banked
+sign and minimap keep their values; lightning struck
+later over the cloud, sails still the brightest
+grayscale mass. 1v2 42.622 -> 42.881 (>=42.85 target).
+Shot3 walls either side of the arch are modelled planes:
+warm gate light on the stone nearest the architrave
+falling away toward both edges, every brick course with
+a lit top lip and shaded foot strongest near the arch,
+and each hanging lamp throws a warm glow pool on the
+wall behind it; west banner gets vertical cloth folds
+(shade trough, lit ridge east of centre, crease lines
+following the sway) and a soft three-layer shadow
+east-down onto column and wall strip, sigil over the
+folds unmoved; captain, altar, ledger, panels and PAID
+cards untouched. Measured warning: a net-darker wall
+spent 2v3 to 42.444 (below the 42.5 floor, toward the
+storm sea), so the arch-side stone is warm-lit in
+absolute terms and only the edges sink — 2v3 back to
+42.744. Shot4 codex cells are diagonal planes (lit
+top-left, shade bottom-right), owned ground warmer
+olive than unowned rows so badge and ground layer apart,
+name band shares the diagonal (warm dark owned / cool
+dark unowned), a very thin bevel lip on each cell's top
+edge brightest top-left clear above the 16px name caps,
+broad top wash thinned; text, prices, badge, glyph,
+digit34, m x+54.5, oil30.5, name16px and all 54 cell
+positions unmoved; smooth gradients only, shot4 JPEG
+244.4 -> 242.9KiB. MAD exact RGB 64x36 BICUBIC all pairs
+>42.5 (1v2 42.881 >=42.85, 1v3 46.489, 1v4 48.267 >=47,
+2v3 42.744, 2v4 57.091, 3v4 61.346), sim 257/257,
+playtest 57/57, main.ts from / exit 0, shots
+228.3/227.7/229.1/242.9KiB (<=245), full + 768 +
+thumb25 + grayscale + house/soak/sky/trough/wall/
+banner/codex before-after crops checked, overlap/crop/
+number drift 0. Remaining faults (parent eye): shot1
+soak notch is near-invisible at full size and the west
+house shadow is mostly occluded by the wreck hull,
+reading only on the yard strip north of it; shot2 far
+cloud still merges into the top navy and the minimap
+covers the trough's deepest SE corner; shot3 brick
+courses are still large and simple, banner folds go
+faint at thumb25, west lamp pool is partly behind the
+lancet; shot4 the cell diagonal hides mostly under name
+and price bands (band gradient + gaps carry it) and the
+bevel lip vanishes at thumb25; 1v2 buffer over the
+42.85 target is thin (0.031) and 2v3 is the minimum
+pair at 42.744. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231,
+sighted 148/163, named 163>144, quests 97/248, routes
+1296>804, east shelf/storm sky+trough/hall walls/codex
+cells no longer flat fields and the 1v2 buffer is
+bought back; grade A81<A89, paid4/6, 2D painterly vs
+his 3D foreground — still NOT_WINNING on grade/art
+depth, completion + banked + focal hierarchy are the
+gains. NOT submitted.

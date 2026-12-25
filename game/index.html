@@ -1881,7 +1881,7 @@ function drawSky(){
      pale teal-gold, otherwise the dawn blend. The bright low-tide
      sky is what pays frame difference against the storm shot while
      the wet shelf below stays deep olive-teal. */
-  const skyStops=storm?[[0,'#041a38'],[0.55,'#0a2f5c'],[1,'#14556e']] // round 16: storm sky midtones one saturation notch up (deeper blue/teal, luminance held at/below the old ramp — measured: a brighter saturated ramp spends MAD 1v2) so MG stops reading muddy; sails stay brightest
+  const skyStops=storm?[[0,'#020e20'],[0.55,'#082747'],[1,'#14556e']] // round 31: storm sky top one value step darker (#041a38->#020e20, mid #0a2f5c->#082747, horizon held) under the far cloud — frame difference vs the cream dawn sky, sails/lightning still brightest
     :lowMoon?[[0,'#a8d0be'],[0.55,'#f6eec2'],[1,'#fff4ce']]
     :[[0,mixHex('#08182c','#4a4a8e',dawn)],[0.55,mixHex('#11304a','#d07a62',dawn)],
       [1,mixHex('#26586a','#ffd27a',dawn)]];
@@ -1898,17 +1898,17 @@ function drawSky(){
        behind sails, Warden, drain motes and HUD, and the
        lightning itself is struck later over the cloud. Darker
        top also pays frame difference; sails stay brightest. */
-    const farG=ctx.createLinearGradient(0,-10,0,72);
-    farG.addColorStop(0,'rgba(2,7,16,0.88)');
-    farG.addColorStop(0.75,'rgba(4,14,28,0.68)');
-    farG.addColorStop(1,'rgba(8,22,40,0.30)');
+    const farG=ctx.createLinearGradient(0,-10,0,72); // round 31: far cloud layer one step darker/denser with the sky top, cold belly threads + lightning over it unmoved
+    farG.addColorStop(0,'rgba(1,4,10,0.95)');
+    farG.addColorStop(0.75,'rgba(3,10,22,0.78)');
+    farG.addColorStop(1,'rgba(6,18,34,0.36)');
     ctx.fillStyle=farG;
     for(let i=0;i<8;i++){ const cx2=i*172-40+hash2(i,5)*46;
       ctx.beginPath();
       ctx.ellipse(cx2,24+hash2(i,7)*14,138+hash2(i,9)*74,27+hash2(i,13)*11,0,0,7);
       ctx.fill(); }
     const nearG=ctx.createLinearGradient(0,42,0,112);
-    nearG.addColorStop(0,'rgba(3,11,24,0.70)');
+    nearG.addColorStop(0,'rgba(2,8,18,0.76)'); // round 31: near cloud crown follows the far layer one step down, belly/foot stops held
     nearG.addColorStop(0.7,'rgba(7,20,38,0.56)');
     nearG.addColorStop(1,'rgba(12,30,52,0.22)');
     ctx.fillStyle=nearG;
@@ -2760,7 +2760,7 @@ function drawColumn(x,y,hgt,seed){
     drawColumnShape(sp.getContext('2d'),45,182,2.6,bucket*0.317+0.05); columnSprites[bucket]=sp; }
   const k=hgt/2.6; ctx.drawImage(sp,x-45*k,y-182*k,90*k,190*k);
 }
-function drawHouse(x,y,s,seed,lit,smoke){ const w=54*s,h=38*s; shadow(x,y+3,w*0.62,8*s,0.35);
+function drawHouse(x,y,s,seed,lit,smoke,eastShade){ const w=54*s,h=38*s; shadow(x,y+3,w*0.62,8*s,0.35);
   if(smoke){ // chimney + woodsmoke: somebody lives here again (villageLife tier)
     ctx.fillStyle='#3a2e22'; ctx.fillRect(x+w*0.22,y-h-26*s,8*s,18*s);
     for(let i=0;i<4;i++){ const pu=((animT*0.14+i*0.25+seed)%1);
@@ -2770,7 +2770,19 @@ function drawHouse(x,y,s,seed,lit,smoke){ const w=54*s,h=38*s; shadow(x,y+3,w*0.
   ctx.fillStyle=g; ctx.fillRect(x-w/2,y-h,w,h);
   ctx.strokeStyle='rgba(30,22,14,0.6)'; ctx.lineWidth=1;
   for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(x-w/2,y-h+i*h/4); ctx.lineTo(x+w/2,y-h+i*h/4); ctx.stroke(); }
-  ctx.fillStyle='#33291e'; ctx.beginPath(); ctx.moveTo(x-w/2-7*s,y-h); ctx.lineTo(x,y-h-24*s); ctx.lineTo(x+w/2+7*s,y-h); ctx.closePath(); ctx.fill();
+  if(eastShade){ /* round 31: west village house roof modelled in
+       two planes — west plane catches the sky, east shade plane
+       one value step darker than the old flat roof, ridge seam
+       between them; silhouette, windows and door unmoved */
+    ctx.fillStyle='#3a2c1f'; ctx.beginPath(); ctx.moveTo(x-w/2-7*s,y-h);
+    ctx.lineTo(x,y-h-24*s); ctx.lineTo(x,y-h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#211710'; ctx.beginPath(); ctx.moveTo(x,y-h-24*s);
+    ctx.lineTo(x+w/2+7*s,y-h); ctx.lineTo(x,y-h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(10,6,4,0.55)'; ctx.lineWidth=1; ctx.beginPath();
+    ctx.moveTo(x,y-h-24*s); ctx.lineTo(x,y-h); ctx.stroke();
+    ctx.strokeStyle='rgba(140,112,80,0.28)'; ctx.beginPath();
+    ctx.moveTo(x,y-h-24*s); ctx.lineTo(x+w/2+7*s,y-h); ctx.stroke(); }
+  else { ctx.fillStyle='#33291e'; ctx.beginPath(); ctx.moveTo(x-w/2-7*s,y-h); ctx.lineTo(x,y-h-24*s); ctx.lineTo(x+w/2+7*s,y-h); ctx.closePath(); ctx.fill(); }
   ctx.strokeStyle='rgba(200,180,150,0.35)'; ctx.beginPath(); ctx.moveTo(x-w/2-7*s,y-h); ctx.lineTo(x,y-h-24*s); ctx.stroke();
   ctx.fillStyle=lit?'#ffca70':'#141e28'; ctx.fillRect(x-13*s,y-h+11*s,10*s,12*s); ctx.fillRect(x+5*s,y-h+11*s,10*s,12*s);
   if(lit){ const lg=ctx.createRadialGradient(x-8*s,y-h+17*s,2,x-8*s,y-h+17*s,42*s);
@@ -6141,10 +6153,10 @@ function drawChaseCauseway(){
       if(Math.abs(x-(915+10*Math.sin(y*0.05)))<34&&y>272) continue; // east inlet thread stays open
       const rx4=36+hash2(i,1507)*64, ry4=rx4*(0.18+hash2(i,1511)*0.13); // extent capped: no soak spills into the far-east dark (MAD)
       const cg4=ctx.createRadialGradient(x,y,3,x,y,rx4);
-      if(i%3===2){ cg4.addColorStop(0,'rgba(196,220,200,0.15)');   // pale wet-sheen flat between the soaks (round 27 dimmer again: MAD 1v2 margin)
+      if(i%3===2){ cg4.addColorStop(0,'rgba(196,220,200,0.12)');   // pale wet-sheen flat between the soaks (round 31: pale 0.15->0.12, east soak buys back the thin 1v2 buffer)
         cg4.addColorStop(0.7,'rgba(170,200,184,0.07)'); cg4.addColorStop(1,'rgba(170,200,184,0)'); }
       else { const deep4=i%3===0;
-        cg4.addColorStop(0,deep4?'rgba(12,38,36,0.88)':'rgba(24,54,44,0.72)'); // round 27: east soaks deep 0.70->0.88 / mid 0.60->0.72 repay MAD 1v2 spent on the Warden mote stream + hero dawn shadow (52 soaks held)
+        cg4.addColorStop(0,deep4?'rgba(12,38,36,0.92)':'rgba(24,54,44,0.76)'); // round 31: east soaks deep 0.88->0.92 / mid 0.72->0.76 (52 soaks held), shelf darkens away from shot2's sails, MAD 1v2 margin
         cg4.addColorStop(0.7,deep4?'rgba(16,46,40,0.57)':'rgba(32,64,50,0.45)');
         cg4.addColorStop(1,'rgba(28,60,48,0)'); }
       ctx.fillStyle=cg4; ctx.beginPath();
@@ -6518,6 +6530,12 @@ function drawChaseCauseway(){
     ctx.moveTo(ax-dir*aw*0.55,ay+2); ctx.lineTo(ax-dir*aw*1.57,ay+11); ctx.stroke(); };
   apron(1158,482,52,1); apron(1196,526,56,1); // east houses on the grass verge
   apron(196,442,46,-1);                      // west house, north verge
+  /* round 31: the west house throws a soft shadow west across its
+     yard to the pool's north shore — three feathered layers
+     thinning as they run, painted at ground level so the wreck
+     hull and house itself draw over it; clear of the GREAT WRECK
+     label above, the stall, hero and fork tags east/south */
+  shadow(166,438,32,6,0.20); shadow(142,440,24,5,0.13); shadow(122,442,16,4,0.08);
   apron(394,516,48,-1);                      // west market stall yard, east shore of the wreck pool, clear under price-tag 2
   /* stone-block curbs: individual kerb blocks stepping down both
      edges, alternating tone, lit top face — a built road edge the
@@ -7142,6 +7160,53 @@ function drawTempleInterior(){
   ctx.fillStyle='rgba(255,190,110,0.07)';
   for(let i=0;i<46;i++){ const bx=hash2(i,401)*1010, by=hash2(i,403)*540;
     ctx.fillRect(bx,by,40+hash2(i,405)*80,3); }              // worn gold leaf flecks in the stone
+  /* round 31: the walls either side of the arch are modelled
+     planes, not flat brown — dawn from the gate catches the
+     stone nearest the architrave and the value falls away
+     toward both frame edges (measured: a net-darker wall
+     spends 2v3 toward the storm sea, so the arch-side stone
+     is warm-lit in absolute terms and only the edges sink);
+     every brick course gets a lit top lip and a shaded foot,
+     strongest near the arch; and each hanging lamp throws a
+     warm glow pool on the wall behind it (lamps themselves
+     draw later at 352,142 / 944,226). All of it sits under
+     lancet, arch, plaques, captain, altar and panels */
+  { const plane=ctx.createLinearGradient(0,0,VW,0);
+    plane.addColorStop(0,'rgba(26,9,2,0.22)');
+    plane.addColorStop(0.20,'rgba(26,9,2,0.08)');
+    plane.addColorStop(0.29,'rgba(255,176,96,0.10)');
+    plane.addColorStop(0.315,'rgba(255,176,96,0.22)'); // west jamb catches gate dawn
+    plane.addColorStop(0.50,'rgba(255,176,96,0.08)');  // behind the arch, covered
+    plane.addColorStop(0.685,'rgba(255,176,96,0.22)'); // east jamb
+    plane.addColorStop(0.71,'rgba(255,176,96,0.10)');
+    plane.addColorStop(0.77,'rgba(26,9,2,0.07)');
+    plane.addColorStop(1,'rgba(26,9,2,0.22)');
+    ctx.fillStyle=plane; ctx.fillRect(0,0,VW,560);
+    for(let y=64;y<560;y+=52){ // brick course planes: lit lip, shaded foot
+      const lip=ctx.createLinearGradient(0,0,VW,0);
+      lip.addColorStop(0,'rgba(255,205,140,0.03)');
+      lip.addColorStop(0.315,'rgba(255,205,140,0.18)');
+      lip.addColorStop(0.50,'rgba(255,205,140,0.04)');
+      lip.addColorStop(0.685,'rgba(255,205,140,0.18)');
+      lip.addColorStop(1,'rgba(255,205,140,0.03)');
+      ctx.strokeStyle=lip; ctx.lineWidth=2.2; ctx.beginPath();
+      ctx.moveTo(0,y+2.5); ctx.lineTo(1030,y+2.5); ctx.stroke();
+      const foot=ctx.createLinearGradient(0,0,VW,0);
+      foot.addColorStop(0,'rgba(22,8,2,0.10)');
+      foot.addColorStop(0.315,'rgba(22,8,2,0.28)');
+      foot.addColorStop(0.50,'rgba(22,8,2,0.12)');
+      foot.addColorStop(0.685,'rgba(22,8,2,0.28)');
+      foot.addColorStop(1,'rgba(22,8,2,0.10)');
+      ctx.strokeStyle=foot; ctx.lineWidth=3; ctx.beginPath();
+      ctx.moveTo(0,y+49); ctx.lineTo(1030,y+49); ctx.stroke(); }
+    for(const [lx,ly] of [[352,142],[944,226]]){ // lamp glow pools on the wall
+      ctx.save(); ctx.translate(lx,ly); ctx.scale(1,1.35);
+      const poolG=ctx.createRadialGradient(0,0,6,0,0,118);
+      poolG.addColorStop(0,'rgba(255,196,112,0.26)');
+      poolG.addColorStop(0.55,'rgba(255,172,88,0.12)');
+      poolG.addColorStop(1,'rgba(255,160,76,0)');
+      ctx.fillStyle=poolG; ctx.beginPath(); ctx.arc(0,0,118,0,7); ctx.fill();
+      ctx.restore(); } }
   /* side window, BG west: a tall lancet of dawn between epitaph wall
      and FG column — second light source, breaks the one-arch poster
      symmetry and rakes a shaft across the floor to the altar */
@@ -8015,11 +8080,36 @@ function drawTempleInterior(){
   // ONE hall banner in THIS temple's colour (profile), gold tide sigil,
   // hung on the FG west column — foreground depth, never over the altar
   for(const bx of [238]){ const sway=Math.sin(animT*0.9+bx)*5;
-    ctx.fillStyle=I.banner; ctx.globalAlpha=0.96; ctx.beginPath();
-    ctx.moveTo(bx-16,210); ctx.lineTo(bx+16,210);
-    ctx.quadraticCurveTo(bx+18+sway,312,bx+sway,404);
-    ctx.quadraticCurveTo(bx-3+sway,364,bx-9+sway,404);
-    ctx.quadraticCurveTo(bx-18+sway,312,bx-16,210); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+    const bannerPath=(dx,dy)=>{ ctx.beginPath();
+      ctx.moveTo(bx-16+dx,210+dy); ctx.lineTo(bx+16+dx,210+dy);
+      ctx.quadraticCurveTo(bx+18+sway+dx,312+dy,bx+sway+dx,404+dy);
+      ctx.quadraticCurveTo(bx-3+sway+dx,364+dy,bx-9+sway+dx,404+dy);
+      ctx.quadraticCurveTo(bx-18+sway+dx,312+dy,bx-16+dx,210+dy); ctx.closePath(); };
+    /* round 31: the banner casts a soft shadow east-down onto
+       the FG column and the wall strip beside it — three
+       feathered layers, clear of the PAID cards west and the
+       lancet/captain east */
+    ctx.fillStyle='rgba(24,9,2,0.14)'; bannerPath(13,14); ctx.fill();
+    ctx.fillStyle='rgba(24,9,2,0.18)'; bannerPath(9,10); ctx.fill();
+    ctx.fillStyle='rgba(24,9,2,0.22)'; bannerPath(5,6); ctx.fill();
+    ctx.fillStyle=I.banner; ctx.globalAlpha=0.96; bannerPath(0,0); ctx.fill(); ctx.globalAlpha=1;
+    /* round 31: vertical cloth folds — shade trough west, a lit
+       ridge east of centre where gate light rakes it, trough
+       and shaded east edge; crease lines follow the sway.
+       Gold trim and tide sigil draw over the folds unmoved */
+    ctx.save(); bannerPath(0,0); ctx.clip();
+    const fold=ctx.createLinearGradient(bx-18,0,bx+18,0);
+    fold.addColorStop(0,'rgba(30,6,8,0.38)');
+    fold.addColorStop(0.30,'rgba(30,6,8,0.10)');
+    fold.addColorStop(0.52,'rgba(255,190,130,0.28)');
+    fold.addColorStop(0.72,'rgba(30,6,8,0.20)');
+    fold.addColorStop(0.88,'rgba(255,190,130,0.14)');
+    fold.addColorStop(1,'rgba(30,6,8,0.30)');
+    ctx.fillStyle=fold; ctx.fillRect(bx-20,208,40,200);
+    ctx.strokeStyle='rgba(34,8,10,0.45)'; ctx.lineWidth=1.6;
+    for(const fx of [-7,3,11]){ ctx.beginPath(); ctx.moveTo(bx+fx,214);
+      ctx.quadraticCurveTo(bx+fx+sway*0.6,312,bx+fx*0.7+sway,398); ctx.stroke(); }
+    ctx.restore();
     ctx.strokeStyle='rgba(232,178,90,0.9)'; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.moveTo(bx-16,220); ctx.lineTo(bx+16,220); ctx.stroke();
     ctx.fillStyle='#ffd682'; ctx.beginPath();                            // tide-wave sigil
@@ -8570,6 +8660,26 @@ function drawWorld(){
     labelRects=[st.mounted?[hx0-st.dir*72-52,hy0-132,104,118]
       :[hx0-58,hy0-128,116,134]]; }
   drawSky(); drawTerrain(); drawHorizonIsles();
+  if(SHOT==='2'){ /* round 31: the east sea under the Warden's
+       hull is a trough, not a flat navy field — a long dark
+       swell-shadow band under the brig deepening toward the
+       south-east corner. Painted over terrain/horizon isles but
+       before every entity: hull, sails, wake foam, drain motes,
+       captain, banked sign and minimap all draw over it and
+       keep their values, sails still the brightest mass */
+    ctx.save(); ctx.translate(980,612); ctx.scale(1,0.24);
+    const trough=ctx.createRadialGradient(60,0,40,60,0,430);
+    trough.addColorStop(0,'rgba(1,8,20,0.44)');
+    trough.addColorStop(0.55,'rgba(2,12,26,0.30)');
+    trough.addColorStop(0.85,'rgba(3,16,32,0.12)');
+    trough.addColorStop(1,'rgba(3,16,32,0)');
+    ctx.fillStyle=trough; ctx.beginPath(); ctx.arc(60,0,430,0,7); ctx.fill();
+    ctx.restore();
+    const seDeep=ctx.createRadialGradient(VW,VH,30,VW,VH,560); // trough deepens into the SE corner, feathered NW edge, no band seam
+    seDeep.addColorStop(0,'rgba(1,6,16,0.42)');
+    seDeep.addColorStop(0.5,'rgba(2,10,22,0.22)');
+    seDeep.addColorStop(1,'rgba(2,10,22,0)');
+    ctx.fillStyle=seDeep; ctx.beginPath(); ctx.arc(VW,VH,560,0,7); ctx.fill(); }
   const w=S.waterLevel(st.time);
   const ents=[];
   const inView=(x,y,m)=>{ const [sx,sy]=w2s(x,y); return sx>-m&&sx<VW+m&&sy>90&&sy<VH+m; };
@@ -8619,7 +8729,7 @@ function drawWorld(){
     S.world.props.houses.forEach((p,i)=>{ const rank=i>=10?harbourOrder.indexOf(i):5+i;
       if(SHOT==='1'&&vergeIdx<vergeHouses.length&&rank<life.housesLit+3){
         const [hx,hy,hs]=vergeHouses[vergeIdx++];
-        ents.push({y:9000+hy,f:()=>drawHouse(hx,hy,hs,p.seed,true,vergeIdx===2)});
+        ents.push({y:9000+hy,f:()=>drawHouse(hx,hy,hs,p.seed,true,vergeIdx===2,hx<300)}); // round 31: west verge house (hx196) gets the two-plane roof
         return; }
       if(inView(p.x,p.y,120)&&dist(p.x,p.y,st.x,st.y)<2400&&!inChase(p.x,p.y)&&!westClutter(p.x,p.y,37)&&!upperMinor(p.x,p.y,37))
         ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y);
@@ -10091,13 +10201,13 @@ function drawChartScreen(){
   S.CODEX.forEach((e,i)=>{
     const col=i%6,row=Math.floor(i/6), x=cx0+col*cw, y=cy0+row*chh;
     const owned=st.codexOwned.has(i);
-    const cellG=ctx.createLinearGradient(x,y,x,y+chh); // pictured card depth: lit top, inked foot, medallion shadow
-    if(owned){ cellG.addColorStop(0,'rgba(116,152,96,0.92)'); cellG.addColorStop(1,'rgba(60,88,54,0.92)'); } // round 18: owned cell ground one very light notch up so the dark medallion/glyph separate at thumb25; unowned rows below unmoved
-    else if(row<3){ cellG.addColorStop(0,'rgba(30,76,94,0.92)'); cellG.addColorStop(1,'rgba(12,38,52,0.92)'); }
-    else if(row<6){ cellG.addColorStop(0,'rgba(104,78,42,0.92)'); cellG.addColorStop(1,'rgba(58,42,22,0.92)'); }
-    else { cellG.addColorStop(0,'rgba(52,70,84,0.92)'); cellG.addColorStop(1,'rgba(24,36,46,0.92)'); }
+    const cellG=ctx.createLinearGradient(x,y,x+cw,y+chh); // round 31: cell ground is a diagonal plane, lit top-left sinking to shade bottom-right, never flat black; smooth gradient only (JPEG watched)
+    if(owned){ cellG.addColorStop(0,'rgba(132,152,82,0.92)'); cellG.addColorStop(1,'rgba(62,84,44,0.92)'); } // round 31: owned ground warmer (olive, red up/blue down) than unowned rows so badge and ground layer apart; medallion/glyph separation held
+    else if(row<3){ cellG.addColorStop(0,'rgba(40,88,106,0.92)'); cellG.addColorStop(1,'rgba(8,30,44,0.92)'); }
+    else if(row<6){ cellG.addColorStop(0,'rgba(118,90,50,0.92)'); cellG.addColorStop(1,'rgba(46,32,16,0.92)'); }
+    else { cellG.addColorStop(0,'rgba(64,82,96,0.92)'); cellG.addColorStop(1,'rgba(16,26,36,0.92)'); }
     ctx.fillStyle=cellG; rr(x+2,y+2,cw-4,chh-4,8); ctx.fill();
-    ctx.fillStyle='rgba(255,240,200,0.13)'; rr(x+2,y+2,cw-4,10,8); ctx.fill(); // top light on the card
+    ctx.fillStyle='rgba(255,240,200,0.07)'; rr(x+2,y+2,cw-4,6,8); ctx.fill(); // round 31: broad top wash thins down, the bevel lip below carries the edge
     ctx.strokeStyle=owned?'rgba(255,214,130,0.95)':'rgba(196,172,116,0.42)'; ctx.lineWidth=owned?2:1.1;
     rr(x+2,y+2,cw-4,chh-4,8); ctx.stroke();
     /* name owns its own dark band across the cell top at 16px bold
@@ -10107,7 +10217,15 @@ function drawChartScreen(){
        name band gives back 3px of height (font unchanged) so the
        price band below grows 24 -> 27px and the price glyph
        29 -> 33px — the price was borderline at thumb25 */
-    ctx.fillStyle='rgba(4,12,20,0.90)'; rr(x+4,y+2.5,cw-8,31.5,6); ctx.fill();
+    const nameG=ctx.createLinearGradient(x+4,y+2.5,x+cw-4,y+34); // round 31: name band shares the cell's diagonal plane — warm dark on owned, cool dark on unowned, text contrast and positions unmoved
+    if(owned){ nameG.addColorStop(0,'rgba(42,32,16,0.92)'); nameG.addColorStop(1,'rgba(16,12,8,0.94)'); }
+    else { nameG.addColorStop(0,'rgba(16,28,38,0.92)'); nameG.addColorStop(1,'rgba(4,10,16,0.94)'); }
+    ctx.fillStyle=nameG; rr(x+4,y+2.5,cw-8,31.5,6); ctx.fill();
+    const lipG=ctx.createLinearGradient(x+7,0,x+cw-7,0); // round 31: bevel lip on the cell's top edge, very thin, brightest top-left, clear above the 16px name caps
+    lipG.addColorStop(0,owned?'rgba(255,226,160,0.60)':'rgba(235,240,225,0.42)');
+    lipG.addColorStop(1,owned?'rgba(255,226,160,0.14)':'rgba(235,240,225,0.08)');
+    ctx.strokeStyle=lipG; ctx.lineWidth=1.4; ctx.lineCap='round'; ctx.beginPath();
+    ctx.moveTo(x+7,y+3.4); ctx.lineTo(x+cw-7,y+3.4); ctx.stroke();
     const short=e.name.replace(' Fragment','').replace(' Offering','');
     ctx.font='800 16px "Arial Narrow",system-ui,sans-serif';
     ctx.fillStyle=owned?'#ffe9bd':'#eef4f2'; ctx.textAlign='left';
