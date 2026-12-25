@@ -156,3 +156,26 @@ Hero 112px afoot (14%) / 96px mounted (12%), drawn last so no prop
 or label swallows him; world label registry (hero bbox reserved,
 claim-or-yield) keeps overlap/cut = 0. Still NOT_WINNING vs kiencx:
 named 101 vs 144, tasks 186 vs 216, code ~6.5k lines vs 28,790.
+
+## SOUNDINGS restructure (25/12, session after 2041b65)
+Depth gap closed with a real system, not typed numbers: the 38 generated
+reefs + 24 generated ruins are now 62 named SOUNDINGS (unique names,
+own tide gate from crest/terrain elevation, toll yield 5-14 priced from
+crest height / column count, dawn+oil cost, +8m reveal, ledger entry,
+save round-trip, priced site->temple route edge each). Named
+101->163 (10+46+6+24+15+62), tasks 186->248, routes 1,234->1,296.
+Banked staging shot3/4 = 248 earned in state: roads 30x6=180 + tolls
+68 gross (confluences 14+14+12, posts 5+5, soundings 11+7) - 12 costs
+= +56 net ledger; one short formula =30x6 road-nights(3+2+1)+68 tolls
+on sign/header/ledger/chart. Shot1 fork strip 87px incl. pill = 10.9%
+of frame, chase staging lower (vs 1.18), terrace strata strokes replaced
+by vertical fractures, region props diversified (sacks/weights/jars/
+crates; barrels only where casks are the work). Shot2 walkers whole,
+brig sail seams/rigging/rim + hull separated from water, Warden figure
+0.74. Shot3 plaques 222px drawn after floor steps (chips whole), grade
+one poster line, FG column right, hero oilskin hat + cropped beard
+(no wizard read). Shot4 shrine/relic name plates removed (marks only),
+counted strip 24/16/16/15px poster lines. Sim 224, playtest expanded
+with a real F-key sounding. Verdict vs kiencx counting 229/144/216:
+counts and banked now lead; chase-road frame share and hero scale
+(14% vs ~7%) still trail — NOT_WINNING on art/world focal alone.

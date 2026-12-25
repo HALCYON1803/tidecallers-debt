@@ -284,7 +284,7 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
   ok(st.roadDone.has('0:lamp') && st.oil > 53.9 && st.oil <= 54 &&
      S.questChain(st).done === questsBefore + 1,
     'F at lit shrine: lamp road task done (+4 oil, quests ' +
-    questsBefore + '->' + S.questChain(st).done + '/186)');
+    questsBefore + '->' + S.questChain(st).done + '/248)');
   // F at Tollmarket Quay: Bell is PAID, so its region verb trades oil
   const quay = S.REGION_SITES[0];
   S.world.isles.forEach(i => st.visited.add(i.name)); // no charted-toast overwrite
@@ -296,7 +296,7 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
      trade.dawn === -6 && trade.oil === 14 &&
      S.questChain(st).done === qBefore2 + 1 && /TOLLMARKET/.test(st.toast),
     'F at Tollmarket Quay: market verb +14 oil for 6m at paid3, region task done (quests ' +
-    qBefore2 + '->' + S.questChain(st).done + '/186)',
+    qBefore2 + '->' + S.questChain(st).done + '/248)',
     'regionDone=' + [...st.regionDone].join(',') + ' oil=' + st.oil +
     ' toast=' + st.toast + ' ledgerTail=' +
     JSON.stringify(st.ledger[st.ledger.length - 1]));
@@ -326,8 +326,21 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
      S.questChain(st).done === qPost + 1,
     'F at ' + post.name + ' tide-post on ebb: raised, ledger net +2m/-1 oil, quest done',
     'toast=' + st.toast + ' entry=' + JSON.stringify(postEntry));
+  // F at Amber Reef on the ebb: take the sounding, toll into banked
+  const reef = S.SOUNDINGS[0];
+  st.x = reef.x; st.y = reef.y; st.oil = 50; st.lantern = false;
+  st.time = S.TIDE_PERIOD * 0.97; // ebb: crest clear of the gate
+  const balSd = S.bankedBalance(st), qSd = S.questChain(st).done;
+  wB.tap('f'); wB.step(1);
+  const sdEntry = st.ledger[st.ledger.length - 1];
+  ok(st.soundingDone.has('reef:0') && S.bankedBalance(st) === balSd + reef.yield &&
+     sdEntry.dawn === reef.yield - reef.costDawn && sdEntry.oil === -reef.costOil &&
+     S.questChain(st).done === qSd + 1 && /SOUNDING TAKEN/.test(st.toast),
+    'F at Amber Reef on ebb: sounding taken, +' + reef.yield + 'm toll into banked (' +
+    balSd + '->' + S.bankedBalance(st) + '), quest done',
+    'toast=' + st.toast + ' entry=' + JSON.stringify(sdEntry));
   wB.renderOnce();
-  ok(true, 'banked/road-work/region/confluence/post state renders (HUD, fork strip, sign path)');
+  ok(true, 'banked/road-work/region/confluence/post/sounding state renders (HUD, fork strip, sign path)');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

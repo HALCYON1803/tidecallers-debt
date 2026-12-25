@@ -310,11 +310,11 @@ const TIDE = (() => {
     claimedCache = {
       km2: (WORLD/1000)*(WORLD/1000),                                   // 17.64
       named: LANDMARKS.length + world.isles.length + ROAD_SHRINES.length
-        + REGION_SITES.length + CONFLUENCES.length,                     // 10 + 46 + 6 shrines + 24 region + 15 confluences = 101
+        + REGION_SITES.length + CONFLUENCES.length + SOUNDINGS.length,  // 10 + 46 + 6 shrines + 24 region + 15 confluences + 62 soundings = 163
       routes: routeMatrix().length + ROAD_SHRINES.length
         + regionRoutes().length + confluenceRoutes().length
-        + tidePostRoutes().length,                                      // 1080 + 6 lit-road + 72 region + 30 confluence + 46 tide-post = 1234
-      tasks: buildTasks().length,                                       // enumerated: 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post = 186
+        + tidePostRoutes().length + soundingRoutes().length,            // 1080 + 6 lit-road + 72 region + 30 confluence + 46 tide-post + 62 sounding = 1296
+      tasks: buildTasks().length,                                       // enumerated: 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post+62 sounding = 248
       things: props + world.ruins.length + world.reefs.length,
       codexScale: 54*6*7,                                               // 2268 codex x temple x night
       pairs, props,
@@ -338,6 +338,7 @@ const TIDE = (() => {
       regionDone:new Set(), gardenCycle:{},
       confluenceDone:new Set(), // pair-confluences worked, keys 'a:b' temple ids
       postDone:new Set(),       // isle tide-posts raised, keys isle index
+      soundingDone:new Set(),   // reef soundings + ruin inscriptions, keys 'reef:i'/'ruin:i'
       wardenDrained:0,          // oil the Warden has drained, ledger-audited total
       ferryPasses:0,    // Cable Crossing passes (sail fork -38%, consumed)
       codexRebate:0,    // Ledger Rebate credit, dawn-min off codex prices
@@ -594,9 +595,19 @@ const TIDE = (() => {
       tasks.push({ kind:'tidepost', postId:post.id,
         name:'Raise the tide-post on '+post.name, where:post.name,
         dawn:-3, oil:-1, x:post.x, y:post.y });
-    return tasks; // 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post = 186
+    /* 62 sounding tasks: every generated reef and ruin is a named
+       place with its own tide gate, price and toll — take the lead
+       sounding on the reef, read the inscription in the ruin. The
+       price is the site's own (peak/span, columns/seed), never a
+       flat catalogue fee repeated 62 times. */
+    for (const sd of SOUNDINGS)
+      tasks.push({ kind:'sounding', soundingId:sd.id,
+        name:(sd.kind==='reef' ? 'Take the sounding on ' : 'Read the inscription at ') + sd.name,
+        where:sd.name, dawn:sd.yield - sd.costDawn, oil:-sd.costOil,
+        x:sd.x, y:sd.y });
+    return tasks; // 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post+62 sounding = 248
   }
-  /* Quest chain: the 101 enumerated tasks with live status read from
+  /* Quest chain: the 248 enumerated tasks with live status read from
      state — returned/carried relics, codex owned, landmarks charted,
      echoes heard, places salvaged, nights survived, and road tasks
      that only open once their temple is repaid. The chart reads
@@ -625,6 +636,9 @@ const TIDE = (() => {
         active = !!both && !done; }
       else if (t.kind==='tidepost'){
         done = !!(st.postDone && st.postDone.has(t.postId));
+        active = !done; }
+      else if (t.kind==='sounding'){
+        done = !!(st.soundingDone && st.soundingDone.has(t.soundingId));
         active = !done; }
       return Object.assign({}, t, { id:i, done, active,
         dist:(t.x!==undefined)?Math.round(dist(st.x,st.y,t.x,t.y)):null });
@@ -1381,6 +1395,115 @@ const TIDE = (() => {
     return tidePostRoutesCache; // 46 posts x nearest temple = 46
   }
 
+  /* ---- MODULE soundings: every reef and ruin is a named place ----
+     The generated world already holds 38 reefs and 24 ruins; they
+     were scenery. Now each carries a name no isle/temple/site uses,
+     a tide gate from its own elevation, a price from its own shape
+     (reef peak+span, ruin columns+seed) and a toll into the same
+     banked balance B spends. Reef verb: swing the lead and take
+     the sounding while the reef stands bare or awash. Ruin verb:
+     read the drowned inscription while its footing is dry enough
+     to stand on. Done sites stay lit on the chart (gold mark) and
+     widen the reveal; the quest chain points at the nearest one.
+     62 named places, 62 tasks, 62 priced route edges — counted
+     from this generator, never asserted. */
+  const REEF_A = ['Amber','Bitter','Copper','Dagger','Flint','Gannet','Harpoon',
+    'Ivory','Juniper','Kestrel','Limpet','Mackerel','Needle','Oyster','Pilchard',
+    'Quarry','Razor','Saffron','Tern','Urchin','Vervain','Whelk','Yarrow','Zephyr',
+    'Bramble','Cinder','Dulse','Fathom','Garnet','Herring','Inkcap','Jackdaw',
+    'Laver','Mussel','Nacre','Osprey','Puffin','Quill'];
+  const RUIN_A = ['Alder','Briar','Cress','Dunlin','Elder','Fennel','Gorse',
+    'Hawthorn','Iris','Kittiwake','Linden','Marjoram','Nettle','Osier','Poppy',
+    'Quince','Rowan','Sorrel','Tansy','Ulex','Vetch','Willow','Yew','Ashlar'];
+  const SOUNDINGS = [];
+  world.reefs.forEach((r, i) => {
+    const near = TEMPLES.slice().sort((p, q) =>
+      dist(r.x, r.y, p.x, p.y) - dist(r.x, r.y, q.x, q.y))[0];
+    SOUNDINGS.push({ id:'reef:' + i, kind:'reef', idx:i,
+      name: REEF_A[i % REEF_A.length] + ' ' +
+        (r.peak > 0.25 ? 'Reef' : r.peak > -0.1 ? 'Shoal' : 'Deep'),
+      x:Math.round(r.x), y:Math.round(r.y), elev:Math.round(r.peak * 100) / 100,
+      span:Math.round(r.rx * 2),
+      yield: 3 + Math.round((r.peak + 0.55) * 5) + Math.round(r.rx / 110),
+      costDawn: 2 + (i % 3), costOil: 1 + (i % 2), // cost 2-4 < every toll 5-14
+      gate: 0.85, nearestTemple: near.id });
+  });
+  world.ruins.forEach((r, i) => {
+    const near = TEMPLES.slice().sort((p, q) =>
+      dist(r.x, r.y, p.x, p.y) - dist(r.x, r.y, q.x, q.y))[0];
+    SOUNDINGS.push({ id:'ruin:' + i, kind:'ruin', idx:i,
+      name: RUIN_A[i % RUIN_A.length] + ' ' +
+        (r.cols >= 6 ? 'Court' : r.cols >= 5 ? 'Hall' : 'Stones'),
+      x:Math.round(r.x), y:Math.round(r.y),
+      elev:Math.round(world.elevation(r.x, r.y) * 100) / 100,
+      cols:r.cols,
+      yield: 4 + r.cols + (r.seed % 4),
+      costDawn: 3 + (r.cols % 2), costOil: 1 + (r.cols % 2), // cost 3-4 < every toll
+      gate: 0.55, nearestTemple: near.id });
+  });
+  function soundingSummary(st){
+    const done = SOUNDINGS.filter(s => st.soundingDone && st.soundingDone.has(s.id));
+    return { total: SOUNDINGS.length,
+      reefs: SOUNDINGS.filter(s => s.kind === 'reef').length,
+      ruins: SOUNDINGS.filter(s => s.kind === 'ruin').length,
+      done: done.length,
+      doneYield: done.reduce((a, s) => a + s.yield, 0),
+      list: SOUNDINGS.map(s => Object.assign({}, s,
+        { done: !!(st.soundingDone && st.soundingDone.has(s.id)),
+          dist: Math.round(dist(st.x, st.y, s.x, s.y)) })) };
+  }
+  function interactSounding(st, sd){
+    if (!sd) return null;
+    if (st.soundingDone && st.soundingDone.has(sd.id))
+      return { ok:false, sd, msg: sd.name + (sd.kind === 'reef'
+        ? ' — the lead has spoken here; the chart keeps the sounding'
+        : ' — the inscription is read; the stones keep the rest') };
+    const depth = waterLevel(st.time) - sd.elev;
+    if (depth >= sd.gate)
+      return { ok:false, sd, msg: sd.name + ' is drowned (' + depth.toFixed(1) +
+        'm over ' + (sd.kind === 'reef' ? 'the reef crest at ' : 'the ruin footing at ') +
+        sd.elev.toFixed(2) + 'm, gate ' + sd.gate.toFixed(2) + 'm) — work it on the ebb' };
+    st.soundingDone = st.soundingDone || new Set();
+    st.soundingDone.add(sd.id);
+    st.yieldBonus = (st.yieldBonus || 0) + sd.yield;
+    st.oil = Math.max(0, st.oil - sd.costOil);
+    st.ledger.push({ label: (sd.kind === 'reef' ? 'sounding on ' : 'inscription at ') +
+      sd.name.toLowerCase(), dawn: sd.yield - sd.costDawn, oil: -sd.costOil });
+    const qc = questChain(st);
+    return { ok:true, sd, msg: (sd.kind === 'reef' ? 'SOUNDING TAKEN — ' : 'INSCRIPTION READ — ') +
+      sd.name + ' · −' + sd.costDawn + 'm −' + sd.costOil + ' oil, +' + sd.yield +
+      ' banked toll (net +' + (sd.yield - sd.costDawn) + 'm in the ledger) · soundings ' +
+      st.soundingDone.size + '/62 · chart reveal +8m · quests ' + qc.done + '/' + qc.total };
+  }
+  /* sounding route edges: site -> nearest temple = 62 priced edges
+     at that temple's gate-window tide through the fork pricer */
+  let soundingRoutesCache = null;
+  function soundingRoutes(){
+    if (soundingRoutesCache) return soundingRoutesCache;
+    soundingRoutesCache = SOUNDINGS.map(sd => {
+      const T = TEMPLES[sd.nearestTemple];
+      return Object.assign({ kind:'sounding-temple', soundingId:sd.id },
+        regionRoutePrice(sd, { name:T.short, x:T.x, y:T.y },
+          (T.win[0] + T.win[1]) / 2));
+    });
+    return soundingRoutesCache; // 38 reefs + 24 ruins = 62
+  }
+  /* toll audit: gross banked tolls in state, itemised by source —
+     the staging formula prints this sum and the ledger nets it
+     against the costs, so +tolls can be added up by eye */
+  function tollAudit(st){
+    const conf = CONFLUENCES.filter(c => st.confluenceDone && st.confluenceDone.has(c.id));
+    const posts = TIDE_POSTS.filter(p => st.postDone && st.postDone.has(p.id));
+    const sounds = SOUNDINGS.filter(s => st.soundingDone && st.soundingDone.has(s.id));
+    const sum = list => list.reduce((a, s) => a + s.yield, 0);
+    const cost = list => list.reduce((a, s) => a + (s.costDawn || 0), 0);
+    const oil = list => list.reduce((a, s) => a + (s.costOil || 0), 0);
+    return { confluences:conf.length, posts:posts.length, soundings:sounds.length,
+      confYield:sum(conf), postYield:sum(posts), soundingYield:sum(sounds),
+      gross:sum(conf) + sum(posts) + sum(sounds),
+      costDawn:cost(posts) + cost(sounds), costOil:oil(posts) + oil(sounds) };
+  }
+
   /* ---- MODULE tide-current + weather + discovery: the world pushes back ----
      The tide is not only a level, it MOVES: flood current sets toward the
      archipelago heart, ebb sets out to sea, slack at the extremes. A mounted
@@ -1415,8 +1538,9 @@ const TIDE = (() => {
     const chartSites = REGION_SITES.filter(s=>s.templeId===4 &&
       st.regionDone && st.regionDone.has(s.id)).length;
     const posts = st.postDone ? st.postDone.size : 0; // each raised tide-post +15m reveal
-    return { charted, total:LANDMARKS.length, chartSites, posts,
-      revealRadius: 620+charted*95+chartSites*120+posts*15,
+    const sounds = st.soundingDone ? st.soundingDone.size : 0; // each sounding +8m reveal
+    return { charted, total:LANDMARKS.length, chartSites, posts, sounds,
+      revealRadius: 620+charted*95+chartSites*120+posts*15+sounds*8,
       pct: Math.round(charted/LANDMARKS.length*100) };
   }
   /* ---- MODULE voyage-forecast: the whole debt, priced ahead ----
@@ -1565,6 +1689,7 @@ const TIDE = (() => {
       bankedArmed:!!st.bankedArmed, roadDone:[...(st.roadDone||[])],
       regionDone:[...(st.regionDone||[])], gardenCycle:st.gardenCycle||{},
       confluenceDone:[...(st.confluenceDone||[])], postDone:[...(st.postDone||[])],
+      soundingDone:[...(st.soundingDone||[])],
       wardenDrained:st.wardenDrained||0,
       ferryPasses:st.ferryPasses||0, codexRebate:st.codexRebate||0,
       yieldBonus:st.yieldBonus||0, dawnGrace:st.dawnGrace||0,
@@ -1609,6 +1734,7 @@ const TIDE = (() => {
     st.gardenCycle = o.gardenCycle||{};
     st.confluenceDone = new Set(o.confluenceDone||[]);
     st.postDone = new Set(o.postDone||[]);
+    st.soundingDone = new Set(o.soundingDone||[]);
     st.wardenDrained = o.wardenDrained||0;
     st.ferryPasses = o.ferryPasses||0;
     st.codexRebate = o.codexRebate||0;
@@ -1632,6 +1758,7 @@ const TIDE = (() => {
     applyDawnGrace,pourOilReserve,
     CONFLUENCES,confluenceOpen,confluenceSummary,interactConfluence,confluenceRoutes,
     TIDE_POSTS,interactTidePost,tidePostRoutes,
+    SOUNDINGS,interactSounding,soundingRoutes,soundingSummary,tollAudit,
     wardenMemory,forecastVoyage,currentAt,weatherAt,discovery,harbourLedger,tideWindowSummary,templeWindowTable,expeditionLedger,harbourBerths,serialize,deserialize };
 })();
 //===SIM END===
@@ -1810,12 +1937,12 @@ function terrainRGB(e,w,x,y,dawn){
     if(sl>0.34){ /* strata warped hard by noise + broken by patch mask:
        an unwarped sin(elevation) paints contour rings round every
        isle; real rock shelves follow fractures, not iso-lines */
-      const warp=fbm(x*0.045+71,y*0.045+317)*5.2+fbm(x*0.31+13,y*0.31+97)*1.8;
-      const band=0.5+0.5*Math.sin(ee*2.9+warp*5.4);
-      const patch=smooth01(0.5,0.82,fbm(x*0.07+401,y*0.07+809));
-      const face=clamp((sl-0.34)*0.55,0,0.26)*patch;
-      c=mix3(c,[44,50,56],face*(0.22+0.34*band));          // shadow shelves, fracture-warped
-      c=mix3(c,[140,146,140],face*0.28*(1-band));          // lit shelves, fracture-warped
+      const warp=fbm(x*0.045+71,y*0.045+317)*9.0+fbm(x*0.31+13,y*0.31+97)*3.4;
+      const band=0.5+0.5*Math.sin(ee*1.7+warp*6.8);
+      const patch=smooth01(0.58,0.88,fbm(x*0.07+401,y*0.07+809));
+      const face=clamp((sl-0.42)*0.42,0,0.17)*patch;
+      c=mix3(c,[44,50,56],face*(0.16+0.24*band));          // broken shadow, never terrace shelves
+      c=mix3(c,[140,146,140],face*0.20*(1-band));          // lit fracture flecks, warp-broken
       // scree: broken talus flecks where the face sheds into the shore
       const scree=smooth01(0.55,0.85,fbm(x*0.9+211,y*0.9+97))*face;
       c=mix3(c,[118,110,96],scree*0.5);
@@ -1844,7 +1971,7 @@ function terrainRGB(e,w,x,y,dawn){
      over teal, deep-night low stays cold */
   if(w>1){ r*=0.54; gg*=0.70; b=b*1.04+30; } // storm ink with directional light kept: dark, never mud
   else if(w<-1.1&&dawn<0.3){ r=r*0.86; gg=gg*1.02+4; b=b*1.08+8; }
-  else if(dawn>0.55){ r=r*1.30+24; gg=gg*1.16+12; b*=d>0.02?0.88:0.55; } // gold land, teal sea
+  else if(dawn>0.55){ r=r*1.22+16; gg=gg*1.10+8; b*=d>0.02?0.88:0.55; } // gold land, teal sea — saturation kept, never bleached toward the hall's amber
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
 let terrainCache={key:'',cv:null};
@@ -1892,23 +2019,28 @@ function drawTerrain(){
       const e=S.world.elevation(gx,gy), eS=S.world.elevation(gx,gy+stepC);
       if(e<w+1.15||e-eS<0.85) continue;
       const [sx,sy]=w2s(gx,gy); if(sy<TOP+6||sy>VH-8) continue;
-      const ww=stepC*cam.zoom*1.04, hh=clamp((e-eS)*17,10,44);
+      const ww=stepC*cam.zoom*1.04, hh=clamp((e-eS)*14,8,34);
       const cg=ctx.createLinearGradient(sx-ww/2,sy,sx+ww/2,sy+hh);
-      cg.addColorStop(0,'rgba(84,96,98,0.78)');   // NW crest catches light
-      cg.addColorStop(0.45,'rgba(44,56,60,0.82)');
-      cg.addColorStop(1,'rgba(16,28,36,0.86)');   // SE face in shadow
+      cg.addColorStop(0,'rgba(84,96,98,0.52)');   // NW crest catches light
+      cg.addColorStop(0.45,'rgba(44,56,60,0.58)');
+      cg.addColorStop(1,'rgba(16,28,36,0.64)');   // SE face in shadow
       ctx.fillStyle=cg; ctx.beginPath();
-      // jagged foot, never a trapezoid slab: scree teeth along the base
-      ctx.moveTo(sx-ww/2,sy); ctx.lineTo(sx+ww/2,sy);
+      /* jagged crest AND foot: a straight top edge in 120m rows read
+         as terrace shelving across every hill (parent eye, shot1) */
+      ctx.moveTo(sx-ww/2,sy+(hash2(gx,gy+7)-0.5)*9);
+      for(let k=1;k<=4;k++){ const fx=sx-ww/2+ww*(k/4);
+        ctx.lineTo(fx,sy+(hash2(gx+k*23,gy+7)-0.5)*9); }
       for(let k=4;k>=0;k--){ const fx=sx-ww*0.40+ww*0.80*(k/4);
         ctx.lineTo(fx,sy+hh*(0.82+hash2(gx+k*17,gy)*0.30)); }
       ctx.closePath(); ctx.fill();
-      // strata bands across the face, alternating lit/shadow shelves
-      for(let k=1;k<=3;k++){ const yy=sy+hh*k/4;
-        ctx.strokeStyle=k%2?'rgba(206,220,214,0.42)':'rgba(10,18,24,0.55)';
-        ctx.lineWidth=k%2?1.6:2.4; ctx.beginPath();
-        ctx.moveTo(sx-ww/2+ww*0.05*k,yy);
-        ctx.quadraticCurveTo(sx,yy+3,sx+ww/2-ww*0.05*k,yy); ctx.stroke(); }
+      // vertical fracture streaks down the face — horizontal strata
+      // bands read as terrace shelving across every hill (parent eye)
+      for(let k=0;k<5;k++){ const fx2=sx-ww*0.38+ww*0.19*k+(hash2(gx+k*13,gy)-0.5)*ww*0.08;
+        ctx.strokeStyle=k%2?'rgba(206,220,214,0.30)':'rgba(10,18,24,0.45)';
+        ctx.lineWidth=k%2?1.4:2.2; ctx.beginPath();
+        ctx.moveTo(fx2,sy+2);
+        ctx.quadraticCurveTo(fx2+(hash2(k,gy)-0.5)*8,sy+hh*0.55,
+          fx2+(hash2(gy,k)-0.5)*12,sy+hh*0.92); ctx.stroke(); }
       // scree boulders shed at the foot + foam where face meets water
       for(let k=0;k<3;k++){ const bx2=sx+(hash2(gx+k*31,gy)-0.5)*ww*0.8;
         ctx.fillStyle='rgba(52,60,62,0.9)'; ctx.beginPath();
@@ -2297,14 +2429,14 @@ function drawRockShape(g,x,y,s,seed,wet){
     g.lineTo(fx+6*s,y+2*s); g.closePath(); g.fill();
     g.strokeStyle='rgba(226,240,236,0.5)'; g.lineWidth=1.1*s; g.beginPath();
     g.moveTo(fx-6*s,y+2*s); g.lineTo(fx,y-(3+hash2(k,seed)*5)*s); g.stroke(); }
-  g.strokeStyle='rgba(16,22,26,0.65)'; g.lineWidth=1.5*s;                        // strata seams
-  for(let k=1;k<=4;k++){ g.beginPath();
-    g.moveTo(x+(-25+k*2.6)*s,y+(-3-k*4.6)*s);
-    g.quadraticCurveTo(x,y+(-7-k*4.6)*s,x+(26-k*3.6)*s,y+(-2-k*3.8)*s); g.stroke();
-    g.strokeStyle='rgba(214,230,226,0.38)'; g.lineWidth=1.1*s; g.beginPath();    // lit shelf lip
-    g.moveTo(x+(-25+k*2.6)*s,y+(-4.4-k*4.6)*s);
-    g.quadraticCurveTo(x,y+(-8.4-k*4.6)*s,x+(26-k*3.6)*s,y+(-3.4-k*3.8)*s); g.stroke();
-    g.strokeStyle='rgba(16,22,26,0.65)'; g.lineWidth=1.5*s; }
+  g.strokeStyle='rgba(16,22,26,0.55)'; g.lineWidth=1.5*s;                        // diagonal fracture seams
+  for(let k=0;k<3;k++){ const fx3=x+(-16+k*13+hash2(seed,k+21)*7)*s;
+    g.beginPath(); g.moveTo(fx3,y+(-21+hash2(k,seed+3)*6)*s);
+    g.quadraticCurveTo(fx3+5*s,y-11*s,fx3+(hash2(seed+7,k)-0.5)*9*s,y-2*s); g.stroke();
+    g.strokeStyle='rgba(214,230,226,0.34)'; g.lineWidth=1.1*s; g.beginPath();    // lit fracture lip
+    g.moveTo(fx3+1.6*s,y+(-21+hash2(k,seed+3)*6)*s);
+    g.quadraticCurveTo(fx3+6.6*s,y-11*s,fx3+(1.6+(hash2(seed+7,k)-0.5)*9)*s,y-2*s); g.stroke();
+    g.strokeStyle='rgba(16,22,26,0.55)'; g.lineWidth=1.5*s; }
   g.strokeStyle='rgba(232,246,244,0.75)'; g.lineWidth=1.8*s;                     // ridge rim light
   g.beginPath(); ridge.slice(1,6).forEach((p,i)=>{ i?g.lineTo(x+p[0]*s,y+p[1]*s):g.moveTo(x+p[0]*s,y+p[1]*s); }); g.stroke();
   for(let i=0;i<9;i++){                                                          // moss cap dabs
@@ -2322,10 +2454,10 @@ function drawRockShape(g,x,y,s,seed,wet){
 }
 const rockSprites={};
 function drawRock(x,y,s,seed,wet){
-  const bucket=Math.floor(((seed*11.37)%1)*4), key=bucket+':'+(wet?1:0);
+  const bucket=Math.floor(((seed*11.37)%1)*8), key=bucket+':'+(wet?1:0);
   let sp=rockSprites[key];
   if(!sp){ sp=document.createElement('canvas'); sp.width=180; sp.height=120;
-    drawRockShape(sp.getContext('2d'),90,104,2.2,bucket*0.211+0.07,wet); rockSprites[key]=sp; }
+    drawRockShape(sp.getContext('2d'),90,104,2.2,bucket*0.137+0.07,wet); rockSprites[key]=sp; }
   const w=180*(s/2.2); ctx.drawImage(sp,x-w/2,y-104*(s/2.2),w,120*(s/2.2));
 }
 function drawPost(x,y,seed){ shadow(x,y+2,9,3,0.3);
@@ -2811,15 +2943,23 @@ function drawBoat(x,y,w,dir,opts){
   ctx.strokeStyle='rgba(242,252,248,0.65)'; ctx.lineWidth=2.6; ctx.beginPath();
   ctx.ellipse(x+dir*w*0.40,y+12,w*0.13,6,0,0.1*Math.PI,0.9*Math.PI); ctx.stroke(); // bow foam
   ctx.save(); ctx.translate(x,y+bob); ctx.rotate(tilt*dir); ctx.scale(dir*w/260,w/260);
-  const hull=opts.warden?['#23202c','#100e16','#050408']:['#7a5a38','#543d24','#33241a'];
+  const hull=opts.warden?['#454050','#2a2634','#14121c']:['#7a5a38','#543d24','#33241a']; // slate hull planes lift off storm water, never a black slab sunk in it
   const hg=ctx.createLinearGradient(0,-46,0,26); hg.addColorStop(0,hull[0]); hg.addColorStop(0.6,hull[1]); hg.addColorStop(1,hull[2]);
   ctx.fillStyle=hg; ctx.beginPath();
   ctx.moveTo(-128,-30); ctx.quadraticCurveTo(-96,26,-30,32); ctx.lineTo(74,30);
   ctx.quadraticCurveTo(122,22,138,-44); ctx.lineTo(112,-50); ctx.quadraticCurveTo(60,-22,-30,-20);
   ctx.quadraticCurveTo(-96,-20,-128,-30); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle=opts.warden?'rgba(120,140,170,0.3)':'rgba(30,20,10,0.65)'; ctx.lineWidth=2;
+  ctx.strokeStyle=opts.warden?'rgba(170,190,215,0.55)':'rgba(30,20,10,0.65)'; ctx.lineWidth=2;
   for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(-118+i*6,-18+i*11);
     ctx.quadraticCurveTo(0,16+i*4,126-i*8,-36+i*12); ctx.stroke(); }
+  if(opts.warden){ // moonlit gunwale + foam waterline: hull separates from the sea
+    ctx.strokeStyle='rgba(200,218,238,0.85)'; ctx.lineWidth=3.4; ctx.beginPath();
+    ctx.moveTo(-128,-30); ctx.quadraticCurveTo(0,-8,138,-44); ctx.stroke();
+    ctx.strokeStyle='rgba(220,242,246,0.75)'; ctx.lineWidth=3; ctx.beginPath();
+    ctx.moveTo(-104,24); ctx.quadraticCurveTo(0,38,104,22); ctx.stroke();
+    ctx.fillStyle='rgba(190,170,220,0.20)'; // violet sheen band along the strakes
+    ctx.beginPath(); ctx.moveTo(-118,-6); ctx.quadraticCurveTo(0,22,124,-20);
+    ctx.lineTo(118,-8); ctx.quadraticCurveTo(0,30,-110,6); ctx.closePath(); ctx.fill(); }
   ctx.strokeStyle=opts.warden?'#17141f':'#8a6a42'; ctx.lineWidth=6;
   ctx.beginPath(); ctx.moveTo(-128,-30); ctx.quadraticCurveTo(0,-8,138,-44); ctx.stroke();
   // mast + rigging
@@ -2830,7 +2970,7 @@ function drawBoat(x,y,w,dir,opts){
   // sail: cream patched canvas, or the Warden's torn black shroud
   const belly=(opts.fullSail?34:20)*(opts.warden?0.8:1);
   const sg=ctx.createLinearGradient(0,-236,0,-40);
-  if(opts.warden){ sg.addColorStop(0,'#3a414e'); sg.addColorStop(0.55,'#262c36'); sg.addColorStop(1,'#14181f'); } // slate storm canvas — brig mass focal, not violet
+  if(opts.warden){ sg.addColorStop(0,'#5a6474'); sg.addColorStop(0.55,'#39414e'); sg.addColorStop(1,'#20262f'); } // slate storm canvas, moonlit top — cloth volume, not a black slab
   else { sg.addColorStop(0,'#e9dfc6'); sg.addColorStop(0.7,'#cfc0a0'); sg.addColorStop(1,'#a8946f'); }
   ctx.fillStyle=sg; ctx.beginPath();
   ctx.moveTo(4,-234); ctx.quadraticCurveTo(66+belly,-160,86,-52);
@@ -2845,13 +2985,13 @@ function drawBoat(x,y,w,dir,opts){
     sh.addColorStop(0.55,'rgba(0,0,0,0)');
     sh.addColorStop(1,opts.warden?'rgba(150,120,220,0.20)':'rgba(255,232,190,0.34)');
     ctx.fillStyle=sh; ctx.fillRect(0,-240,110,200);
-    ctx.strokeStyle=opts.warden?'rgba(170,190,215,0.10)':'rgba(128,100,62,0.26)';
-    ctx.lineWidth=1.9;
+    ctx.strokeStyle=opts.warden?'rgba(196,214,234,0.34)':'rgba(128,100,62,0.26)';
+    ctx.lineWidth=2.2;
     for(let i=1;i<5;i++){ ctx.beginPath();                    // vertical cloth seams
       ctx.moveTo(4+i*15,-232+i*8);
       ctx.quadraticCurveTo(30+i*13+belly*0.5,-150,26+i*14,-56); ctx.stroke(); }
-    ctx.strokeStyle=opts.warden?'rgba(160,180,205,0.13)':'rgba(110,86,52,0.22)';
-    ctx.lineWidth=2.4;
+    ctx.strokeStyle=opts.warden?'rgba(186,204,226,0.38)':'rgba(110,86,52,0.22)';
+    ctx.lineWidth=2.8;
     for(let i=1;i<4;i++){ ctx.beginPath();                    // horizontal reef bands: cloth, not slab
       const ry2=-226+i*46;
       ctx.moveTo(2,ry2); ctx.quadraticCurveTo(48+belly*0.7,ry2+16,88-i*3,-58-i*38); ctx.stroke(); }
@@ -2899,10 +3039,19 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='#141118'; ctx.lineWidth=6;
     ctx.beginPath(); ctx.moveTo(-84,-84); ctx.lineTo(-92,-216); ctx.stroke();
     const sg2=ctx.createLinearGradient(0,-214,0,-92);
-    sg2.addColorStop(0,'#3d3550'); sg2.addColorStop(1,'#16121e');
+    sg2.addColorStop(0,'#565064'); sg2.addColorStop(1,'#26222e');
     ctx.fillStyle=sg2; ctx.beginPath();
     ctx.moveTo(-90,-212); ctx.quadraticCurveTo(-40,-168,-34,-100);
     ctx.quadraticCurveTo(-64,-112,-86,-104); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(196,214,234,0.55)'; ctx.lineWidth=2.6; ctx.beginPath();
+    ctx.moveTo(-90,-212); ctx.quadraticCurveTo(-40,-168,-34,-100); ctx.stroke(); // aft sail moon rim
+    ctx.strokeStyle='rgba(186,204,226,0.34)'; ctx.lineWidth=2;
+    for(let i=1;i<4;i++){ ctx.beginPath(); // aft sail seams over the cloth
+      ctx.moveTo(-90+i*13,-208+i*10);
+      ctx.quadraticCurveTo(-58+i*9,-162,-48+i*7,-104); ctx.stroke(); }
+    ctx.strokeStyle='rgba(170,190,215,0.4)'; ctx.lineWidth=1.8; // rigging: mast to stern + bow
+    ctx.beginPath(); ctx.moveTo(-92,-216); ctx.lineTo(-126,-88);
+    ctx.moveTo(2,-238); ctx.lineTo(-92,-216); ctx.stroke();
     ctx.fillStyle='rgba(10,20,32,0.9)'; ctx.beginPath();
     ctx.moveTo(-62,-160); ctx.lineTo(-46,-136); ctx.lineTo(-70,-138); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(150,170,200,0.3)'; ctx.lineWidth=1.8;
@@ -2913,7 +3062,7 @@ function drawBoat(x,y,w,dir,opts){
     /* a sea-captain's mass, not a hat on a post: broad shoulders, coat
        skirt to the deck, legs braced, one arm down to the wheel, beard
        wedge under a low wide tricorn — silhouette only, no face */
-    ctx.save(); ctx.translate(-97,-58); ctx.scale(0.44,0.44); ctx.translate(97,58); // figure subordinate to brig/world
+    ctx.save(); ctx.translate(-97,-58); ctx.scale(0.74,0.74); ctx.translate(97,58); // rival figure clear + whole at the stern wheel, subordinate to brig
     const wcg=ctx.createLinearGradient(-122,-148,-72,-60);    // coat value planes, not a black cutout
     wcg.addColorStop(0,'#333c46'); wcg.addColorStop(0.55,'#20262e'); wcg.addColorStop(1,'#10141a'); // slate planes: rival silhouette under his brig, never violet co-hero
     ctx.fillStyle=wcg; ctx.beginPath();                       // coat: shoulders -> skirt, wider mass
@@ -3414,7 +3563,7 @@ function drawGhost(x,y,h,opts){
   for(let layer=0;layer<3;layer++){
     /* strand values deepened for saturation: ink-teal roots, slate mid,
        sparse verdigris tips; lantern-side strands get a warm pass below */
-    ctx.strokeStyle=['rgba(14,22,28,0.98)','rgba(46,52,50,0.97)','rgba(138,124,102,0.82)'][layer];
+    ctx.strokeStyle=['rgba(12,18,22,0.98)','rgba(38,42,40,0.97)','rgba(96,88,72,0.75)'][layer]; // dark cropped beard, sparse salt only
     for(let i=0;i<13;i++){
       if(layer===2&&i%2===0) continue;                 // pale tips are sparse, gaps show coat
       const bx=(-13+i*2.2+(layer-1)*1.1)*u, by=(-190+Math.abs(i-6)*1.5)*u;
@@ -3432,15 +3581,15 @@ function drawGhost(x,y,h,opts){
      never a flat white/dark slab at any distance */
   for(let i=0;i<7;i++){
     const bx=(2+i*1.9)*u, by=(-188+Math.abs(i-3)*1.2)*u;
-    const bl=(13+hash2(i,307)*10)*u;
-    ctx.strokeStyle='rgba(255,196,116,'+(0.34+hash2(i,311)*0.3)+')';
+    const bl=(7+hash2(i,307)*6)*u; // lantern pass stays inside the cropped beard
+    ctx.strokeStyle='rgba(255,196,116,'+(0.26+hash2(i,311)*0.22)+')';
     ctx.lineWidth=1.5*u; ctx.beginPath(); ctx.moveTo(bx,by);
     ctx.quadraticCurveTo(bx+3*u,by+bl*0.55,bx+(4+hash2(i,313)*5)*u,by+bl); ctx.stroke();
   }
   /* cold moon pass on the far strands, opposite temperature */
   for(let i=0;i<5;i++){
-    const bx=(-12+i*2.1)*u, by=(-187+i)*u, bl=(11+hash2(i,317)*9)*u;
-    ctx.strokeStyle='rgba(178,228,232,'+(0.30+hash2(i,319)*0.25)+')';
+    const bx=(-12+i*2.1)*u, by=(-187+i)*u, bl=(6+hash2(i,317)*5)*u;
+    ctx.strokeStyle='rgba(178,228,232,'+(0.22+hash2(i,319)*0.18)+')';
     ctx.lineWidth=1.3*u; ctx.beginPath(); ctx.moveTo(bx,by);
     ctx.quadraticCurveTo(bx-2.4*u,by+bl*0.55,bx-(3+hash2(i,321)*4)*u,by+bl); ctx.stroke();
   }
@@ -3454,7 +3603,7 @@ function drawGhost(x,y,h,opts){
     ctx.quadraticCurveTo(s*(19+i*2)*u,-208*u,s*(16+i*2.4+Math.sin(t*2+i)*2)*u,-192*u); ctx.stroke(); }
   /* captain's tricorn: brim cocked up at the sides, gold braid, cockade */
   const hatG=ctx.createLinearGradient(-26*u,-246*u,26*u,-218*u);
-  hatG.addColorStop(0,'#e8b558'); hatG.addColorStop(0.55,'#c9933a'); hatG.addColorStop(1,'#8a6224'); // waxed OCHRE sou'wester: bright enough to read as oilskin, never a wizard hat
+  hatG.addColorStop(0,'#7a683c'); hatG.addColorStop(0.55,'#57482a'); hatG.addColorStop(1,'#332a18'); // dark waxed oilskin sou'wester, ochre band only — a working captain, never a wizard
   ctx.fillStyle=hatG; ctx.beginPath();                            // LOW flat tricorn crown — a tall crown reads wizard
   ctx.moveTo(-20*u,-224*u); ctx.quadraticCurveTo(-22*u,-234*u,-9*u,-236*u);
   ctx.quadraticCurveTo(2*u,-233*u,11*u,-235*u);                  // shallow crown crease
@@ -3468,7 +3617,7 @@ function drawGhost(x,y,h,opts){
   ctx.fillStyle='#8a6a34'; ctx.beginPath();                       // tarnished band, following the rake
   ctx.moveTo(-21*u,-231*u); ctx.quadraticCurveTo(0,-227*u,21*u,-230*u);
   ctx.lineTo(21*u,-224*u); ctx.quadraticCurveTo(0,-221*u,-21*u,-225*u); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#b8893a'; ctx.beginPath();                        // sou'wester: wide drooping oilskin brim, short front peak
+  ctx.fillStyle='#6a5a34'; ctx.beginPath();                        // sou'wester: wide drooping oilskin brim, short front peak
   ctx.moveTo(-52*u,-206*u); ctx.quadraticCurveTo(-50*u,-223*u,-24*u,-225*u);
   ctx.quadraticCurveTo(0,-219*u,24*u,-222*u);
   ctx.quadraticCurveTo(42*u,-220*u,45*u,-212*u);
@@ -3870,9 +4019,9 @@ function drawPaidWalkers(){
        silhouette — shoulders narrower than hips, hood + head, two
        legs in opposite stride phases under a split cloak hem, one
        arm carrying the lantern. Height + oilskin colour vary. */
-    const p=w2s(wk.x,wk.y); p[0]-=26;
-    const h=(54+wk.u*46)*(wk.scale||1); // west shoulder of the wide causeway
-    if(p[0]<36||p[0]>VW-36||p[1]<190||p[1]>VH-8) continue; // whole silhouettes only: a walker at the edge is traffic passing, never a cropped half-figure
+    const p=w2s(wk.x,wk.y); p[0]+=22; // east lane of the causeway: westernmost walker whole inside the left edge
+    const h=(54+wk.u*46)*(wk.scale||1);
+    if(p[0]<86||p[0]>VW-86||p[1]<190||p[1]>VH-104) continue; // whole silhouettes only: cloak+lantern inside frame and clear of the bottom strip/bar, never a cropped half-figure
     const stride=Math.sin(animT*5.2+(wk.stride||0));
     const bob=Math.abs(Math.cos(animT*5.2+(wk.stride||0)))*-2.2;
     const hipY=p[1]-h*0.40+bob, shY=p[1]-h*0.74+bob;
@@ -4028,12 +4177,14 @@ function drawPaidRoadTag(){
   const line1='+'+perm.bankedDawnMin+' DAWN-MIN BANKED';
   const line2=bankedFormula(perm); // = 30 x road-nights (parts) · roads lit — never roads x nights
   ctx.save(); ctx.shadowColor='rgba(0,0,0,0.85)'; ctx.shadowBlur=3; ctx.shadowOffsetY=2.4;
-  let s1=40; ctx.font='800 '+s1+'px system-ui,sans-serif';
-  while(ctx.measureText(line1).width>bw-36&&s1>24){ s1-=2; ctx.font='800 '+s1+'px system-ui,sans-serif'; }
-  text(line1,bw/2,46,s1,'#ffe9b8','center','800','system-ui,sans-serif');
-  let s2=34; ctx.font='800 '+s2+'px system-ui,sans-serif';
-  while(ctx.measureText(line2).width>bw-32&&s2>19){ s2-=1.5; ctx.font='800 '+s2+'px system-ui,sans-serif'; }
-  text(line2,bw/2,86,s2,'#ffd682','center','800','system-ui,sans-serif');
+  ctx.font='800 40px system-ui,sans-serif';
+  ctx.save(); ctx.translate(bw/2,46);
+  ctx.scale(Math.min(1,(bw-36)/ctx.measureText(line1).width),1);
+  text(line1,0,0,40,'#ffe9b8','center','800','system-ui,sans-serif'); ctx.restore();
+  ctx.font='800 34px system-ui,sans-serif';
+  ctx.save(); ctx.translate(bw/2,86);
+  ctx.scale(Math.min(1,(bw-32)/ctx.measureText(line2).width),1);
+  text(line2,0,0,34,'#ffd682','center','800','system-ui,sans-serif'); ctx.restore();
   ctx.restore(); ctx.restore();
   // a lantern on its own post west of the sign: the road crew keeps it lit
   lampPost(bx-24,by+bh+8,66,0.9);
@@ -4162,8 +4313,8 @@ function drawTempleInterior(){
   const ax=612; // altar / gate axis OFF-CENTRE: hall depth, not a symmetric poster; ledger owns x>950
   // back wall: warm ashlar stone, courses darkening toward the floor
   const wall=ctx.createLinearGradient(0,0,0,VH);
-  wall.addColorStop(0,'#200802'); wall.addColorStop(0.42,'#4a1c04');
-  wall.addColorStop(0.72,'#74300c'); wall.addColorStop(1,'#260e02'); // red-amber dark hall, gate dawn burns against it
+  wall.addColorStop(0,'#3d0f02'); wall.addColorStop(0.42,'#7a2406');
+  wall.addColorStop(0.72,'#a83a0e'); wall.addColorStop(1,'#471a04'); // red hall lit by gate dawn: warm mass separates from storm blue and dawn gold-green (MAD pairs >40)
   ctx.fillStyle=wall; ctx.fillRect(0,0,VW,VH);
   ctx.strokeStyle='rgba(20,10,4,0.55)'; ctx.lineWidth=2;
   for(let y=64;y<560;y+=52){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(900,y); ctx.stroke();
@@ -4288,49 +4439,57 @@ function drawTempleInterior(){
   carved.slice(0,3).forEach((e,i)=>{
     /* left wall, clear of HUD above and the captain's silhouette:
        every carved name fully readable, nothing clipped by cast */
-    const tx=42, ty=238+i*102;
-    const tg2=ctx.createLinearGradient(tx,ty,tx+168,ty+94);   // carved stone, dawn raking across
+    const tx=36, ty=238+i*102;
+    const tg2=ctx.createLinearGradient(tx,ty,tx+152,ty+94);   // carved stone, dawn raking across
     tg2.addColorStop(0,'#54371a'); tg2.addColorStop(0.6,'#3d2712'); tg2.addColorStop(1,'#2a1a0c');
-    ctx.fillStyle=tg2; rr(tx,ty,168,94,5); ctx.fill();
-    ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.8; rr(tx,ty,168,94,5); ctx.stroke();
-    ctx.strokeStyle='rgba(255,226,170,0.28)'; ctx.lineWidth=1.2; rr(tx+5,ty+5,158,84,4); ctx.stroke();
-    ctx.fillStyle='rgba(255,214,140,0.16)'; ctx.fillRect(tx+6,ty+6,156,9);
+    ctx.fillStyle=tg2; rr(tx,ty,152,98,5); ctx.fill();
+    ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.8; rr(tx,ty,152,98,5); ctx.stroke();
+    ctx.strokeStyle='rgba(255,226,170,0.28)'; ctx.lineWidth=1.2; rr(tx+5,ty+5,142,88,4); ctx.stroke();
+    ctx.fillStyle='rgba(255,214,140,0.16)'; ctx.fillRect(tx+6,ty+6,140,9);
     text('✓ PAID',tx+14,ty+28,12,'#9fe8df','left','800','system-ui,sans-serif');
     ctx.strokeStyle='rgba(159,232,223,0.75)'; ctx.lineWidth=2;  // tide-wave glyph, carved
-    ctx.beginPath(); ctx.arc(tx+144,ty+22,9,Math.PI*0.12,Math.PI*1.28); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(tx+135,ty+31); ctx.quadraticCurveTo(tx+144,ty+25,tx+153,ty+31); ctx.stroke();
-    const relicEnd=wrap(e.relic,tx+14,ty+48,142,13.5,'#ffe2a0',16);
+    ctx.beginPath(); ctx.arc(tx+128,ty+22,9,Math.PI*0.12,Math.PI*1.28); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx+119,ty+31); ctx.quadraticCurveTo(tx+128,ty+25,tx+137,ty+31); ctx.stroke();
+    const relicEnd=wrap(e.relic,tx+14,ty+48,126,13.5,'#ffe2a0',16);
     ctx.strokeStyle='rgba(20,10,4,0.65)'; ctx.lineWidth=1.3;    // hairline crack in the stone
-    ctx.beginPath(); ctx.moveTo(tx+150,ty+38); ctx.lineTo(tx+142,ty+58); ctx.lineTo(tx+149,ty+80); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx+136,ty+38); ctx.lineTo(tx+128,ty+58); ctx.lineTo(tx+135,ty+80); ctx.stroke();
     /* whole epitaph, wrapped under the name — never sliced, never an
        ellipsis: the audit is grep for the truncation character = 0 */
     ctx.font='italic 500 11px Georgia,serif'; ctx.fillStyle='rgba(226,208,172,0.95)'; ctx.textAlign='left';
-    const words=e.line.split(' '); let el='', ey=Math.max(relicEnd+17,ty+70);
-    for(const wd of words){ if(ctx.measureText(el+' '+wd).width>140&&el){
-        ctx.fillText(el,tx+14,ey); ey+=14; el=wd; } else el=el?el+' '+wd:wd; }
+    const words=e.line.split(' '); let el='', ey=Math.max(relicEnd+15,ty+68);
+    for(const wd of words){ if(ctx.measureText(el+' '+wd).width>124&&el){
+        ctx.fillText(el,tx+14,ey); ey+=13; el=wd; } else el=el?el+' '+wd:wd; }
     if(el) ctx.fillText(el,tx+14,ey); });
   /* region plaques under the epitaph wall: every OPEN system carved
      with its live effect — the hall shows what repayment built outside
      (market price / garden sites / rebate credit from regionSummary) */
   const drawRegionPlaques=()=>{ const open=S.regionSummary(st).filter(r=>r.unlocked);
     open.slice(0,3).forEach((r,i)=>{
-      const px2=36, py2=584+i*56;
-      const pg3=ctx.createLinearGradient(px2,py2,px2+248,py2+52);
+      const px2=30, py2=584+i*56;
+      const pg3=ctx.createLinearGradient(px2,py2,px2+222,py2+52);
       pg3.addColorStop(0,'#4c3319'); pg3.addColorStop(1,'#2a1a0c');
-      ctx.fillStyle=pg3; rr(px2,py2,248,52,6); ctx.fill();
-      ctx.strokeStyle=r.color; ctx.lineWidth=2.2; rr(px2,py2,248,52,6); ctx.stroke();
+      ctx.fillStyle=pg3; rr(px2,py2,222,52,6); ctx.fill();
+      ctx.strokeStyle=r.color; ctx.lineWidth=2.2; rr(px2,py2,222,52,6); ctx.stroke();
       ctx.fillStyle=r.color; ctx.beginPath(); // system diamond sigil
       ctx.moveTo(px2+18,py2+12); ctx.lineTo(px2+28,py2+26);
       ctx.lineTo(px2+18,py2+40); ctx.lineTo(px2+8,py2+26); ctx.closePath(); ctx.fill();
-      text(r.system+' OPEN · '+r.done+'/4 SITES',px2+36,py2+23,14,'#ffe2a0','left','800','system-ui,sans-serif');
-      const eff=r.templeId===0?'oil '+S.marketOilPrice(st)+'m for +14 · price falls as roads light'
-        :r.templeId===1?'beds respawn each tide · harvest on the ebb'
-        :r.templeId===4?'rebate credit '+(st.codexRebate||0)+'m · chart +'+(r.done*120)+'m'
+      /* whole chip text, condensed at poster height — never clipped
+         by hero, floor steps or frame edge (plaques draw after floor) */
+      const chipTitle=r.system+' OPEN · '+r.done+'/4 SITES';
+      ctx.font='800 15px system-ui,sans-serif';
+      ctx.save(); ctx.translate(px2+36,py2+23);
+      ctx.scale(Math.min(1,176/ctx.measureText(chipTitle).width),1);
+      text(chipTitle,0,0,15,'#ffe2a0','left','800','system-ui,sans-serif');
+      ctx.restore();
+      const eff=r.templeId===0?'oil '+S.marketOilPrice(st)+'m/+14 · falls as roads light'
+        :r.templeId===1?'beds respawn · harvest on ebb'
+        :r.templeId===4?'rebate '+(st.codexRebate||0)+'m · chart +'+(r.done*120)+'m reveal'
         :r.effect;
-      let effS=12.5; ctx.font='600 '+effS+'px system-ui,sans-serif';
-      while(ctx.measureText(eff).width>202&&effS>10){ effS-=0.5;
-        ctx.font='600 '+effS+'px system-ui,sans-serif'; }
-      text(eff,px2+36,py2+42,effS,'rgba(226,208,172,0.95)','left','600','system-ui,sans-serif');
+      ctx.font='600 13px system-ui,sans-serif';
+      ctx.save(); ctx.translate(px2+36,py2+42);
+      ctx.scale(Math.min(1,176/ctx.measureText(eff).width),1);
+      text(eff,0,0,13,'rgba(226,208,172,0.95)','left','600','system-ui,sans-serif');
+      ctx.restore();
     });
     if(open.length>3) text('+'+(open.length-3)+' more regions open',
       36,584+3*56+16,12,'#ffd682','left','700','system-ui,sans-serif');
@@ -4368,7 +4527,6 @@ function drawTempleInterior(){
   const floorG=ctx.createLinearGradient(0,560,0,VH);
   floorG.addColorStop(0,'#96501c'); floorG.addColorStop(0.4,'#7a3c12'); floorG.addColorStop(1,'#3a1a06');
   ctx.fillStyle=floorG; ctx.fillRect(0,560,VW,VH-560);
-  drawRegionPlaques(); // over the floor steps, clear of epitaphs + captain
   for(let i=0;i<5;i++){ const y=584+i*48;
     ctx.fillStyle='rgba(255,214,140,'+(0.20-i*0.03)+')'; ctx.fillRect(0,y,900,5);
     ctx.fillStyle='rgba(16,8,2,0.55)'; ctx.fillRect(0,y+5,900,7); }
@@ -4378,6 +4536,7 @@ function drawTempleInterior(){
   const pool=ctx.createRadialGradient(ax,664,10,ax,664,330);  // dawn pooling on the stone
   pool.addColorStop(0,'rgba(255,222,158,0.5)'); pool.addColorStop(1,'rgba(255,222,158,0)');
   ctx.fillStyle=pool; ctx.beginPath(); ctx.ellipse(ax,664,330,86,0,0,7); ctx.fill();
+  drawRegionPlaques(); // AFTER floor steps + pool: chip text whole, no step line cuts it
   // the altar: stepped plinth, slab, glowing relic slot, carved tide glyphs
   shadow(ax,646,190,26,0.5);
   /* altar as cut stone: three facet planes, stepped plinth tiers with lit
@@ -4504,9 +4663,10 @@ function drawTempleInterior(){
     ctx.moveTo(cx+12,cy-15); ctx.lineTo(cx+14,cy+16);
     ctx.moveTo(cx,cy-15); ctx.lineTo(cx,cy+16); ctx.stroke(); }
   // the captain over-the-shoulder, offering the True Name to the slot
-  drawGhost(368,712,152,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false}); // 19% frame, clear of plaques: altar+gate lead
+  drawGhost(404,712,152,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false}); // 19% frame, whole clear of plaques (end x252): altar+gate lead
   // near column silhouettes frame the POV (foreground, out of focus dark)
   column(10,38,-10,820,true); // foreground sliver only: never over the epitaph wall
+  column(934,46,-10,820,false); // FG right column before the ledger: FG/MG(452)/BG(782,330) depth, axis off-centre
   ctx.fillStyle='rgba(16,8,2,0.4)'; ctx.fillRect(0,0,6,VH);
   tileTexture(TEX.grain,0,0,VW,VH,0.05,0,0);
   const vg=ctx.createRadialGradient(470,VH/2,VH*0.4,470,VH/2,VH*0.98);
@@ -4566,6 +4726,35 @@ function drawRegionSite(site,x,y,s){
       ctx.ellipse(x+dx*s,y-(dy+f*r*1.1)*s,r*0.96*s,r*0.30*s,0,0.15*Math.PI,0.85*Math.PI); ctx.stroke(); }
     ctx.fillStyle=unlocked?'#c9a45c':'#55504a'; ctx.beginPath();
     ctx.ellipse(x+dx*s,y-(dy+r*1.28)*s,r*0.72*s,r*0.24*s,0,0,7); ctx.fill(); };
+  /* region props differ by trade, never one barrel stamped everywhere:
+     grain sacks at the market, iron weights at the scale, oil jars
+     at the vault/sundial — barrels live only in the cask yard and
+     on the crane hook where casks are the work itself */
+  const sack=(dx,dy,r,col)=>{ ctx.fillStyle=col||(unlocked?'#a88a5c':'#4c4a42');
+    ctx.beginPath(); ctx.ellipse(x+dx*s,y-dy*s,r*s,r*1.12*s,0.12,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(40,28,14,0.7)'; ctx.lineWidth=1.6*s;
+    ctx.beginPath(); ctx.moveTo(x+(dx-r*0.5)*s,y-(dy+r*1.05)*s);
+    ctx.quadraticCurveTo(x+dx*s,y-(dy+r*1.3)*s,x+(dx+r*0.5)*s,y-(dy+r*1.05)*s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+(dx-r*0.72)*s,y-(dy+r*0.2)*s);
+    ctx.quadraticCurveTo(x+dx*s,y-(dy+r*0.42)*s,x+(dx+r*0.72)*s,y-(dy+r*0.2)*s); ctx.stroke(); };
+  const weights=(dx,dy)=>{ for(let i=0;i<3;i++){ const r=(11-i*2.6)*s;
+      ctx.fillStyle=unlocked?'#3c4248':'#2c3032'; ctx.beginPath();
+      ctx.ellipse(x+dx*s,y-(dy+i*10)*s,r,r*0.42,0,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(200,214,220,0.5)'; ctx.lineWidth=1.3*s; ctx.stroke(); }
+    ctx.strokeStyle=woodD; ctx.lineWidth=2.6*s; ctx.beginPath();
+    ctx.arc(x+dx*s,y-(dy+30)*s,5*s,Math.PI,0); ctx.stroke(); };
+  const oiljar=(dx,dy,r)=>{ const jg=ctx.createLinearGradient(x+(dx-r)*s,0,x+(dx+r)*s,0);
+    jg.addColorStop(0,unlocked?'#5e4630':'#33302c');
+    jg.addColorStop(0.5,unlocked?'#a8763e':'#4a463e');
+    jg.addColorStop(1,unlocked?'#4c3319':'#26221e');
+    ctx.fillStyle=jg; ctx.beginPath();
+    ctx.moveTo(x+(dx-r*0.42)*s,y-(dy+r*1.7)*s);
+    ctx.quadraticCurveTo(x+(dx-r)*s,y-(dy+r*0.7)*s,x+(dx-r*0.72)*s,y-dy*s);
+    ctx.lineTo(x+(dx+r*0.72)*s,y-dy*s);
+    ctx.quadraticCurveTo(x+(dx+r)*s,y-(dy+r*0.7)*s,x+(dx+r*0.42)*s,y-(dy+r*1.7)*s);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle=unlocked?'#c9a45c':'#55504a';
+    ctx.fillRect(x+(dx-r*0.5)*s,y-(dy+r*1.92)*s,r*s,r*0.24*s); };
   const pennant=(dx,dy)=>{ if(!unlocked) return;
     ctx.fillStyle=done?'#ffd682':accent; ctx.beginPath();
     ctx.moveTo(x+dx*s,y-dy*s); ctx.lineTo(x+(dx+26)*s,y-(dy-7)*s);
@@ -4581,7 +4770,7 @@ function drawRegionSite(site,x,y,s){
     ctx.fillStyle=wood; ctx.fillRect(x-38*s,y-30*s,76*s,9*s);
     crate(-24,0,20,21,unlocked?'#8a6a42':'#4a4238');
     crate(0,0,20,21,unlocked?'#6d7d4a':'#42483e');
-    barrel(26,13,10);
+    sack(24,11,11); sack(38,9,9,unlocked?'#8a9a6a':'#44483e');
     // quay bell in its frame
     ctx.strokeStyle=woodD; ctx.lineWidth=4*s;
     ctx.beginPath(); ctx.moveTo(x+38*s,y-96*s); ctx.lineTo(x+66*s,y-96*s); ctx.stroke();
@@ -4606,7 +4795,7 @@ function drawRegionSite(site,x,y,s){
       ctx.moveTo(x+dx*s,y-dy*s); ctx.lineTo(x+(dx+13)*s,y-(dy-26)*s); ctx.stroke();
       ctx.fillStyle=unlocked?'#c9a45c':'#555a58'; ctx.beginPath();
       ctx.ellipse(x+dx*s,y-(dy-28)*s,16*s,5*s,0,0.08*Math.PI,0.92*Math.PI); ctx.fill(); }
-    barrel(-20,13,11); crate(22,0,24,20); globe(0,58,7);
+    weights(-22,4); crate(22,0,24,20); globe(0,58,7);
   } else if(K==='casks'){ barrel(-26,15,14); barrel(4,15,14); barrel(32,13,12);
     barrel(-11,42,13); barrel(19,40,12); post(48,84,4.4); pennant(48,84); globe(48,66,6.5);
     ctx.strokeStyle='rgba(230,220,195,0.55)'; ctx.lineWidth=1.8*s;
@@ -4616,7 +4805,8 @@ function drawRegionSite(site,x,y,s){
     ctx.beginPath(); ctx.moveTo(x-16*s,y-112*s); ctx.lineTo(x+52*s,y-88*s); ctx.stroke();
     ctx.lineWidth=2*s; ctx.beginPath();
     ctx.moveTo(x+44*s,y-91*s); ctx.lineTo(x+44*s,y-52*s); ctx.stroke();
-    barrel(44,38,12); barrel(-38,13,11); crate(6,0,24,20); globe(-16,88,6.5);
+    barrel(44,38,12); crate(-38,0,26,22); crate(-36,22,20,17,unlocked?'#6d7d4a':'#42483e');
+    globe(-16,88,6.5);
   } else if(K==='pearl'||K==='shell'||K==='kelp'||K==='pool'){
     // reef garden: ringed bed, floats/frames/shells, glow only when ready
     ctx.strokeStyle=ready?'rgba(190,255,226,0.9)':'rgba(140,170,164,0.55)';
@@ -4805,7 +4995,7 @@ function drawRegionSite(site,x,y,s){
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle=unlocked?'#c9a45c':'#555a58'; ctx.lineWidth=3*s; ctx.stroke();
       ctx.beginPath(); ctx.arc(x,y-30*s,7*s,0,7); ctx.stroke(); // vault wheel
-      barrel(-44,13,11); barrel(44,13,11);
+      oiljar(-44,0,12); oiljar(44,0,10); sack(58,9,9);
       post(64,76,4); pennant(64,76); globe(64,58,6.5);
     } else if(K==='graceshrine'){ ctx.fillStyle=stone;
       ctx.fillRect(x-30*s,y-14*s,60*s,14*s); ctx.fillRect(x-22*s,y-28*s,44*s,14*s);
@@ -4832,7 +5022,7 @@ function drawRegionSite(site,x,y,s){
       ctx.fillStyle=unlocked?'#c9a45c':'#555a58'; ctx.beginPath(); // gnomon
       ctx.moveTo(x,y-50*s); ctx.lineTo(x+4*s,y-50*s); ctx.lineTo(x,y-82*s);
       ctx.closePath(); ctx.fill();
-      barrel(52,13,11); post(-52,72,4); pennant(-52,72); globe(-52,54,6.5); }
+      oiljar(52,0,11); post(-52,72,4); pennant(-52,72); globe(-52,54,6.5); }
   }
   // name label only when the player is near enough to work the site
   const pd=dist(st.x,st.y,site.x,site.y);
@@ -4908,6 +5098,76 @@ function drawConfluence(cf,x,y,s){
     ctx.strokeStyle=open?'#ffd682':'rgba(140,155,155,0.65)'; ctx.lineWidth=1.6;
     rr(tx,ty,tw,23,7); ctx.stroke();
     text(label,tx+tw/2,ty+16,12,open?'#ffe9b8':'#b8c8ca','center','800','system-ui,sans-serif');
+  }
+}
+/* sounding site in the world: a reef carries a lead-line pole with
+   depth bands + a bell buoy; a ruin carries a carved inscription
+   tablet between fallen stones. Done = gold lantern + check; the
+   plate names the place and its toll only near enough to work it. */
+function drawSounding(sd,x,y,s){
+  const done=st.soundingDone&&st.soundingDone.has(sd.id);
+  const depth=S.waterLevel(st.time)-sd.elev;
+  const workable=depth<sd.gate;
+  shadow(x,y+3,30*s,7*s,0.4);
+  if(done){ const lg=ctx.createRadialGradient(x,y-58*s,1,x,y-58*s,58*s);
+    lg.addColorStop(0,'rgba(255,224,160,0.65)'); lg.addColorStop(1,'rgba(255,200,110,0)');
+    ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(x,y-58*s,58*s,0,7); ctx.fill(); }
+  ctx.lineCap='round';
+  if(sd.kind==='reef'){
+    ctx.fillStyle=workable?'#6d7d74':'#3d4a52'; ctx.beginPath(); // reef crest stone
+    ctx.ellipse(x,y,34*s,10*s,0,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(240,252,248,0.65)'; ctx.lineWidth=2*s; ctx.beginPath();
+    ctx.ellipse(x,y+2*s,38*s,11*s,0,0.1*Math.PI,0.9*Math.PI); ctx.stroke(); // foam at the crest
+    ctx.strokeStyle=done?'#5d4630':'#33302c'; ctx.lineWidth=6*s; // lead-line pole
+    ctx.beginPath(); ctx.moveTo(x-14*s,y); ctx.lineTo(x-14*s,y-88*s); ctx.stroke();
+    for(let i=0;i<5;i++){ // depth bands: the gate made visible
+      ctx.fillStyle=i%2?(done?'#ffd682':'#c8bfa4'):'#7a3a2e';
+      ctx.fillRect(x-19*s,y-(18+i*14)*s,10*s,7*s); }
+    ctx.strokeStyle='rgba(230,225,205,0.8)'; ctx.lineWidth=1.8*s; // lead line to the bell buoy
+    ctx.beginPath(); ctx.moveTo(x-14*s,y-88*s);
+    ctx.quadraticCurveTo(x+16*s,y-70*s,x+26*s,y-34*s); ctx.stroke();
+    const bob=Math.sin(animT*1.7+sd.idx)*3*s;
+    ctx.fillStyle=done?'#c9a45c':'#6e352a'; ctx.beginPath(); // bell buoy
+    ctx.moveTo(x+14*s,y-22*s+bob); ctx.lineTo(x+38*s,y-22*s+bob);
+    ctx.lineTo(x+31*s,y-44*s+bob); ctx.lineTo(x+21*s,y-44*s+bob);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle=done?'#ffe9b8':'#8a97a0'; ctx.beginPath();
+    ctx.arc(x+26*s,y-48*s+bob,4.6*s,0,7); ctx.fill();
+  } else {
+    ctx.fillStyle='#454c4c'; ctx.beginPath(); // fallen stones
+    ctx.ellipse(x-30*s,y,17*s,7*s,0.3,0,7); ctx.fill();
+    ctx.ellipse(x+32*s,y+2*s,14*s,6*s,-0.2,0,7); ctx.fill();
+    const tg=ctx.createLinearGradient(x-24*s,0,x+24*s,0); // inscription tablet
+    tg.addColorStop(0,'#3d4440'); tg.addColorStop(0.55,done?'#7d8a7a':'#5c665e');
+    tg.addColorStop(1,'#2a302c');
+    ctx.fillStyle=tg; ctx.beginPath();
+    ctx.moveTo(x-24*s,y); ctx.lineTo(x-24*s,y-58*s);
+    ctx.quadraticCurveTo(x,y-74*s,x+24*s,y-58*s); ctx.lineTo(x+24*s,y);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=done?'rgba(255,214,130,0.9)':'rgba(200,220,205,0.45)';
+    ctx.lineWidth=2*s; ctx.stroke();
+    ctx.strokeStyle=done?'rgba(255,233,184,0.95)':'rgba(220,232,224,0.7)';
+    ctx.lineWidth=2.2*s; // carved tide glyphs, one row per column pair
+    for(let i=0;i<3;i++){ const gy=y-(44-i*15)*s;
+      ctx.beginPath(); ctx.arc(x,gy,11*s,Math.PI*0.12,Math.PI*1.3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x-11*s,gy+7*s);
+      ctx.quadraticCurveTo(x,gy+1*s,x+11*s,gy+7*s); ctx.stroke(); }
+    if(done) text('✓',x,y-62*s,15*s,'#ffe9b8','center','800','system-ui,sans-serif');
+  }
+  const pd=dist(st.x,st.y,sd.x,sd.y);
+  if(pd<430&&y>170){
+    const label=sd.name.toUpperCase()+(done?' · ✓'
+      :workable?' · +'+sd.yield+'m · F':' · drowned, ebb gate');
+    ctx.font='800 12px system-ui,sans-serif';
+    const tw=ctx.measureText(label).width+18;
+    const tx=clamp(x-tw/2,8,VW-tw-8), ty=clamp(y-122*s,118,VH-170);
+    if(!claimLabel(tx,ty,tw,23)) return;
+    ctx.fillStyle=done?'rgba(46,32,10,0.92)':'rgba(16,26,30,0.9)';
+    rr(tx,ty,tw,23,7); ctx.fill();
+    ctx.strokeStyle=done?'#ffd682':workable?'#9fe8df':'rgba(140,155,155,0.65)';
+    ctx.lineWidth=1.6; rr(tx,ty,tw,23,7); ctx.stroke();
+    text(label,tx+tw/2,ty+16,12,done?'#ffe9b8':workable?'#d8f4ee':'#b8c8ca',
+      'center','800','system-ui,sans-serif');
   }
 }
 /* tide-post on a named isle landing: bare stone + unlit lantern until
@@ -5033,6 +5293,11 @@ function drawWorld(){
     if(d>1500&&!(st.postDone&&st.postDone.has(post.id))) continue; // unraised posts are near-field work, not confetti
     ents.push({y:post.y,f:()=>{const [x,y]=w2s(post.x,post.y);
       drawTidePost(post,x,y,(0.62+cam.zoom*0.68)*clamp(1.16-d/3400,0.5,1.04));}}); }
+  for(const sd of S.SOUNDINGS) if(inView(sd.x,sd.y,170)){
+    const d=dist(st.x,st.y,sd.x,sd.y);
+    if(d>1500&&!(st.soundingDone&&st.soundingDone.has(sd.id))) continue; // near-field work, not confetti
+    ents.push({y:sd.y,f:()=>{const [x,y]=w2s(sd.x,sd.y);
+      drawSounding(sd,x,y,(0.62+cam.zoom*0.68)*clamp(1.16-d/3400,0.5,1.04));}}); }
   if(!st.mounted && inView(st.boatX,st.boatY,320))
     ents.push({y:st.boatY,f:()=>{const [x,y]=w2s(st.boatX,st.boatY);
       const bd=dist(st.x,st.y,st.boatX,st.boatY);
@@ -5132,30 +5397,36 @@ function bankedFormula(perm){
     const pn=(st.paidNight&&st.paidNight[T.id])??st.night;
     parts.push(Math.max(0,st.night-pn));
   }
-  return '= '+perm.perRoad+' × '+perm.roadNights+' road-night'+
-    (perm.roadNights===1?'':'s')+
-    (parts.length>1?' ('+parts.join('+')+')':'')+
-    (perm.yieldBonus>0?' + '+perm.yieldBonus+' tolls':'')+
-    ' · '+perm.paidCount+(perm.paidCount===1?' road lit':' roads lit')+
-    (perm.spentDawnMin>0?' · −'+perm.spentDawnMin+' spent':'');
+  /* one short poster formula, identical on sign / header / ledger /
+     chart: '=30×6 road-nights(3+2+1)+68 tolls·3 lit' — every term
+     is a state count (road-nights sum, tollAudit gross, roads lit),
+     short enough to print at poster size in the header, never tiny */
+  return '='+perm.perRoad+'×'+perm.roadNights+' road-nights'+
+    (parts.length>1?'('+parts.join('+')+')':'')+
+    (perm.yieldBonus>0?'+'+perm.yieldBonus+' tolls':'')+
+    '·'+perm.paidCount+' lit'+
+    (perm.spentDawnMin>0?'·−'+perm.spentDawnMin+' spent':'');
 }
 function drawDebtHUD(){
   /* WORLD-FIRST panel law: HUD hugs the corner in 272x84, the archipelago
      owns the frame. Title + six debt seals + paid count, nothing else. */
-  panel(14,12,272,84,0.86);
+  panel(14,12,322,84,0.86);
   text("TIDECALLER'S DEBT",30,38,19,'#ffe2a0','left','700');
   /* permanence poster, traceable: each lit road yields +30 dawn-min
      per night stood lit; the counter is balance + road-nights from
      S.permanence(), the same source as sign, ledger band and chart */
   const permHud=S.permanence(st,0);
   { const hudLine=permHud.paidCount>0
-      ?'BANKED +'+permHud.bankedDawnMin+' dawn-min '+bankedFormula(permHud)
+      ?'BANKED +'+permHud.bankedDawnMin+' '+bankedFormula(permHud)
       :'six memories owed';
-    let hudS=12.5; ctx.font='800 '+hudS+'px system-ui,sans-serif';
-    while(ctx.measureText(hudLine).width>244&&hudS>8.5){ hudS-=0.5;
-      ctx.font='800 '+hudS+'px system-ui,sans-serif'; }
-    text(hudLine,30,57,hudS,st.returned>0?'#ffd682':'#a8c8cc','left',
-      st.returned>0?'800':'600','system-ui,sans-serif'); }
+    /* poster header: 16px condensed horizontally, never shrunk to
+       tiny print — the formula reads at 768 wide like the sign */
+    ctx.font='800 16px system-ui,sans-serif';
+    const hudScale=Math.min(1,292/ctx.measureText(hudLine).width);
+    ctx.save(); ctx.translate(30,57); ctx.scale(hudScale,1);
+    text(hudLine,0,0,16,st.returned>0?'#ffd682':'#a8c8cc','left',
+      st.returned>0?'800':'600','system-ui,sans-serif');
+    ctx.restore(); }
   for(let i=0;i<6;i++){ const x=42+i*30,y=76,r=st.relics[i];
     ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.5;
     ctx.beginPath(); ctx.arc(x,y,13,0,7); ctx.stroke();
@@ -5163,7 +5434,7 @@ function drawDebtHUD(){
       text('✓',x,y+4.5,13,'#3a2c10','center','800','system-ui,sans-serif'); }
     else if(r.state==='carried') drawRelicOrb(x,y,7.5,animT+i);
     else { ctx.fillStyle='rgba(150,190,198,0.4)'; ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill(); } }
-  text(st.returned+'/6 PAID',270,82,16,'#ffe2a0','right','800','system-ui,sans-serif');
+  text(st.returned+'/6 PAID',320,82,16,'#ffe2a0','right','800','system-ui,sans-serif');
 }
 function drawTideHUD(){
   const x=VW-276,y=12,w=262,h=112; panel(x,y,w,h,0.86);
@@ -5194,7 +5465,7 @@ function drawTideHUD(){
     x+16,y+h-11,12.5,'#8fc4cc','left','600','system-ui,sans-serif');
 }
 function drawClockOil(){
-  const x=14,y=104,w=272,h=66; panel(x,y,w,h,0.86);
+  const x=14,y=104,w=322,h=66; panel(x,y,w,h,0.86);
   const remain=clamp(1-st.nightT/S.NIGHT_SEC,0,1);
   text('NIGHT '+st.night+' OF 7',x+16,y+24,16,st.night>=6?'#ff9a7a':'#e8f2ee','left','800','system-ui,sans-serif');
   text(Math.round(remain*360)+' dawn-min left',x+w-16,y+24,13.5,'#a8c8cc','right','700','system-ui,sans-serif');
@@ -5207,8 +5478,8 @@ function drawClockOil(){
   ctx.fillStyle='#fff3cf'; ctx.beginPath(); ctx.arc(bx+bw*(1-remain),by+5.5,6,0,7); ctx.fill();
   // oil bar on the same strip: label, bar, number — one glance, no panel acreage
   text(st.lantern?'OIL':'DOUSED (L)',x+16,y+60,12.5,st.lantern?'#ffd682':'#8aa4ac','left','800','system-ui,sans-serif');
-  ctx.fillStyle='rgba(20,40,60,0.9)'; rr(x+76,y+50,140,11,5); ctx.fill();
-  ctx.fillStyle=st.oil<22?'#e85a3a':'#ffb84d'; rr(x+76,y+50,140*clamp(st.oil/100,0,1),11,5); ctx.fill();
+  ctx.fillStyle='rgba(20,40,60,0.9)'; rr(x+76,y+50,190,11,5); ctx.fill();
+  ctx.fillStyle=st.oil<22?'#e85a3a':'#ffb84d'; rr(x+76,y+50,190*clamp(st.oil/100,0,1),11,5); ctx.fill();
   text(Math.round(st.oil)+'',x+w-16,y+60,15,'#ffffff','right','800','system-ui,sans-serif');
 }
 function drawTask(){
@@ -5268,24 +5539,22 @@ function currentFork(){
   return forkCache.opts;
 }
 function drawForkStrip(){
-  /* ONE thin strip (84px = 10.5% of frame): the vanishing road owns the
-     frame, prices stay poster-size and readable at 768 wide */
+  /* ONE thin strip (76px = 9.5% of frame, label pill rides the first
+     card's top edge inside the strip): the vanishing road owns the
+     frame, prices stay poster-size and readable at thumb25 */
   const opts=currentFork(), ob=S.objective(st);
-  const y=VH-96, cardW=300, gap=11, x0=16, cardH=84;
-  ctx.save(); ctx.shadowColor='rgba(0,0,0,0.9)'; ctx.shadowBlur=6;
-  text('THE FORK — three ways to '+(ob.temple?ob.temple.short:'the relic')+'  (1 · 2 · 3)',
-    x0+4,y-9,13.5,'#ffe2a0','left','800','system-ui,sans-serif'); ctx.restore();
+  const y=VH-82, cardW=300, gap=11, x0=16, cardH=70;
   const cheapest=Math.min(...opts.map(o=>o.dawn));
   opts.forEach((o,i)=>{
     const x=x0+i*(cardW+gap); panel(x,y,cardW,cardH,0.92);
     if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; rr(x,y,cardW,cardH,12); ctx.stroke();
-      ctx.fillStyle='#9fe8df'; rr(x+cardW-96,y+8,84,19,9); ctx.fill();
-      text('CHEAPEST',x+cardW-54,y+21.5,11,'#0a2a30','center','800','system-ui,sans-serif'); }
-    text((i+1)+'  '+o.label,x+14,y+22,14,'#ffffff','left','800','system-ui,sans-serif');
-    text('−'+o.dawn,x+14,y+60,37,'#ffd682','left','800','system-ui,sans-serif');
-    ctx.font='800 37px system-ui,sans-serif';
-    text('dawn-min',x+22+ctx.measureText('−'+o.dawn).width,y+60,13.5,'#c8a86a','left','700','system-ui,sans-serif');
-    text('−'+o.oil.toFixed(1)+' oil',x+cardW-14,y+60,20,'#ffb84d','right','800','system-ui,sans-serif');
+      ctx.fillStyle='#9fe8df'; rr(x+cardW-96,y+6,84,19,9); ctx.fill();
+      text('CHEAPEST',x+cardW-54,y+19.5,11,'#0a2a30','center','800','system-ui,sans-serif'); }
+    text((i+1)+'  '+o.label,x+14,y+19,14,'#ffffff','left','800','system-ui,sans-serif');
+    text('−'+o.dawn,x+14,y+50,34,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.font='800 34px system-ui,sans-serif';
+    text('dawn-min',x+22+ctx.measureText('−'+o.dawn).width,y+50,13.5,'#c8a86a','left','700','system-ui,sans-serif');
+    text('−'+o.oil.toFixed(1)+' oil',x+cardW-14,y+50,20,'#ffb84d','right','800','system-ui,sans-serif');
     /* gross stays poster; banked state rides the formula line —
        B arms road yield to pay the leg, net shown once armed */
     const bal=S.bankedBalance(st);
@@ -5294,10 +5563,18 @@ function drawForkStrip(){
     let fmlS=11.5; ctx.font='500 '+fmlS+'px system-ui,sans-serif';
     while(ctx.measureText(fml).width>cardW-28&&fmlS>9){ fmlS-=0.5;
       ctx.font='500 '+fmlS+'px system-ui,sans-serif'; }
-    text(fml,x+14,y+78,fmlS,st.bankedArmed&&bal>0?'#9fe8df':'rgba(168,200,204,0.95)',
+    text(fml,x+14,y+65,fmlS,st.bankedArmed&&bal>0?'#9fe8df':'rgba(168,200,204,0.95)',
       'left','500','system-ui,sans-serif');
     hitRegions.push({x,y,w:cardW,h:cardH,fn:()=>chooseFork(i)});
   });
+  { const pill='THE FORK · 1·2·3 → '+(ob.temple?ob.temple.short:'RELIC');
+    ctx.font='800 12px system-ui,sans-serif';
+    const pw=ctx.measureText(pill).width+22;
+    /* pill floats wholly ABOVE the cards: riding the top edge it
+       overprinted card 1's title (parent eye, shot1) */
+    ctx.fillStyle='rgba(10,26,34,0.95)'; rr(x0+10,y-24,pw,22,11); ctx.fill();
+    ctx.strokeStyle='#ffd682'; ctx.lineWidth=1.8; rr(x0+10,y-24,pw,22,11); ctx.stroke();
+    text(pill,x0+10+pw/2,y-8.5,12,'#ffe2a0','center','800','system-ui,sans-serif'); }
 }
 /* ---- UI module: debt ledger + the next leg's fork ----
    The ledger sums every decision the player has priced; below it, the fork
@@ -5314,8 +5591,13 @@ function drawLedgerPanel(x,y,w,h,withFork){
   panel(x,y,w,h,0.94);
   text('DEBT LEDGER',x+18,y+30,21,'#ffe2a0','left','700');
   const audit=S.auditLedger(st.ledger);
-  text(st.returned+'/6 repaid · night '+st.night+'/7 · audited '+audit.entries+
-    ' entries '+(audit.ok?'✓':'✗ CORRUPT'),x+18,y+50,13.5,'#a8c8cc','left','600','system-ui,sans-serif');
+  { const audLine=st.returned+'/6 repaid · night '+st.night+'/7 · audited '+audit.entries+
+      ' entries '+(audit.ok?'✓':'✗ CORRUPT');
+    ctx.font='600 13.5px system-ui,sans-serif';
+    ctx.save(); ctx.translate(x+18,y+50);
+    ctx.scale(Math.min(1,(w-36)/ctx.measureText(audLine).width),1);
+    text(audLine,0,0,13.5,'#a8c8cc','left','600','system-ui,sans-serif');
+    ctx.restore(); }
   /* EVERY staged entry on the panel (6 rows at 18px); a longer real
      ledger shows the last 6 plus an 'earlier N entries' row with the
      hidden sums (7 rows at 15.5px, same block height) — visible rows
@@ -5329,12 +5611,12 @@ function drawLedgerPanel(x,y,w,h,withFork){
     /* whole label, shrunk to fit — a ledger that truncates its own
        entries cannot be audited by eye (ellipsis audit = 0) */
     let labSize=labBase; ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif';
-    while(ctx.measureText(e.label).width>w-146&&labSize>9.5){ labSize-=0.5;
+    while(ctx.measureText(e.label).width>w-134&&labSize>9.5){ labSize-=0.5;
       ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif'; }
     ctx.fillStyle=e.count?'#a8c8cc':'#e8f2ee'; ctx.textAlign='left';
     ctx.fillText(e.label,x+18,yy);
-    text(e.dawn+'m',x+w-86,yy,rows.length>6?13.5:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
-    text(e.oil+' oil',x+w-18,yy,rows.length>6?12.5:13,'#ffb84d','right','700','system-ui,sans-serif');
+    text(e.dawn+'m',x+w-76,yy,rows.length>6?13.5:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
+    text(e.oil+' oil',x+w-14,yy,rows.length>6?12.5:13,'#ffb84d','right','700','system-ui,sans-serif');
     yy+=rowH;
   }
   const tot=view.total, gr=S.grade(st);
@@ -5354,17 +5636,18 @@ function drawLedgerPanel(x,y,w,h,withFork){
   /* poster band, formula printed: ROAD BANKED +180 · 3 ROADS x
      6 ROAD-NIGHTS x30 — condensed so both lines stay whole in the
      band and read at thumb25; spent yield is subtracted in print */
-  { const band='ROAD BANKED +'+permLed.bankedDawnMin;
-    ctx.font='800 35px system-ui,sans-serif';
-    const bandScale=Math.min(0.82,(w-48)/ctx.measureText(band).width);
+  { const band='BANKED +'+permLed.bankedDawnMin;
+    ctx.font='800 38px system-ui,sans-serif';
+    const bandScale=Math.min(1,(w-44)/ctx.measureText(band).width);
     ctx.save(); ctx.translate(x+w/2,yy+34); ctx.scale(bandScale,1);
-    text(band,0,0,35,'#ffe9b8','center','800','system-ui,sans-serif');
+    text(band,0,0,38,'#ffe9b8','center','800','system-ui,sans-serif');
     ctx.restore(); }
   { const fml=bankedFormula(permLed);
-    let fmlS=19; ctx.font='800 '+fmlS+'px system-ui,sans-serif';
-    while(ctx.measureText(fml).width>w-44&&fmlS>11){ fmlS-=0.5;
-      ctx.font='800 '+fmlS+'px system-ui,sans-serif'; }
-    text(fml,x+w/2,yy+63,fmlS,'#ffd682','center','800','system-ui,sans-serif'); }
+    ctx.font='800 21px system-ui,sans-serif';
+    ctx.save(); ctx.translate(x+w/2,yy+63);
+    ctx.scale(Math.min(1,(w-40)/ctx.measureText(fml).width),1);
+    text(fml,0,0,21,'#ffd682','center','800','system-ui,sans-serif');
+    ctx.restore(); }
   yy+=82;
   /* region systems line: open count + sites + live goods, same
      regionSummary the chart strip and interior plaques read */
@@ -5372,32 +5655,42 @@ function drawLedgerPanel(x,y,w,h,withFork){
     const openN=regs.filter(r=>r.unlocked).length;
     const sitesN=regs.reduce((a,r)=>a+r.done,0);
     const cfL=S.confluenceSummary(st);
-    text('REGIONS '+openN+'/6 · '+sitesN+'/24',x+18,yy+16,11.5,'#ffd682','left','800','system-ui,sans-serif');
-    text('confl. '+cfL.done+'/'+cfL.open+' open · posts '+(st.postDone?st.postDone.size:0)+'/46',
-      x+w-18,yy+16,11,'#a8c8cc','right','700','system-ui,sans-serif'); }
+    /* ONE condensed line: two half-lines overprinted each other in
+       the 284px panel (parent eye, shot3) */
+    const regLine='REGIONS '+openN+'/6 · sites '+sitesN+'/24 · confl '+cfL.done+'/'+cfL.open+
+      ' · posts '+(st.postDone?st.postDone.size:0)+'/46 · snd '+
+      (st.soundingDone?st.soundingDone.size:0)+'/62';
+    ctx.font='800 13px system-ui,sans-serif';
+    ctx.save(); ctx.translate(x+18,yy+16);
+    ctx.scale(Math.min(1,(w-36)/ctx.measureText(regLine).width),1);
+    text(regLine,0,0,13,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.restore(); }
   yy+=22;
-  text('GRADE SO FAR',x+18,yy+28,14.5,'#ffffff','left','800','system-ui,sans-serif');
-  text(gr.letter+'  '+gr.score+'/100',x+w-18,yy+34,33,gr.score>=80?'#9fe8df':'#ffd682','right','800','system-ui,sans-serif');
-  yy+=42;
-  /* grade formula as two poster lines, never wrapped fragments:
-     line 1 the arithmetic, line 2 the thresholds — reads at 768 */
-  for(const [fl,fy2] of [['score = 100 −7/night −dawn÷90',yy+14],
-      ['−8/theft −9/unpaid +codex · S≥90 A≥80 B≥68',yy+34]]){
-    let flS=14.5; ctx.font='700 '+flS+'px system-ui,sans-serif';
-    while(ctx.measureText(fl).width>w-36&&flS>10){ flS-=0.5;
-      ctx.font='700 '+flS+'px system-ui,sans-serif'; }
-    text(fl,x+18,fy2,flS,'rgba(216,236,238,0.96)','left','700','system-ui,sans-serif'); }
-  const formulaEnd=yy+34;
+  /* grade hierarchy: small label + thresholds on the top line, the
+     letter/score poster below — never three texts on one baseline */
+  text('GRADE',x+18,yy+15,11.5,'#a8c8cc','left','800','system-ui,sans-serif');
+  text('S≥90 · A≥80 · B≥68',x+w-18,yy+15,12,'#a8c8cc','right','800','system-ui,sans-serif');
+  text(gr.letter+'  '+gr.score+'/100',x+18,yy+43,34,gr.score>=80?'#9fe8df':'#ffd682','left','800','system-ui,sans-serif');
+  yy+=44;
+  /* grade formula as ONE poster line, condensed at 16px height —
+     the whole arithmetic reads at 768, never two small fragments */
+  { const fl='score=100−7/night−dawn÷90−8/theft−9/unpaid+codex';
+    ctx.font='700 16px system-ui,sans-serif';
+    ctx.save(); ctx.translate(x+18,yy+16);
+    ctx.scale(Math.min(1,(w-36)/ctx.measureText(fl).width),1);
+    text(fl,0,0,16,'rgba(216,236,238,0.96)','left','700','system-ui,sans-serif');
+    ctx.restore(); }
+  const formulaEnd=yy+16;
   if(withFork){
     const leg=nextLegFork();
     if(leg){
       let fy=Math.max(yy+44,formulaEnd+18);   // fork never overprints the formula, any panel width; last row ends y+560, inside the 572 panel
-      text('NEXT LEG FORK',x+18,fy,15,'#ffe2a0','left','800','system-ui,sans-serif');
+      text('NEXT LEG FORK',x+18,fy,14,'#ffe2a0','left','800','system-ui,sans-serif');
       /* gross prices stay in the rows; the B line says banked yield
          can pay the chosen leg, net appears in the row once armed */
       const balL=S.bankedBalance(st);
-      text(balL>0?(st.bankedArmed?'B ARMED · banked pays first'
-          :'B: banked +'+balL+' pays leg')
+      text(balL>0?(st.bankedArmed?'B ARMED · pays first'
+          :'B banked +'+balL+' pays')
         :'1·2·3 · '+S.TEMPLES[leg.relic.id].relic,
         x+w-18,fy,11.5,balL>0?'#9fe8df':'#a8c8cc','right','700','system-ui,sans-serif');
       const cheapest=Math.min(...leg.opts.map(o=>o.dawn));
@@ -5411,10 +5704,13 @@ function drawLedgerPanel(x,y,w,h,withFork){
         text((i+1)+' '+o.label,x+26,ry+20,labSize2,'#ffffff','left','800','system-ui,sans-serif');
         const fmlL=o.formula+(st.bankedArmed&&S.bankedBalance(st)>0
           ?' · net −'+o.netDawn+'m':'');
-        let fmlSize=12; ctx.font='500 '+fmlSize+'px system-ui,sans-serif';
-        while(ctx.measureText(fmlL).width>w-158&&fmlSize>8.5){ fmlSize-=0.5;
-          ctx.font='500 '+fmlSize+'px system-ui,sans-serif'; }
-        text(fmlL,x+26,ry+37,fmlSize,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
+        /* formula condensed at 12px height into the space left of
+           the oil price — shrinking font alone ran it under the oil */
+        ctx.font='500 12px system-ui,sans-serif';
+        ctx.save(); ctx.translate(x+26,ry+37);
+        ctx.scale(Math.min(1,(w-142)/ctx.measureText(fmlL).width),1);
+        text(fmlL,0,0,12,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
+        ctx.restore();
         text('−'+o.dawn+'m',x+w-26,ry+25,29,'#ffd682','right','800','system-ui,sans-serif');
         text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+40,13.5,'#ffb84d','right','800','system-ui,sans-serif');
         hitRegions.push({x:x+14,y:ry,w:w-28,h:44,fn:()=>chooseForkOpt(o)});
@@ -5426,7 +5722,9 @@ function drawBanner(){
   if(st.toastT<=0||!st.toast) return;
   ctx.font='800 16.5px system-ui,sans-serif';
   const measured=ctx.measureText(st.toast).width;
-  const tw=Math.min(VW-600,measured+44), x=(VW-tw)/2;
+  /* banner never overprints the debt/tide HUD panels (322px each):
+     it lives in the centre gap, text condensed to fit whole */
+  const tw=Math.min(VW-700,measured+44), x=Math.max(346,(VW-tw)/2);
   const size=Math.min(16.5,16.5*(tw-44)/measured); // whole warning inside its panel, never spilling
   const y=SHOT==='3'?VH-64:58; // warning rides under the objective bar: the foreground road + sign own the bottom
   panel(x,y,tw,44,0.92);
@@ -5815,12 +6113,21 @@ function drawChartScreen(){
   }
   for(const rl of st.relics) if(rl.state==='lost'){
     drawRelicOrb(X(rl.x),Y(rl.y),8.5,animT+rl.id);
-    const nm=S.TEMPLES[rl.id].relic;
-    ctx.font='700 10.5px system-ui,sans-serif';
-    const tw=ctx.measureText(nm).width+12;
-    const r=[clamp(X(rl.x)-tw/2,mx+4,mx+ms-tw-4),clamp(Y(rl.y)+14,my+4,my+ms-24),tw,20];
-    if(!overlaps(r)){ ctx.fillStyle='rgba(8,28,34,0.66)'; rr(r[0],r[1],tw,20,6); ctx.fill();
-      text(nm,r[0]+tw/2,r[1]+14,10.5,'#bdf3ec','center','700','system-ui,sans-serif'); placed.push(r); }
+    /* no relic name plates: orbs mark the work, the header quest
+       line names it — minor labels were stacking on temple/place
+       majors and breaking the thumb25 hierarchy */
+  }
+  /* soundings on the chart: reef triangle / ruin square, gold when
+     worked, pale outline waiting — marks only, never 62 labels */
+  for(const sd of S.SOUNDINGS){
+    const cx=X(sd.x), cy=Y(sd.y), done=st.soundingDone&&st.soundingDone.has(sd.id);
+    ctx.fillStyle=done?'#ffd682':'rgba(190,220,224,0.75)';
+    ctx.strokeStyle=done?'rgba(58,44,16,0.9)':'rgba(8,24,36,0.65)';
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    if(sd.kind==='reef'){ ctx.moveTo(cx,cy-4.6); ctx.lineTo(cx+4.2,cy+3.4); ctx.lineTo(cx-4.2,cy+3.4); }
+    else ctx.rect(cx-3.6,cy-3.6,7.2,7.2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   /* lit road shrines named on the chart only once their road is paid:
      gold diamond on the road midpoint + name where it fits clear */
@@ -5829,18 +6136,9 @@ function drawChartScreen(){
     ctx.fillStyle='#ffd682'; ctx.strokeStyle='rgba(58,44,16,0.9)'; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.moveTo(cx,cy-7); ctx.lineTo(cx+5.4,cy); ctx.lineTo(cx,cy+7);
     ctx.lineTo(cx-5.4,cy); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.font='700 10px system-ui,sans-serif';
-    const tw=ctx.measureText(sh.name).width+12;
-    // try east / below / above / west: a named shrine should read named
-    // (below Tollkeeper sits under the YOU label drawn later; east is clear)
-    const cands=[[cx+12,cy-10],[cx-tw/2,cy+10],[cx-tw/2,cy-30],[cx-tw-12,cy-10],
-      [cx+64,cy-22]] // far-east last resort (Ledger Shrine between Stepped + Village labels)
-      .map(([lx,ly])=>[clamp(lx,mx+4,mx+ms-tw-4),clamp(ly,my+4,my+ms-24),tw,19]);
-    const r=cands.find(c2=>!overlaps(c2));
-    if(r){ ctx.fillStyle='rgba(46,32,10,0.82)'; rr(r[0],r[1],tw,19,6); ctx.fill();
-      ctx.strokeStyle='rgba(255,214,130,0.65)'; ctx.lineWidth=1; rr(r[0],r[1],tw,19,6); ctx.stroke();
-      text(sh.name,r[0]+tw/2,r[1]+13.5,10,'#ffe9b8','center','700','system-ui,sans-serif');
-      placed.push(r); }
+    /* shrine NAME plates dropped: gold diamonds on the lit roads
+       read at thumb25; names live in the world + quest chain.
+       Hierarchy: temple 13.5 > place 12 > system 12 > marks. */
   }
   /* region site minor labels (10px, leader to the diamond) for OPEN
      regions only, collision-placed against every major label; the
@@ -5851,16 +6149,16 @@ function drawChartScreen(){
   for(const R of S.regionSummary(st)){
     if(!R.unlocked) continue;
     const T2=S.TEMPLES[R.templeId], label2=R.system+' '+R.done+'/4';
-    ctx.font='800 13.5px system-ui,sans-serif';
+    ctx.font='800 12px system-ui,sans-serif';
     const tw4=ctx.measureText(label2).width+16;
     const cands2=[[X(T2.x)-tw4/2,Y(T2.y)-58],[X(T2.x)+34,Y(T2.y)-30],
-      [X(T2.x)-tw4-34,Y(T2.y)-30],[X(T2.x)-tw4/2,Y(T2.y)+52],
+      [X(T2.x)-tw4-34,Y(T2.y)-30],[X(T2.x)-tw4/2,Y(T2.y)+54],
       [X(T2.x)+40,Y(T2.y)+18],[X(T2.x)-tw4-40,Y(T2.y)+18]]
-      .map(([lx,ly])=>[clamp(lx,mx+4,mx+ms-tw4-4),clamp(ly,my+4,my+ms-26),tw4,22]);
+      .map(([lx,ly])=>[clamp(lx,mx+4,mx+ms-tw4-4),clamp(ly,my+4,my+ms-26),tw4,21]);
     const r4=cands2.find(c2=>!overlaps(c2));
-    if(r4){ ctx.fillStyle='rgba(30,24,10,0.92)'; rr(r4[0],r4[1],tw4,22,7); ctx.fill();
-      ctx.strokeStyle=R.color; ctx.lineWidth=1.7; rr(r4[0],r4[1],tw4,22,7); ctx.stroke();
-      text(label2,r4[0]+tw4/2,r4[1]+15.5,13.5,R.color,'center','800','system-ui,sans-serif');
+    if(r4){ ctx.fillStyle='rgba(30,24,10,0.92)'; rr(r4[0],r4[1],tw4,21,7); ctx.fill();
+      ctx.strokeStyle=R.color; ctx.lineWidth=1.7; rr(r4[0],r4[1],tw4,21,7); ctx.stroke();
+      text(label2,r4[0]+tw4/2,r4[1]+15,12,R.color,'center','800','system-ui,sans-serif');
       placed.push(r4); }
   }
   const W=st.warden;
@@ -5875,7 +6173,7 @@ function drawChartScreen(){
      0 with every landmark label; YOU sits west of the ghost, clear
      of the Tollkeeper Shrine label east of its diamond */
   placed.push(chartLabel(S.paidCount(st)>=2
-      ? 'WARDEN HUNTS LIT ROADS · drain ×'+(1+0.15*S.paidCount(st)).toFixed(2)
+      ? 'WARDEN HUNTS ROADS ×'+(1+0.15*S.paidCount(st)).toFixed(2)
       : 'WARDEN · '+S.wardenState(st).toUpperCase(),
     X(W.x)+(S.paidCount(st)>=2?66:0),Y(W.y)+(S.paidCount(st)>=2?-101:-40),
     '#cdb2ff','rgba(177,140,255,0.7)',bounds,11.5));
@@ -5893,11 +6191,9 @@ function drawChartScreen(){
     ctx.closePath(); ctx.fill(); }
   text('N',0,-38,15,'#ffe2a0','center','800','system-ui,sans-serif'); ctx.restore();
   if(permChart.paidCount>0){ // banked poster on the chart itself, bottom band clear of compass + spire label
-    const label='+'+permChart.bankedDawnMin+' BANKED '+bankedFormula(permChart)
-      .replace(' road-nights',' nights').replace(' road-night',' night')
-      .replace(' roads lit',' roads').replace(' road lit',' road')+
+    const label='+'+permChart.bankedDawnMin+' BANKED '+bankedFormula(permChart)+
       ' · SITES '+(st.regionDone?st.regionDone.size:0)+'/24';
-    let labS=17; ctx.font='800 '+labS+'px system-ui,sans-serif';
+    let labS=18; ctx.font='800 '+labS+'px system-ui,sans-serif';
     while(ctx.measureText(label).width>ms-74&&labS>11){ labS-=0.5;
       ctx.font='800 '+labS+'px system-ui,sans-serif'; }
     const tw=ctx.measureText(label).width+30, tx=mx+22, ty=my+ms-40;
@@ -5961,39 +6257,34 @@ function drawChartScreen(){
   });
   const c=S.claimed(), sy=cy0+9*chh+14;
   panel(26,sy,VW-52,124,0.95);
-  /* counted strip at poster size: the arithmetic is the claim, so the
-     numbers read at thumb25 — two lines, no small-print audit */
-  text('COUNTED  '+c.km2.toFixed(2)+' km²  ·  '+c.named+' named  ·  '+
-    c.routes.toLocaleString()+' routes  ·  '+c.tasks+' tasks  ·  '+c.things.toLocaleString()+' things',
-    VW/2,sy+32,21,'#ffe9b8','center','800','system-ui,sans-serif');
-  text('named = 10 landmarks + 46 isles + 6 shrines + 24 region sites + 15 confluences · routes = 1,080 matrix + 6 lit-road + 72 region + 30 confluence + 46 tide-post',
-    VW/2,sy+56,13,'#e2e2cc','center','600','system-ui,sans-serif');
-  text('tasks = 6 returns + 6 retrievals + 54 codex + 10 landmarks + 7 nights + 18 road + 24 region + 15 confluence + 46 tide-post',
-    VW/2,sy+76,13,'#e2e2cc','center','600','system-ui,sans-serif');
-  const ex=S.expeditionLedger(st);
-  /* region strip: one line from regionSummary — open systems with
-     live effect values, dark systems named, sites done counted */
+  /* counted strip at poster size: headline 24px, arithmetic two
+     16px condensed lines, state one 15px line — no tiny audit
+     print; every addend is a generator length the tests count */
+  const stripLine=(str,yy,size,color,weight)=>{
+    ctx.font=(weight||'700')+' '+size+'px system-ui,sans-serif';
+    ctx.save(); ctx.translate(VW/2,yy);
+    ctx.scale(Math.min(1,(VW-110)/ctx.measureText(str).width),1);
+    text(str,0,0,size,color,'center',weight||'700','system-ui,sans-serif');
+    ctx.restore(); };
+  stripLine('COUNTED  '+c.km2.toFixed(2)+' km²  ·  '+c.named+' named  ·  '+
+    c.routes.toLocaleString()+' routes  ·  '+c.tasks+' tasks  ·  '+
+    c.things.toLocaleString()+' things',sy+34,24,'#ffe9b8','800');
+  stripLine('named=10 landmarks+46 isles+6 shrines+24 region+15 confluences+62 soundings'+
+    ' · routes=1,080+6 lit-road+72 region+30 confluence+46 posts+62 sounding',
+    sy+62,16,'#e2e2cc','600');
+  stripLine('tasks=6 returns+6 retrievals+54 codex+10 landmarks+7 nights+18 road'+
+    '+24 region+15 confluence+46 posts+62 soundings',sy+86,16,'#e2e2cc','600');
   { const regs=S.regionSummary(st);
-    const openR=regs.filter(r=>r.unlocked), darkR=regs.filter(r=>!r.unlocked);
+    const openR=regs.filter(r=>r.unlocked);
     const sitesDone=regs.reduce((a,r)=>a+r.done,0);
     const cfSum=S.confluenceSummary(st);
-    const line='REGIONS '+openR.length+'/6 OPEN · sites '+sitesDone+'/24'+
-      (openR.length?' · '+openR.map(r=>r.system+' '+r.done+'/4').join(' · '):'')+
-      ' · confluences '+cfSum.done+'/'+cfSum.open+' open (+'+cfSum.openYield+'m waiting)'+
-      ' · tide-posts '+(st.postDone?st.postDone.size:0)+'/46'+
-      ' · Warden drained '+(Math.round((st.wardenDrained||0)*10)/10)+' oil'+
-      (darkR.length?' · still owed: '+darkR.map(r=>r.system).join('/'):'');
-    let ls=13.5; ctx.font='700 '+ls+'px system-ui,sans-serif';
-    while(ctx.measureText(line).width>VW-110&&ls>10){ ls-=0.5;
-      ctx.font='700 '+ls+'px system-ui,sans-serif'; }
-    text(line,VW/2,sy+97,ls,'#ffd682','center','700','system-ui,sans-serif'); }
-  /* harbour ledger printed: nearest place row + objective tide window —
-     world content with a next verb, audited by the same SIM the tests run */
-  text('expedition: '+ex.rows.map(r=>r.where.replace('GREAT ','').replace('DEAD ','').replace('FISHING ','')+
-      ' −'+r.dawnMin+'m'+(r.oil<0?' +'+(-r.oil)+' oil':r.oil>0?' −'+r.oil+' oil':'')).join(' · ')+
-    '  |  gates open '+ex.gatesOpen+'/6'+(ex.nextGate?' · next '+ex.nextGate.temple+
-      (ex.nextGate.open?' OPEN':' in '+ex.nextGate.opensInSec+'s')+' reach '+ex.nextGate.reach:''),
-    VW/2,sy+117,12.5,'#9fd8d2','center','700','system-ui,sans-serif');
+    const ex=S.expeditionLedger(st);
+    stripLine('REGIONS '+openR.length+'/6 · sites '+sitesDone+'/24 · confluences '+
+      cfSum.done+'/'+cfSum.open+' · posts '+(st.postDone?st.postDone.size:0)+'/46'+
+      ' · soundings '+(st.soundingDone?st.soundingDone.size:0)+'/62'+
+      ' · gates open '+ex.gatesOpen+'/6'+
+      (ex.nextGate?' · next '+ex.nextGate.temple+(ex.nextGate.open?' OPEN':' in '+ex.nextGate.opensInSec+'s'):''),
+      sy+110,15,'#ffd682','700'); }
   tileTexture(TEX.grain,0,0,VW,VH,0.05,0,0);
 }
 function drawTitle(){
@@ -6139,16 +6430,31 @@ function interact(){
   /* confluence gate + tide-post, NEAREST-WINS against shrine/site/
      ruin/relic so standing on one verb never fires another 170m away */
   { let bestCf=null,bdCf=200,bestPost=null,bdPost=210,other=1e9;
+    let bestSd=null,bdSd=200;
     for(const cf of S.CONFLUENCES){ const d=dist(st.x,st.y,cf.x,cf.y);
       if(d<bdCf){ bdCf=d; bestCf=cf; } }
     for(const post of S.TIDE_POSTS){ const d=dist(st.x,st.y,post.x,post.y);
       if(d<bdPost){ bdPost=d; bestPost=post; } }
+    for(const sd of S.SOUNDINGS){ if(st.soundingDone&&st.soundingDone.has(sd.id)) continue;
+      const d=dist(st.x,st.y,sd.x,sd.y);
+      if(d<bdSd){ bdSd=d; bestSd=sd; } }
     for(const sh of S.ROAD_SHRINES) other=Math.min(other,dist(st.x,st.y,sh.x,sh.y));
     for(const T of S.TEMPLES) other=Math.min(other,dist(st.x,st.y,T.x,T.y));
     for(const L of S.LANDMARKS) other=Math.min(other,dist(st.x,st.y,L.x,L.y));
     for(const s of S.REGION_SITES) other=Math.min(other,dist(st.x,st.y,s.x,s.y));
-    for(const r of S.world.ruins) other=Math.min(other,dist(st.x,st.y,r.x,r.y));
     st.relics.forEach(r=>{ if(r.state==='lost') other=Math.min(other,dist(st.x,st.y,r.x,r.y)); });
+    const otherNoRuin=other; // a ruin sounding IS the ruin verb; don't count itself
+    for(const r of S.world.ruins) other=Math.min(other,dist(st.x,st.y,r.x,r.y));
+    /* standing ON another verb (relic at 0m) always wins; the +20m
+       hysteresis only applies when nothing else is underfoot */
+    const sdWins=bestSd && bdSd<=bdCf && bdSd<=bdPost &&
+      (bdSd<otherNoRuin || (otherNoRuin>80 && bdSd<=otherNoRuin+20)) &&
+      !st.relics.some(r=>r.state==='lost' && dist(st.x,st.y,r.x,r.y)<60 && bdSd>10);
+    if(sdWins){
+      const res=S.interactSounding(st,bestSd);
+      toast(res.msg,6.5); if(res.ok){ sfx.chime(); forkCache=null; save(); }
+      else sfx.foghorn();
+      return; }
     if(bestCf && bdCf<=bdPost && bdCf<=other+20){
       const res=S.interactConfluence(st,bestCf);
       toast(res.msg,6.5); if(res.ok){ sfx.chime(); forkCache=null; save(); }
@@ -6171,7 +6477,8 @@ function interact(){
     st.oil=Math.min(100,st.oil+task.oil);
     st.ledger.push({label:'road task — '+task.name.toLowerCase(),dawn:0,oil:task.oil});
     sfx.chime(); forkCache=null; save();
-    toast('ROAD TASK DONE — '+task.name+'  (+'+task.oil+' oil, quests '+S.questChain(st).done+'/101)',6);
+    toast('ROAD TASK DONE — '+task.name+'  (+'+task.oil+' oil, quests '+
+      S.questChain(st).done+'/'+S.questChain(st).total+')',6);
     return;
   }
   // enter the hall of a temple whose gate is open, relic in arms
@@ -6388,12 +6695,25 @@ function render(){
   if(st.mode==='lose'){ drawEnd(false); return; }
   if(st.interior>=0) drawTempleInterior(); else drawWorld();
   drawDebtHUD(); drawTideHUD(); drawClockOil(); drawTask(); if(SHOT!=='3') drawMinimap();
-  if(SHOT==='3') drawLedgerPanel(VW-316,128,300,572,true); // edge panel 23% width: hall/altar focal >=65% of frame
+  if(SHOT==='3') drawLedgerPanel(VW-300,128,284,572,true); // edge panel 22% width; panels total ~23% area, hall/altar scene >=65%
   else if(SHOT!=='2') drawForkStrip();
   if(SHOT!=='1'&&SHOT!=='3') drawControlsHint();
   drawBanner();
 }
 /* ---- deterministic shot staging (?shot=1..4, rendered by the real engine) ---- */
+/* tolls already earned by night 5, in state not in prose: the three
+   confluences between the repaid temples (40) + two raised tide-posts
+   (10) + two soundings (18) = +68 gross tolls; yieldBonus is set
+   from tollAudit() so sign/header/ledger/chart all print the same
+   '=30×6 road-nights(3+2+1)+68 tolls·3 lit' and banked = 248 */
+function stageTolls(){
+  st.confluenceDone=new Set(['0:1','0:4','1:4']);
+  st.postDone=new Set([0,5]);
+  st.soundingDone=new Set(['reef:0','ruin:15']);
+  const audit=S.tollAudit(st);
+  st.yieldBonus=audit.gross;
+  return audit;
+}
 function stageShot(n){
   st=S.newState(); st.mode='play'; animT=7.3;
   if(n==='1'){ // LOW tide: ghost on the bared reef, Bell Temple + Dead Lighthouse beyond, fork priced
@@ -6414,7 +6734,7 @@ function stageShot(n){
        hero 80px (10%) low-left, the tapered road vanishing NE to Bell
        Temple, Twin Pillars mid-ground, dome foreground-left, lighthouse
        and harbour shore layered east in haze */
-    cam={x:2260,y:1400,zoom:0.31,ox:560,oy:640,vs:1.05}; // chase low behind the 112px captain (14%): causeway vanishes NE to Bell, dome whole west, lighthouse east
+    cam={x:2260,y:1400,zoom:0.31,ox:540,oy:656,vs:1.18}; // chase LOW behind the 112px captain (14%): causeway foreground slabs vanish NE to Bell gate, pillars MG, dome west, lighthouse east — depth, not a horizontal diorama
     toast('',0);
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
     st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
@@ -6447,7 +6767,8 @@ function stageShot(n){
     st.night=5; st.nightT=134; st.oil=63; st.carrying=5; st.relics[5].state='carried';
     st.interior=5;
     st.returned=3; st.relics[0].state='returned'; st.relics[1].state='returned'; st.relics[4].state='returned';
-    st.paidNight=[2,3,null,null,4,null]; // night 5: (3+2+1) road-nights x30 = +180 banked
+    st.paidNight=[2,3,null,null,4,null]; // night 5: 30x(3+2+1)=180 roads +68 tolls = +248 banked
+    const tolls3=stageTolls();
     st.x=1940; st.y=3470; st.dir=1; st.boatX=1720; st.boatY=3660;
     st.warden.x=800; st.warden.y=3900;
     st.codexOwned=new Set([0,1,2,3,18,19,36,37,38]);
@@ -6456,22 +6777,27 @@ function stageShot(n){
     // (rebate credit 8m unspent, market oil 6m at paid3 on plaques)
     st.regionDone=new Set(['0:0','0:1','1:0','1:1','4:0']);
     st.codexRebate=8;
-    /* ledger rows sum by eye: -34-41+30-6-4+30 = -25 dawn-min,
-       -9.4-5.1+4+14+10+4 = +17.5 oil (market+garden refilled her);
-       grade = 100-28-25/90+1 = 73 B at night5, codex 9 */
+    /* ledger rows sum by eye: earlier(-34-41) +30-6-4+30 +56 tolls net
+       = +31 dawn-min; oil -14.5+4+14+10+4-5 = +12.5. Toll entry is
+       gross 68 (40 confl + 10 posts + 18 soundings) minus 12 dawn /
+       5 oil costs, so the band formula +68 and the ledger net +56
+       reconcile by hand. Grade = 100-28+1 = 73 B at night5, codex 9 */
     st.ledger=[{label:'wade the reef now',dawn:-34,oil:-9.4},
                {label:'sail the long channel',dawn:-41,oil:-5.1},
                {label:'repaid Her Wedding Ring',dawn:30,oil:4},
                {label:'Tollmarket Quay oil (market 6m)',dawn:-6,oil:14},
                {label:'pearl float garden harvest',dawn:-4,oil:10},
-               {label:'repaid The Captain\u2019s Log',dawn:30,oil:4}];
+               {label:'repaid The Captain\u2019s Log',dawn:30,oil:4},
+               {label:'tolls +'+tolls3.gross+' gross −'+tolls3.costDawn+' costs',
+                dawn:tolls3.gross-tolls3.costDawn,oil:-tolls3.costOil}];
     cam={x:1940,y:3470,zoom:0.74,ox:352,oy:556}; // world pos kept: next-leg fork prices unchanged
     toast('INSIDE DAWN SPIRE — F lays His Own True Name on the altar',99);
   } else if(n==='4'){ // full chart + 54-pictured codex, same night-5 state as shot3
     st.time=S.TIDE_PERIOD*0.6; st.night=5; st.nightT=54; st.oil=58;
     st.x=2050; st.y=1750; st.dir=1; st.returned=3; st.carrying=3;
     st.relics[0].state='returned'; st.relics[1].state='returned'; st.relics[4].state='returned';
-    st.paidNight=[2,3,null,null,4,null]; // 3 ROADS LIT · +180 BANKED, as shot3
+    st.paidNight=[2,3,null,null,4,null]; // 3 lit · 180 roads +68 tolls = +248 BANKED, as shot3
+    stageTolls();
     st.relics[3].state='carried';
     st.warden.x=2780; st.warden.y=2050;
     st.visited=new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME','STEPPED TEMPLE']);

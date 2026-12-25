@@ -8,7 +8,7 @@
 
 Dead 47 years, the captain is carried back by the tide each night. Six Memory
 Relics lie in drowned ruins across a 4.2×4.2 km archipelago (17.64 km²,
-101 named places, 1,234 priced routes, 186 tasks). Six Tide Temples will take
+163 named places, 1,296 priced routes, 248 tasks). Six Tide Temples will take
 them back — but each gate opens only in its own tide window, and the tide
 opens and drowns every route: feet walk the bared reef at low water, the boat
 floats the channels only at draft depth, relics surface on the ebb. Every
@@ -36,7 +36,12 @@ colours in the world, twin diamonds on the chart and the toll in the
 ledger. Every one of the 46 named isles carries a tide-post on its
 landing stone: raise it on the ebb (3 dawn-minutes + 1 oil, +5 banked
 toll, +15 m chart reveal) or find it drowned at high water — the tide
-gates the work, per landing-stone elevation. It also hunts your lantern light and
+gates the work, per landing-stone elevation. Every generated reef and
+ruin is a named sounding: take the lead-line reading on the reef crest
+or read the court inscription while its own depth gate is bared, and the
+toll (5–14 banked dawn-minutes, priced from crest height / column count)
+joins the same banked formula — drowned, it refuses by name and depth.
+It also hunts your lantern light and
 steals unreturned relics to far ruins — douse the light (L) or out-sail
 it (Space). Pay all six before the seventh dawn.
 
@@ -51,9 +56,11 @@ it (Space). Pay all six before the seventh dawn.
   and stat; scale 54×6 temples×7 nights = 2,268.
 - **Systems:** tide forecast + safe-window solver, a computed 1,080-route
   pricing matrix with cache plus 6 lit-road, 72 region, 30 confluence and
-  46 tide-post edges (1,234 priced routes), 186 enumerated tasks
-  (18 road + 24 region gated on repayment, 15 confluences gated on both
-  temples of the pair, 46 tide-posts gated by the tide itself),
+  46 tide-post and 62 sounding edges (1,296 priced routes), 248 enumerated
+  tasks (18 road + 24 region gated on repayment, 15 confluences gated on
+  both temples of the pair, 46 tide-posts and 62 soundings — 38 named
+  reefs/shoals and 24 named ruin courts, each with its own tide gate,
+  toll yield 5–14 and dawn/oil cost — gated by the tide itself),
   six region systems with state/save/interact consequences, road-yield
   banking/spending (banked = 30 × road-nights + tolls − spent, printed on
   sign, header, ledger and chart from one formula), village

@@ -22,17 +22,21 @@ const S = TIDE;
 ok(S.WORLD >= 3500, 'world is at least 3500x3500', S.WORLD);
 const c = S.claimed();
 ok(Math.abs(c.km2 - 17.64) < 0.01, 'charted sea 4.2x4.2 = 17.64 km2', c.km2);
-ok(c.named === 101 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6 &&
-   S.REGION_SITES.length === 24 && S.CONFLUENCES.length === 15,
-  '101 named places = 10 landmarks + 46 isles + 6 shrines + 24 region sites + 15 confluences');
+ok(c.named === 163 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6 &&
+   S.REGION_SITES.length === 24 && S.CONFLUENCES.length === 15 && S.SOUNDINGS.length === 62,
+  '163 named places = 10 landmarks + 46 isles + 6 shrines + 24 region + 15 confluences + 62 soundings');
+ok(new Set([...S.LANDMARKS.map(l => l.name), ...S.world.isles.map(i => i.name),
+   ...S.ROAD_SHRINES.map(s => s.name), ...S.REGION_SITES.map(s => s.name),
+   ...S.CONFLUENCES.map(x => x.name), ...S.SOUNDINGS.map(s => s.name)]).size === 163,
+  'all 163 named places unique across every generator');
 ok(new Set(S.world.isles.map(i => i.name)).size === 46, 'all 46 isle names unique');
 ok(new Set(S.CONFLUENCES.map(x => x.name)).size === 15 &&
    new Set(S.CONFLUENCES.map(x => x.id)).size === 15,
   '15 confluences: unique names + unique temple pairs (6 choose 2)');
-ok(c.routes === 1234 && c.pairs === 45 && S.confluenceRoutes().length === 30 &&
-   S.tidePostRoutes().length === 46,
-  '1234 routes = 1080 matrix + 6 lit-road + 72 region + 30 confluence + 46 tide-post edges');
-ok(c.tasks === 186, '186 tasks = 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post');
+ok(c.routes === 1296 && c.pairs === 45 && S.confluenceRoutes().length === 30 &&
+   S.tidePostRoutes().length === 46 && S.soundingRoutes().length === 62,
+  '1296 routes = 1080 matrix + 6 lit-road + 72 region + 30 confluence + 46 tide-post + 62 sounding edges');
+ok(c.tasks === 248, '248 tasks = 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post+62 sounding');
 ok(c.things > 600, 'placed things counted from generator arrays', c.things + ' things, ' + c.props + ' props');
 ok(c.codexScale === 2268, 'codex scale 54x6x7 = 2268');
 ok(S.world.reefs.length === 38 && S.world.ruins.length === 24, '38 reefs + 24 sunken ruins generated');
@@ -243,12 +247,12 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
 }
 {
   const tasks = S.buildTasks();
-  ok(tasks.length === 186, 'buildTasks enumerates 186 tasks');
+  ok(tasks.length === 248, 'buildTasks enumerates 248 tasks');
   const kinds = {}; for (const t of tasks) kinds[t.kind] = (kinds[t.kind] || 0) + 1;
   ok(kinds.return === 6 && kinds.retrieve === 6 && kinds.codex === 54 && kinds.chart === 10 && kinds.night === 7 &&
      kinds['road-lamp'] === 6 && kinds['road-escort'] === 6 && kinds['road-berth'] === 6 && kinds.region === 24 &&
-     kinds.confluence === 15 && kinds.tidepost === 46,
-    'task kinds 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post, each enumerated with a place');
+     kinds.confluence === 15 && kinds.tidepost === 46 && kinds.sounding === 62,
+    'task kinds 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post+62 sounding, each with a place');
   ok(tasks.every(t => t.name.length > 8), 'every task is named, none is a bare count');
   const v = S.validateCodex();
   ok(v.ok && v.pricePairs >= 40, 'validateCodex passes (' + v.pricePairs + '/54 price pairs, ' +
@@ -461,8 +465,8 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   qs.codexOwned = new Set([0, 1, 2]); qs.visited = new Set(['GREAT WRECK']);
   qs.echoes = new Set(['GREAT WRECK']); qs.night = 3; qs.x = 2100; qs.y = 1160;
   const q1 = S.questChain(qs);
-  ok(q0.total === 186 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
-    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/186), next=' +
+  ok(q0.total === 248 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
+    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/248), next=' +
     (q1.next && q1.next.name));
   ok(q1.tasks.filter(t => t.kind === 'chart').every(t => t.dist !== null),
     'quest chain: landmark quests carry real distances');
@@ -662,15 +666,20 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   sRoad.echoes = new Set(['GREAT WRECK','BELL TEMPLE']);
   sRoad.regionDone = new Set(['0:0','0:1','1:0','1:1','4:0']); // shot3/4 staging: 5/24 sites
   sRoad.codexRebate = 8;
+  sRoad.confluenceDone = new Set(['0:1','0:4','1:4']); // tolls earned in state
+  sRoad.postDone = new Set([0, 5]);
+  sRoad.soundingDone = new Set(['reef:0','ruin:15']);
+  sRoad.yieldBonus = S.tollAudit(sRoad).gross;
   const rqShot4 = S.questChain(sRoad);
-  ok(rqShot4.done === 38 && rqShot4.total === 186 &&
-     rqShot4.next.kind === 'confluence' && rqShot4.next.where === 'Horseford Confluence',
-    'road+region+confluence: shot4 staging quests 38/186, next = ' +
-    rqShot4.next.name + ' ' + rqShot4.next.dist + 'm (both its temples repaid)');
+  ok(rqShot4.done === 45 && rqShot4.total === 248 &&
+     rqShot4.next.kind === 'sounding' && rqShot4.next.where === 'Kittiwake Court' &&
+     S.bankedBalance(sRoad) === 248,
+    'shot4 staging quests 45/248, banked 180+68=248, next = ' +
+    rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
   sRoad.roadDone.add('0:lamp');
   const rqDone = S.questChain(sRoad);
-  ok(rqDone.done === 39 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 0).done,
-    'road tasks: roadDone completes the lamp task, quests 39/186');
+  ok(rqDone.done === 46 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 0).done,
+    'road tasks: roadDone completes the lamp task, quests 46/248');
   // Warden hunts lit roads from paid>=2, drain x1.45 at paid3, L still works
   ok(S.wardenHuntTarget(paidState([0], 3, [2])) === null &&
      Math.abs(S.wardenDrainRate(s3) - 2.6 * 1.45) < 0.001,
@@ -881,7 +890,17 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   const sShot3 = mkPaid([0, 1, 4], 5, [2, 3, 4]);
   const p3 = S.permanence(sShot3, 0);
   ok(p3.bankedDawnMin === 180 && p3.roadNights === 6 && p3.paidCount === 3,
-    'banked shot3: 30 x (3+2+1) road-nights = +180 with 3 roads lit');
+    'banked roads alone: 30 x (3+2+1) road-nights = +180 with 3 roads lit');
+  // shot3/4 staging tolls: 3 confluences 40 + 2 posts 10 + 2 soundings 18 = 68
+  sShot3.confluenceDone = new Set(['0:1','0:4','1:4']);
+  sShot3.postDone = new Set([0, 5]);
+  sShot3.soundingDone = new Set(['reef:0','ruin:15']);
+  const audit3 = S.tollAudit(sShot3);
+  sShot3.yieldBonus = audit3.gross;
+  ok(audit3.gross === 68 && audit3.confYield === 40 && audit3.postYield === 10 &&
+     audit3.soundingYield === 18 && audit3.costDawn === 12 && audit3.costOil === 5 &&
+     S.bankedBalance(sShot3) === 248 && S.permanence(sShot3, 0).bankedDawnMin === 248,
+    'banked shot3/4: 180 roads + 68 tolls (40+10+18, costs 12m/5 oil) = +248 poster');
   // confluence gating: dark until BOTH temples repaid, refusal names the debt
   const cf01 = S.CONFLUENCES.find(x => x.id === '0:1');
   const locked = S.interactConfluence(S.newState(), cf01);
@@ -957,6 +976,54 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(back2.confluenceDone.has('0:1') && back2.postDone.size === 3 &&
      back2.wardenDrained === 6.4 && S.bankedBalance(back2) === 44,
     'save: confluenceDone/postDone/wardenDrained round-trip, balance 30+14=44');
+}
+
+// --- soundings: 38 reefs + 24 ruins named, gated, priced, tolling ---
+{
+  ok(S.SOUNDINGS.length === 62 &&
+     S.SOUNDINGS.filter(s => s.kind === 'reef').length === 38 &&
+     S.SOUNDINGS.filter(s => s.kind === 'ruin').length === 24 &&
+     new Set(S.SOUNDINGS.map(s => s.name)).size === 62 &&
+     new Set(S.SOUNDINGS.map(s => s.id)).size === 62,
+    '62 soundings = 38 named reefs + 24 named ruins, unique names/ids');
+  ok(new Set(S.SOUNDINGS.map(s => s.yield)).size >= 8 &&
+     S.SOUNDINGS.every(s => s.yield >= 5 && s.yield <= 14 && s.costDawn >= 2 &&
+       s.costOil >= 1 && s.yield > s.costDawn),
+    'sounding tolls 5-14 dawn-min priced per site (' +
+    [...new Set(S.SOUNDINGS.map(s => s.yield))].sort((a, b) => a - b).join('/') +
+    '), every toll beats its own cost');
+  ok(S.soundingRoutes().length === 62 &&
+     S.soundingRoutes().every(r => r.dawn > 0 && r.formula.length > 4),
+    '62 sounding route edges priced by the fork pricer with formulas');
+  const reef = S.SOUNDINGS[0]; // Amber Reef, crest 0.45m, gate 0.85m
+  const sHigh2 = S.newState(); sHigh2.time = S.TIDE_PERIOD * 0.5; sHigh2.oil = 50;
+  const drowned2 = S.interactSounding(sHigh2, reef);
+  ok(!drowned2.ok && /drowned/.test(drowned2.msg) && /Amber Reef/.test(drowned2.msg),
+    'reef sounding refused at high water over its crest: ' + drowned2.msg.slice(0, 64));
+  const sLow2 = S.newState(); sLow2.time = S.TIDE_PERIOD * 0.97; sLow2.oil = 50;
+  const reveal0 = S.discovery(sLow2).revealRadius;
+  const taken = S.interactSounding(sLow2, reef);
+  const entry = sLow2.ledger[sLow2.ledger.length - 1];
+  ok(taken.ok && entry.dawn === reef.yield - reef.costDawn && entry.oil === -reef.costOil &&
+     S.bankedBalance(sLow2) === reef.yield &&
+     S.discovery(sLow2).revealRadius === reveal0 + 8 &&
+     S.questChain(sLow2).tasks.find(t => t.soundingId === 'reef:0').done,
+    'reef sounding on ebb: ledger net +' + entry.dawn + 'm, +' + reef.yield +
+    ' banked toll, reveal +8m, quest done');
+  ok(!S.interactSounding(sLow2, reef).ok, 'sounding pays once only');
+  const ruin = S.SOUNDINGS.find(s => s.id === 'ruin:15'); // Quince Stones
+  const sRuin = S.newState(); sRuin.time = S.TIDE_PERIOD * 0.97; sRuin.oil = 50;
+  const read = S.interactSounding(sRuin, ruin);
+  ok(read.ok && S.bankedBalance(sRuin) === ruin.yield &&
+     S.soundingSummary(sRuin).done === 1 && S.soundingSummary(sRuin).doneYield === ruin.yield,
+    'ruin inscription read on ebb: +' + ruin.yield + ' banked, summary counts it');
+  const sSave2 = S.newState();
+  sSave2.soundingDone = new Set(['reef:0','ruin:15']); sSave2.yieldBonus = 18;
+  sSave2.ledger = [{ label: 'sounding on amber reef', dawn: 9, oil: -1 }];
+  const back3 = S.deserialize(S.serialize(sSave2));
+  ok(back3.soundingDone.size === 2 && back3.soundingDone.has('ruin:15') &&
+     S.tollAudit(back3).soundingYield === 18,
+    'save: soundingDone round-trips, toll audit still sums 18');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
