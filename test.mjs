@@ -667,8 +667,8 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   sRoad.codexOwned = new Set([0,3,8,11,16,18,19,20,21,22,23,24,25,26,27,28,29,36]); // 18/54
   sRoad.visited = new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
     'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
-    'RETURNING ARCH','STEPPED TEMPLE']);
-  sRoad.echoes = new Set(sRoad.visited);
+    'RETURNING ARCH','STEPPED TEMPLE','DAWN SPIRE']); // shot4 stands 256m from the Spire, inside the 330m visited trigger
+  sRoad.echoes = new Set([...sRoad.visited].filter(v => v !== 'DAWN SPIRE')); // echo not claimed: no F interact staged
   sRoad.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
   sRoad.roadDone = new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
   sRoad.codexRebate = 8; sRoad.ferryPasses = 0;
@@ -680,14 +680,14 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'reef:36']);
   sRoad.yieldBonus = S.tollAudit(sRoad).gross + 60; // + walker tolls 4 sites x15
   const rqShot4 = S.questChain(sRoad);
-  ok(rqShot4.done === 94 && rqShot4.total === 248 &&
+  ok(rqShot4.done === 95 && rqShot4.total === 248 &&
      S.bankedBalance(sRoad) === 420 && S.roadNights(sRoad) === 2,
-    'shot4 endgame quests 94/248, banked 60 roads+360 tolls=420, next = ' +
+    'shot4 endgame quests 95/248 (94 + DAWN SPIRE chart quest via visited<330m; sighted-unworked places earn none), banked 60 roads+360 tolls=420, next = ' +
     rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
   sRoad.roadDone.add('3:lamp');
   const rqDone = S.questChain(sRoad);
-  ok(rqDone.done === 95 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 3).done,
-    'road tasks: roadDone completes the lamp task, quests 95/248');
+  ok(rqDone.done === 96 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 3).done,
+    'road tasks: roadDone completes the lamp task, quests 96/248');
   sRoad.roadDone.delete('3:lamp');
   // endgame grade, formula untouched, REAL ledger: two dawns -360,
   // codex/toll costs in, grouped by system (earlier16 -480 + last6 +87)
@@ -764,7 +764,7 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
        codex18 -222, toll net capped by banked: roads 180 max
        leaves gross<=240, net<=240, other credits <=60) still
        grades B — so the poster keeps paid4 night3 A81 with
-       codex18/banked420/sighted93 instead of paid5 B~70. */
+       codex18/banked420/sighted148 instead of paid5 B~70. */
     const night4Paid5Bound = 79 - (1080 - 150 + 222 - 240 - 60) / 90 + 2;
     ok(night4Paid5Bound < 72 && night4Paid5Bound > 68,
       'Pareto: paid5+codex18+banked<=420 night4 grade bound ' +
@@ -1165,7 +1165,7 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   const st = S.newState();
   st.visited = new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
     'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
-    'RETURNING ARCH','STEPPED TEMPLE']);
+    'RETURNING ARCH','STEPPED TEMPLE','DAWN SPIRE']);
   st.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
   st.confluenceDone = new Set(['0:1']);
   st.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
@@ -1175,19 +1175,49 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   st.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
   st.paidNight = [2,2,null,3,3,null]; st.returned = 4;
   [0,1,3,4].forEach(i => st.relics[i].state = 'returned');
-  st.sighted = new Set(['lm:DAWN SPIRE',
-    'isle:1','isle:11','isle:12','isle:13','isle:16','isle:18','isle:21','isle:22',
-    'site:0:2','site:0:3','site:1:1','site:1:2','site:2:0','site:2:1','site:2:2','site:2:3',
-    'confl:0:2','confl:0:3','confl:0:4','confl:0:5','confl:1:2','confl:1:3',
-    'snd:reef:11','snd:reef:14','snd:reef:15','snd:reef:17',
-    'snd:reef:23','snd:reef:24','snd:reef:25','snd:reef:26']);
+  /* sighted is COMPUTED, never hand-listed: the schedule legs'
+     23 waypoints (same coordinates the <=225m/s feasibility block
+     times, dawn-reset duplicate dropped) through the game's own
+     markSighted 760m radius — points the captain provably stood
+     on, no straight-segment assumption. */
+  const ROUTE = [[1660,1420],[2520,1240],[2260,1400],[2950,820],
+    [3250,1000],[3560,1120],[1360,940],[880,760],[1240,1080],[1921,580],
+    [3120,1760],[2641,1341],[3480,2180],[3720,1820],[3150,2520],
+    [2780,2860],[2380,3060],[980,2720],[886,2824],[760,2380],[1200,2740],
+    [2560,3160],[2180,3480]];
+  st.sighted = new Set();
+  for (const [wx, wy] of ROUTE) S.markSighted(st, wx, wy, 760);
   const comp = S.completion(st);
-  ok(comp.sighted === 93 && comp.named === 163 && comp.paid === 4 && comp.visited === 9,
-    'completion night-3 endgame: sighted 93/163 (31 seen + 62 derived), paid 4/6, visited 9',
+  ok(comp.sighted === 148 && comp.named === 163 && comp.paid === 4 && comp.visited === 10,
+    'completion night-3 endgame: sighted 148/163 (144 waypoint-sighted + 4 worked off-arc in the gathering window), paid 4/6, visited 10',
     JSON.stringify(comp.byKind));
-  ok(comp.byKind.lm === 10 && comp.byKind.isle === 27 && comp.byKind.shrine === 4 &&
-     comp.byKind.site === 17 && comp.byKind.confl === 7 && comp.byKind.snd === 28,
-    'sighted by kind sums to 93: 10 lm + 27 isle + 4 shrine + 17 site + 7 confl + 28 snd');
+  ok(comp.byKind.lm === 10 && comp.byKind.isle === 43 && comp.byKind.shrine === 6 &&
+     comp.byKind.site === 24 && comp.byKind.confl === 14 && comp.byKind.snd === 51 &&
+     comp.byKind.lm + comp.byKind.isle + comp.byKind.shrine + comp.byKind.site +
+     comp.byKind.confl + comp.byKind.snd === comp.sighted,
+    'sighted by kind sums to 148: 10 lm + 43 isle + 6 shrine + 24 site + 14 confl + 51 snd');
+  /* proximity proof for EVERY sighted place: within 760m of a route
+     waypoint, or derived from a visited/worked/paid set */
+  const coord = {};
+  for (const L of S.LANDMARKS) coord['lm:' + L.short] = [L.x, L.y];
+  S.world.isles.forEach((v, i) => coord['isle:' + i] = [v.x, v.y]);
+  S.ROAD_SHRINES.forEach((v, i) => coord['shrine:' + i] = [v.x, v.y]);
+  for (const v of S.REGION_SITES) coord['site:' + v.id] = [v.x, v.y];
+  for (const v of S.CONFLUENCES) coord['confl:' + v.id] = [v.x, v.y];
+  for (const v of S.SOUNDINGS) coord['snd:' + v.id] = [v.x, v.y];
+  const derived = new Set([...st.visited].map(v => 'lm:' + v)
+    .concat([...st.regionDone].map(v => 'site:' + v),
+      [...st.confluenceDone].map(v => 'confl:' + v),
+      [...st.soundingDone].map(v => 'snd:' + v),
+      [...st.postDone].map(v => 'isle:' + v),
+      st.paidNight.map((n, i) => n != null ? 'shrine:' + i : null).filter(Boolean)));
+  const unproven = comp.keys.filter(k => !derived.has(k) &&
+    !ROUTE.some(([wx, wy]) => Math.hypot(coord[k][0] - wx, coord[k][1] - wy) < 760));
+  ok(unproven.length === 0 && st.sighted.size === 144,
+    'every sighted place proven: 144 within 760m of a timed waypoint, rest derived worked/visited (' +
+    unproven.join(',') + ')');
+  ok(!comp.keys.includes('isle:22') && !comp.keys.includes('snd:ruin:1'),
+    'off-route places stay unsighted: isle:22 Anchor Isle (838m from nearest worked place, was hand-listed before) + snd:ruin:1 (segment-only, >760m from every waypoint)');
   const fresh = S.newState();
   const added = S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760);
   ok(added > 0 && S.completion(fresh).sighted === added &&
@@ -1197,7 +1227,7 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'markSighted never double-counts a place already sighted');
   st.ledger = [{ label: 'tolls', dawn: 252, oil: -46 }];
   const back = S.deserialize(S.serialize(st));
-  ok(S.completion(back).sighted === 93, 'save: sighted set round-trips, completion still 93/163');
+  ok(S.completion(back).sighted === 148, 'save: sighted set round-trips, completion still 148/163');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

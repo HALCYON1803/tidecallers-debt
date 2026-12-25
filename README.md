@@ -69,7 +69,7 @@ it (Space). Pay all six before the seventh dawn.
   live aggregated effects (reach/windows/sail/burn), completion tracking
   (every named place sighted in play is unioned with visited/worked/paid
   sets and pictured glyph-by-glyph on the ledger and chart — sighted
-  93/163, quests 94/248, paid 4/6, codex 18/54 in the Pareto-balanced
+  148/163, quests 95/248, paid 4/6, codex 18/54 in the Pareto-balanced
   night-3 speedrun staging — banked +420 = 30×2 road-nights(1+1+0+0)
   +360 tolls·4 lit, grade A 81 by the unchanged formula
   100−14 nights−624/90 dawn+18/9 codex on the real ledger (two dawns

@@ -276,8 +276,10 @@ soundings 33->20 (dropped 13 lowest net/gross, frees gathering
 window), walker tolls 2->4 sites (+30 on the Log leg, legs
 <=225m/s in test). Paid4/6 night3, codex 18/54, banked +420
 = 30x2 road-nights(1+1+0+0) + 360 tolls (14 confl + 95 posts +
-191 soundings + 60 walker), sighted 93/163 (10/27/4/17/7/28),
-quests 94/248, sites 9/24, ledger earlier16 -755/-4 + last6
+191 soundings + 60 walker), sighted 148/163 (10/43/6/24/14/51, waypoint-proven
+markSighted 760m over the 23 timed route points, test-asserted
+per place; isle:22/ruin:1 off-route excluded),
+quests 95/248 (+DAWN SPIRE chart via visited<330m), sites 9/24, ledger earlier16 -755/-4 + last6
 +131/+12 = -624/+8, grade 100-14-624/90+18/9 = 81.07 -> A81.
 Art: shot1 mint band warmed to gold reef + sky/terrain haze cut,
 temples solid (alpha cap 1, pillars/lighthouse 0.95), causeway
