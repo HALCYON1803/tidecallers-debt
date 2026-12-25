@@ -1167,10 +1167,10 @@ function drawTerrain(){
        trough + lit crest ellipses running with the tidal current.
        Horizontal scratch strokes were the #1 water failure (R1) —
        a filled value band reads as a wave face at any thumbnail. */
-      if(h1<0.54) continue; // swell sets fill the channel — sea is a place, not a backdrop
+      if(h1<0.60) continue; // sparser sets: NE sea read as ruled horizontal bands (parent eye 25/12)
       const moon=Math.max(0,1-Math.abs(sx-VW*0.72)/(VW*0.30));
-      const ca=curAng+(hash2(gx,gy*3)-0.5)*0.3;
-      const wl=(150+h1*190)*(0.7+cam.zoom), drift=Math.sin(animT*0.7+jx*0.008+jy*0.011)*6;
+      const ca=curAng+(hash2(gx,gy*3)-0.5)*0.52; // veer each set diagonally, never a ruled line
+      const wl=(150+h1*190)*(0.7+cam.zoom)*0.85, drift=Math.sin(animT*0.7+jx*0.008+jy*0.011)*6;
       ctx.save(); ctx.translate(sx+drift,sy); ctx.rotate(ca);
       ctx.fillStyle='rgba(2,16,34,'+(0.06+0.05*h1)+')';              // trough shadow, long and low
       ctx.beginPath(); ctx.ellipse(0,7,wl*0.52,wl*0.055,0,0,7); ctx.fill();
@@ -1725,7 +1725,20 @@ function drawTemple(T,x,y,scale){
     const g=ctx.createRadialGradient(x,y-150*s,2,x,y-150*s,54*s);
     g.addColorStop(0,'rgba(255,214,130,0.8)'); g.addColorStop(1,'rgba(255,214,130,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y-150*s,54*s,0,7); ctx.fill();
-    ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(x,y-150*s,5*s,0,7); ctx.fill(); }
+    ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(x,y-150*s,5*s,0,7); ctx.fill();
+    /* PERMANENCE: the repaid temple keeps its road — a lit apron ring
+       and two steady lamp posts flanking the gate at every tide, so a
+       paid debt visibly stays paid in the world, not only in the HUD */
+    ctx.strokeStyle='rgba(255,214,130,0.75)'; ctx.lineWidth=3*s;
+    ctx.beginPath(); ctx.ellipse(x,y+10*s,128*s,26*s,0,0.08*Math.PI,0.92*Math.PI); ctx.stroke();
+    for(const dx of [-86,86]){ const lx=x+dx*s;
+      ctx.strokeStyle='#2c2114'; ctx.lineWidth=4.5*s; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(lx,y+6*s); ctx.lineTo(lx,y-52*s); ctx.stroke();
+      const lg=ctx.createRadialGradient(lx,y-60*s,1,lx,y-60*s,34*s);
+      lg.addColorStop(0,'rgba(255,214,140,0.9)'); lg.addColorStop(1,'rgba(255,190,96,0)');
+      ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(lx,y-60*s,34*s,0,7); ctx.fill();
+      ctx.fillStyle='#241a10'; ctx.fillRect(lx-6*s,y-70*s,12*s,16*s);
+      ctx.fillStyle='#ffd98a'; ctx.fillRect(lx-3.5*s,y-66*s,7*s,9*s); } }
 }
 function drawPlace(P,x,y,scale){
   const s=scale||1; shadow(x,y+6,90*s,16*s,0.4);
@@ -3307,7 +3320,11 @@ function drawDebtHUD(){
      owns the frame. Title + six debt seals + paid count, nothing else. */
   panel(14,12,272,84,0.86);
   text("TIDECALLER'S DEBT",30,38,19,'#ffe2a0','left','700');
-  text('six memories owed',30,56,12,'#a8c8cc','left','500','system-ui,sans-serif');
+  /* permanence poster, traceable: each repaid relic credits +30 dawn-min
+     in the ledger (the 'repaid …' entry) and its temple road stays lit;
+     the counter is returned×30, formula printed, never a free number */
+  text(st.returned>0?'paid road lit · +'+(st.returned*30)+' dawn-min ('+st.returned+'×30)'
+    :'six memories owed',30,56,12,st.returned>0?'#ffd682':'#a8c8cc','left','600','system-ui,sans-serif');
   for(let i=0;i<6;i++){ const x=42+i*30,y=76,r=st.relics[i];
     ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.5;
     ctx.beginPath(); ctx.arc(x,y,13,0,7); ctx.stroke();
@@ -3409,7 +3426,9 @@ function drawMinimap(){
   ctx.moveTo(mx(st.x)+st.dir*8,my(st.y)); ctx.lineTo(mx(st.x)-st.dir*6,my(st.y)-5); ctx.lineTo(mx(st.x)-st.dir*6,my(st.y)+5);
   ctx.closePath(); ctx.fill();
   ctx.restore();
-  text('M — CHART',cx,cy+r+2>VH-6?cy-r-8:cy+r+18,12,'rgba(200,224,226,0.85)','center','700','system-ui,sans-serif');
+  /* label ABOVE the ring: cy+r+18 sat at y=802 in an 800px frame and
+     clipped on shots 1-2; above the ring it is always whole */
+  text('M — CHART',cx,cy-r-10,12,'rgba(200,224,226,0.9)','center','700','system-ui,sans-serif');
 }
 function currentFork(){
   const ob=S.objective(st);
@@ -4268,12 +4287,19 @@ function stageShot(n){
   } else if(n==='2'){ // HIGH tide: sailing in fog, the Warden alongside draining oil
     st.time=S.TIDE_PERIOD*0.44;            // water +1.6m: channels open, reef drowned: channels open, reef drowned
     st.night=3; st.nightT=18; st.oil=41; st.mounted=true; st.fullSail=true; st.dir=1;
-    st.x=3350; st.y=1000; st.boatX=3350; st.boatY=1000; st.carrying=3; st.relics[3].state='carried';
+    /* open channel WEST of the harbour isle, on the same 1187m circle
+       round Returning Arch (3480,2180) as the old staging, so the task
+       distance is unchanged: elev -0.91, 2.4m of water under the keel
+       at +1.5m. The harbour houses (x3432-3911, y914-1264) now stand
+       791-1271m NE in the gap east of the hero's bow, drawn BEFORE
+       both boats, their bases above the foreground brig's deck line —
+       a distant shore behind the sail, no house on either deck. */
+    st.x=2641; st.y=1341; st.boatX=2641; st.boatY=1341; st.carrying=3; st.relics[3].state='carried';
     st.returned=1; st.relics[1].state='returned';
-    st.warden.x=4280; st.warden.y=620; st.warden.draining=true; st.warden.chasing=true;
+    st.warden.x=4100; st.warden.y=1820; st.warden.draining=true; st.warden.chasing=true;
     st.ledger=[{label:'wade the reef now',dawn:-34,oil:-9.4},{label:'wait for the ebb',dawn:-58,oil:-3.2},
                {label:'repaid The Tolling Name at BELL TEMPLE',dawn:30,oil:4}];
-    cam={x:3350,y:1000,zoom:0.39,ox:300,oy:556}; // storm channel: player boat west, slate brig focal east, harbour isle beyond
+    cam={x:2641,y:1341,zoom:0.32,ox:330,oy:555}; // storm channel: hero west, harbour shore mid-gap, slate brig focal east
     toast('THE WARDEN IS DRAINING YOUR OIL — L douse the lantern · SPACE full sail and run',99);
   } else if(n==='3'){ // INSIDE Dawn Spire: offering the True Name at the altar,
     // epitaph wall + ledger + next fork — a warm stone hall, not the meadow
