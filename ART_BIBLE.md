@@ -428,3 +428,59 @@ sighted 148/163=57.1% vs 31/144, named 163>144, tasks
 focal-first at 56% window; grade A81<A89, paid4/6, 2D vs 3D
 and code depth trail — still NOT_WINNING on grade/art depth,
 completion + banked + hall focal are the leads. NOT submitted.
+
+## Round 7 25/12 (this commit)
+SHOT1 WEST + SHOT2 STORM FOCAL restructure, numbers frozen
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool
+(no exec heredoc); seal mechanism untouched. Shot1: west/centre
+shelf no longer a flat yellow-green plane — terrain low-tide
+land lift pushed to the far-east band (eastness ramp
+2520-3450 -> 2850-3650, west loses red/keeps blue), soaked
+patches + draining ribs now span the whole shelf strongest in
+the west (rib sheen teal west, warm only east), plus a painted
+wet-shore layer in the chase causeway (46 soaked masses, 38
+rib strokes with shadow lips, 16 algae hollows, x<700, road
+skipped); the artificial white glow behind GREAT WRECK/dome is
+gone (terrain distance haze 0.28 -> 0.17 deep-teal, shot1 BG
+haze band 0.10 -> 0.05 cool). East sky glow + channel water
+lifted to pay frame difference. Vendor stands in the clear
+right bay of the stall (crates shrunk to the left bay, awning
+raised y-44s -> y-54s so it clears his head, head/shoulders/
+apron/arm whole behind the board, cask moved to the left foot,
+lamp glow shrunk so it stops washing his face). Canopy is
+three sub-clusters with sky gaps between lobes, crown base
+raised so trunk/forks/bark rim show — no dab-cluster pancake.
+Shot2: both sails + hulls one value step up (sail gradients,
+fold lit planes 0.18 -> 0.26, belly plane on both sails, leech
+rim 3.4 -> 4.1px, jib/aft canvas up, storm veil 0.36 -> 0.30,
+storm sea deeper navy) so the two boats are the brightest
+masses in grayscale; quay market dropped to MG (stalls alpha
+0.58, market/casks/crane/scale sites alpha 0.66, OIL 7m +14
+board still legible); lighthouse pushed to hazed BG
+(depthF shot2 alpha 0.50, scale 0.92); Warden face crescent is
+a soft gradient plane with irregular inner edge, brow shadow,
+dark eye socket offset toward the ghost lamp with a dead
+glint, broken mouth line — no hard pale mask ellipse. Sign
++352 untouched, no hull covered. MAD 42.1-62.3 all pairs >40
+(1v2 41.3 -> 42.1, 1v3 49.8, 1v4 47.1, 2v3 44.1, 2v4 54.2,
+3v4 62.3), sim 257/257, playtest 57/57, main.ts from / exit 0,
+shots 217-236KiB (<=245), full + 768 + thumb25 + grayscale +
+vendor/Warden crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot1 centre shelf behind the
+pillars still a flatter green-grey band than the west; vendor
+face featureless at stall scale; shot2 lighthouse now very
+faint behind the OIL plate (BG by design, silhouette only);
+Warden figure still rounded/cute against the brig; shot3
+lancet surfboard + candle braziers and shot4 codex price at
+thumb25 carried from round 6. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89, parent Feed check ~16:54 25/12, still his
+latest in this competition): banked 430>231, sighted
+148/163=57.1%, named 163>144, tasks 248>216, routes
+1296>804, codex 18 pictured owned, storm focal + west shore
+now layered; grade A81<A89, paid4/6, 2D vs 3D — still
+NOT_WINNING on grade/art depth, completion + banked + focal
+hierarchy are the gains. NOT submitted.
