@@ -2686,6 +2686,9 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
   ctx.fillStyle='#3a2a18'; ctx.beginPath();
   ctx.arc(vx,y-51*s,7*s,Math.PI*1.02,Math.PI*1.98); ctx.closePath(); ctx.fill(); // cap
   ctx.fillRect(vx-7.5*s,y-52*s,15*s,2.2*s); // cap brim line
+  ctx.strokeStyle='rgba(255,214,150,0.78)'; ctx.lineWidth=0.8*s; ctx.lineCap='round'; // round 20: thin warm rim on the cap's dawn (east) edge + east brim top, so the head separates from the awning shade by its lit edge, not a glow
+  ctx.beginPath(); ctx.arc(vx,y-51*s,7*s,-1.25,-0.15); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(vx+1.5*s,y-52*s); ctx.lineTo(vx+7.5*s,y-52*s); ctx.stroke();
   /* a face at stall scale, modelled not stamped: cap shadow
      across the brow, brows + eyes with catchlights, nose shadow,
      cheek planes (shade west, dawn east), beard round the jaw
@@ -2695,7 +2698,7 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
   ctx.ellipse(vx,y-49.4*s,6.1*s,1.5*s,0,0,7); ctx.fill();
   ctx.fillStyle='rgba(148,92,54,0.44)'; ctx.beginPath();         // west cheek shade (round 17 one notch deeper: cheek plane was pale at tight zoom; still soft, contrast lives in eyes/brows/beard)
   ctx.ellipse(vx-4.3*s,y-45.9*s,1.9*s,2.5*s,0.15,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,222,172,0.44)'; ctx.beginPath();        // dawn on the east cheek (round 17 one notch up with the west shade, plane pair reads at crop)
+  ctx.fillStyle='rgba(255,222,172,0.52)'; ctx.beginPath();        // dawn on the east cheek (round 20 one value notch up: face still tiny/dark under the awning at full size; west shade + eye/brow held, no clown face)
   ctx.ellipse(vx+4.2*s,y-46*s,1.8*s,2.4*s,-0.15,0,7); ctx.fill();
   ctx.fillStyle='#dfae82'; ctx.beginPath();                       // ear, west side
   ctx.ellipse(vx-6.4*s,y-47.3*s,1.15*s,1.75*s,0,0,7); ctx.fill();
@@ -2726,11 +2729,11 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
   for(const sx2 of [-2.1,2.2]){ ctx.beginPath();
     ctx.moveTo(vx+sx2*s,y-44.6*s);
     ctx.quadraticCurveTo(vx+(sx2*1.15)*s,y-43.2*s,vx+(sx2*1.3)*s,y-42.1*s); ctx.stroke(); }
-  ctx.fillStyle='rgba(255,222,172,0.33)'; ctx.beginPath();        // lit jaw plane, east, over the beard's top edge (round 17 one notch up, still under cheek value so it never reads as a pale patch)
+  ctx.fillStyle='rgba(255,222,172,0.40)'; ctx.beginPath();        // lit jaw plane, east, over the beard's top edge (round 20 one notch up with the cheek, still under cheek value so it never reads as a pale patch)
   ctx.ellipse(vx+4.1*s,y-44.9*s,2.0*s,1.2*s,-0.55,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,205,150,0.15)'; ctx.beginPath();        // round 18: thin warm bounce off the counter board onto the lower face/beard underside, under the awning shade — face reads at full size, no artificial glow, mouth/moustache draw over it
+  ctx.fillStyle='rgba(255,205,150,0.22)'; ctx.beginPath();        // round 20: counter bounce one notch up (0.15 -> 0.22) onto the lower face/beard underside, under the awning shade — local plane value only, no artificial glow, mouth/moustache draw over it
   ctx.ellipse(vx,y-43.4*s,4.9*s,2.0*s,0,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,214,166,0.10)'; ctx.beginPath();        // fainter second bounce plane across the cheeks, same source
+  ctx.fillStyle='rgba(255,214,166,0.15)'; ctx.beginPath();        // round 20: fainter second bounce plane across the cheeks one notch up with it (0.10 -> 0.15), same source
   ctx.ellipse(vx,y-46.2*s,5.2*s,2.6*s,0,0,7); ctx.fill();
   ctx.strokeStyle='rgba(255,226,170,0.48)'; ctx.lineWidth=0.9*s;  // dawn rim on the beard's east edge (round 15)
   ctx.beginPath(); ctx.moveTo(vx+5.9*s,y-46.4*s);
@@ -3625,8 +3628,8 @@ function drawBoat(x,y,w,dir,opts){
        and lantern position untouched */
     const prongShade=ctx.createLinearGradient(-136,0,-172,0);
     prongShade.addColorStop(0,'rgba(14,26,44,0.08)');
-    prongShade.addColorStop(0.45,'rgba(14,26,44,0.26)');
-    prongShade.addColorStop(1,'rgba(12,22,40,0.42)');
+    prongShade.addColorStop(0.45,'rgba(14,26,44,0.30)');
+    prongShade.addColorStop(1,'rgba(12,22,40,0.52)'); // round 20: pale fill at the upper strand tips one step down (tip 0.42 -> 0.52, mid 0.26 -> 0.30, root held) — tips east of the lantern still hinted pale fingers at crop zoom; blunt/wide tips, deep notches, folds to tips, halo/scrim, lantern all stand
     ctx.fillStyle=prongShade; ctx.beginPath();
     ctx.moveTo(-136,-88);
     ctx.quadraticCurveTo(-143,-85,-148,-84);
@@ -3740,6 +3743,20 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='rgba(226,238,252,0.26)'; ctx.lineWidth=1.3;
     ctx.beginPath(); ctx.moveTo(-133,-75.5);
     ctx.quadraticCurveTo(-145,-68,-152,-60.5); ctx.stroke();   // lit crease between the two dark bands, same sag
+    /* round 20: dark wet fold band lengthwise along the lower
+       edge of each upper strand, inside the sagging underside —
+       same wet-hem language the lower prong got in round 18, so
+       the pale upper strands east of the lantern read as soaked
+       cloth edges, not fingers, at crop zoom. Blunt/wide tips,
+       deep notches, folds to tips, 3 strands/prong, wedge,
+       lantern, halo/scrim and storm MG luminance all stand */
+    ctx.strokeStyle='rgba(8,16,30,0.44)'; ctx.lineWidth=3.0; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-161,-89.2);
+    ctx.quadraticCurveTo(-168,-86.2,-171.5,-89.6); ctx.stroke(); // strand 1 wet lower edge
+    ctx.beginPath(); ctx.moveTo(-162.5,-99.2);
+    ctx.quadraticCurveTo(-168,-98.6,-171.5,-100.4); ctx.stroke(); // strand 2 wet lower edge
+    ctx.beginPath(); ctx.moveTo(-163,-109.2);
+    ctx.quadraticCurveTo(-167,-109.2,-169.5,-110.4); ctx.stroke(); // strand 3 wet lower edge
     ctx.strokeStyle='rgba(198,180,242,0.78)'; ctx.lineWidth=3; // ghost-violet folds converging at the waist, diverging to the hem
     for(const [fx0,fx1,fx2] of [[-112,-104,-112],[-97,-97,-97],[-83,-90,-81]]){ ctx.beginPath();
       ctx.moveTo(fx0,-137); ctx.quadraticCurveTo(fx1,-108,fx2,-70); ctx.stroke(); }
@@ -4589,44 +4606,50 @@ function drawGhost(x,y,h,opts){
        widths and palm/heel/cuff radii about the wrist) — the hand
        still read small at 768. Pad centres, 9.3u finger spacing,
        2.0u light wedges and 4.0x4.9u pads are unmoved, so the
-       orb/flame clearance and finger separation stand */
-    ctx.strokeStyle='rgba(7,16,28,0.88)'; ctx.lineWidth=20.5*u;
+       orb/flame clearance and finger separation stand.
+       Round 20: forearm + hand mass ~+6% again about the wrist
+       (strokes, palm/heel/cuff radii, pads 4.0x4.9u -> 4.3x5.2u)
+       — hand still small at 768; pad centres, 9.3u spacing,
+       2.0u wedges, thumb pad below/separate, core 0.55 + rim,
+       orb/flame clearance and lantern low west all stand,
+       face/body uncovered */
+    ctx.strokeStyle='rgba(7,16,28,0.88)'; ctx.lineWidth=21.7*u;
     ctx.beginPath(); ctx.moveTo(elX,elY);
     ctx.quadraticCurveTo(54*u,-160*u,oHaX-10*u,oHaY+8*u); ctx.stroke();
-    ctx.strokeStyle='rgba(66,94,130,0.97)'; ctx.lineWidth=15.7*u; // round 11: forearm value pulled toward coatMid (34,54,92), separation now outline+rim, not flat-bright plane
+    ctx.strokeStyle='rgba(66,94,130,0.97)'; ctx.lineWidth=16.6*u; // round 11: forearm value pulled toward coatMid (34,54,92), separation now outline+rim, not flat-bright plane
     ctx.beginPath(); ctx.moveTo(elX,elY);
     ctx.quadraticCurveTo(54*u,-160*u,oHaX-10*u,oHaY+8*u); ctx.stroke();
-    ctx.strokeStyle='rgba(255,214,150,0.72)'; ctx.lineWidth=3.5*u; // altar rim along forearm top + round the elbow point
+    ctx.strokeStyle='rgba(255,214,150,0.72)'; ctx.lineWidth=3.7*u; // altar rim along forearm top + round the elbow point
     ctx.beginPath(); ctx.moveTo(elX-3*u,elY-7*u);
     ctx.quadraticCurveTo(54*u,-167*u,oHaX-11*u,oHaY+1*u); ctx.stroke();
     ctx.beginPath(); ctx.arc(elX+2*u,elY+1*u,8.5*u,-0.9,0.9); ctx.stroke();
-    ctx.strokeStyle='rgba(255,205,130,0.40)'; ctx.lineWidth=3*u; // altar light raking the upper sleeve, soft not a stripe
+    ctx.strokeStyle='rgba(255,205,130,0.40)'; ctx.lineWidth=3.2*u; // altar light raking the upper sleeve, soft not a stripe
     ctx.beginPath(); ctx.moveTo(24*u,-192*u);
     ctx.quadraticCurveTo(38*u,-180*u,elX-2*u,elY-6*u); ctx.stroke();
-    ctx.strokeStyle='rgba(10,30,44,0.55)'; ctx.lineWidth=4*u;   // elbow crease + underside shade
+    ctx.strokeStyle='rgba(10,30,44,0.55)'; ctx.lineWidth=4.2*u;   // elbow crease + underside shade
     ctx.beginPath(); ctx.moveTo(elX-7*u,elY+6*u);
     ctx.quadraticCurveTo(elX+2*u,elY+11*u,elX+11*u,elY+4*u); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(elX,elY+8*u);
     ctx.quadraticCurveTo(54*u,-148*u,oHaX-9*u,oHaY+13*u); ctx.stroke();
-    ctx.fillStyle='#8a6a42'; ctx.beginPath();                      // broad cuff at the wrist, clear of the palm (round 16 +8% with the forearm)
-    ctx.ellipse(oHaX-15*u,oHaY+9*u,10.8*u,8.1*u,0.5,0,7); ctx.fill();
-    ctx.strokeStyle='#e8b25a'; ctx.lineWidth=2.2*u;                // brass cuff rim, altar side
-    ctx.beginPath(); ctx.ellipse(oHaX-15*u,oHaY+9*u,10.8*u,8.1*u,0.5,Math.PI*1.15,Math.PI*2.05); ctx.stroke();
+    ctx.fillStyle='#8a6a42'; ctx.beginPath();                      // broad cuff at the wrist, clear of the palm (round 20 +6% with the forearm: 10.8x8.1u -> 11.4x8.6u)
+    ctx.ellipse(oHaX-15*u,oHaY+9*u,11.4*u,8.6*u,0.5,0,7); ctx.fill();
+    ctx.strokeStyle='#e8b25a'; ctx.lineWidth=2.3*u;                // brass cuff rim, altar side
+    ctx.beginPath(); ctx.ellipse(oHaX-15*u,oHaY+9*u,11.4*u,8.6*u,0.5,Math.PI*1.15,Math.PI*2.05); ctx.stroke();
     drawRelicOrb(oHaX+2*u,oHaY-20*u,20*u,t);
     /* round 11: bigger modelled hand under the orb — broad palm,
        heel mass west, four thick fingers curling up round the
        orb's lower third with fingertip pads, thumb braced east.
        Orb east edge still clears the brazier flame (hand unmoved) */
-    ctx.fillStyle='rgba(226,184,140,0.97)'; ctx.beginPath();       // palm up, bearing the weight — modelled, not a white blob (round 16 radii +8% about the wrist, pad row unmoved)
-    ctx.ellipse(oHaX,oHaY+7*u,15.7*u,9.1*u,-0.18,0,7); ctx.fill();
-    ctx.fillStyle='rgba(196,142,98,0.95)'; ctx.beginPath();        // palm heel mass at the wrist side
-    ctx.ellipse(oHaX-10*u,oHaY+10*u,8.1*u,5.6*u,0.35,0,7); ctx.fill();
+    ctx.fillStyle='rgba(226,184,140,0.97)'; ctx.beginPath();       // palm up, bearing the weight — modelled, not a white blob (round 20 radii +6% about the wrist 15.7x9.1u -> 16.6x9.6u, pad centres unmoved)
+    ctx.ellipse(oHaX,oHaY+7*u,16.6*u,9.6*u,-0.18,0,7); ctx.fill();
+    ctx.fillStyle='rgba(196,142,98,0.95)'; ctx.beginPath();        // palm heel mass at the wrist side (round 20 8.1x5.6u -> 8.6x5.9u)
+    ctx.ellipse(oHaX-10*u,oHaY+10*u,8.6*u,5.9*u,0.35,0,7); ctx.fill();
     ctx.fillStyle='rgba(160,108,72,0.55)'; ctx.beginPath();        // palm hollow shade under the orb's weight
-    ctx.ellipse(oHaX-3*u,oHaY+10*u,9.2*u,4.5*u,-0.18,0,7); ctx.fill();
+    ctx.ellipse(oHaX-3*u,oHaY+10*u,9.8*u,4.8*u,-0.18,0,7); ctx.fill();
     ctx.fillStyle='rgba(255,230,190,0.80)'; ctx.beginPath();       // relic light on the palm (round 17 one notch up: hand still small at 768, value must carry it)
-    ctx.ellipse(oHaX+3*u,oHaY+3.6*u,9.5*u,4.1*u,-0.18,0,7); ctx.fill();
+    ctx.ellipse(oHaX+3*u,oHaY+3.6*u,10.1*u,4.3*u,-0.18,0,7); ctx.fill();
     ctx.fillStyle='rgba(255,246,220,0.62)'; ctx.beginPath();       // round 17 bright palm core inside the relic light, same centre — a lit cup under the orb, not a bigger hand
-    ctx.ellipse(oHaX+3*u,oHaY+3.2*u,5.4*u,2.3*u,-0.18,0,7); ctx.fill();
+    ctx.ellipse(oHaX+3*u,oHaY+3.2*u,5.7*u,2.4*u,-0.18,0,7); ctx.fill();
     /* round 12 finger separation at 768: orb light spills through
        the gaps between fingers (warm wedges drawn first), each
        finger is a skin core inside a dark under-stroke so its two
@@ -4646,22 +4669,22 @@ function drawGhost(x,y,h,opts){
       ctx.ellipse(gx3,oHaY-6.5*u,2.0*u,5.8*u,0.12,0,7); ctx.fill(); }
     const tipY=[-9.5,-12.5,-13.5,-10.5];
     for(let i=0;i<4;i++){ const fx=oHaX+(-15.0+i*9.3)*u, ty=oHaY+tipY[i]*u;
-      for(const [col,lw] of [['rgba(88,52,34,0.95)',5.8],['rgba(208,156,108,0.97)',4.0]]){ // round 16 finger core +8% with the hand; spacing/wedge/pads held
+      for(const [col,lw] of [['rgba(88,52,34,0.95)',6.1],['rgba(208,156,108,0.97)',4.2]]){ // round 20 finger core +6% with the hand (5.8/4.0 -> 6.1/4.2); spacing 9.3u/wedge 2.0u held
         ctx.strokeStyle=col; ctx.lineWidth=lw*u; ctx.beginPath();  // dark edge, then skin core inside it
         ctx.moveTo(fx,oHaY+5*u);
         ctx.quadraticCurveTo(fx-2.6*u,oHaY-4*u,fx+1.2*u,ty); ctx.stroke(); }
-      ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();     // fingertip pad pressed to the orb glass, own oval per finger
-      ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,0,7); ctx.fill();
-      ctx.fillStyle='rgba(255,238,200,0.52)'; ctx.beginPath();     // round 18: orb glow cast on the pad's inner (orb-facing) side — soft bright plane shifted up toward the orb centre, inside the round 17 rim, pad size/spacing/wedge unmoved so the hand reads at 768 by value
-      ctx.ellipse(fx+1.0*u,ty-1.7*u,2.5*u,3.1*u,0.25,0,7); ctx.fill();
-      ctx.fillStyle='rgba(255,250,230,0.55)'; ctx.beginPath();     // hotter core where pad meets glass (round 19 one notch denser 0.45 -> 0.55; inner plane 0.52, rim, size/spacing 9.3u/wedge 2.0u/pads 4.0x4.9u all stand)
-      ctx.ellipse(fx+1.0*u,ty-2.6*u,1.4*u,1.8*u,0.25,0,7); ctx.fill();
-      ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.6*u; ctx.beginPath(); // round 17 warm rim round the pad one notch up (alpha+width): pads read at 768, size/spacing/wedge unmoved
-      ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
-      ctx.strokeStyle='rgba(255,214,160,0.50)'; ctx.lineWidth=1.0*u; ctx.beginPath(); // round 17 thin warm rim down the finger's east edge, inside the dark edge so the 2.0u light wedge keeps its width
+      ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();     // fingertip pad pressed to the orb glass, own oval per finger (round 20 4.0x4.9u -> 4.3x5.2u, centre unmoved)
+      ctx.ellipse(fx+1.2*u,ty,4.3*u,5.2*u,0.25,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,238,200,0.52)'; ctx.beginPath();     // round 18: orb glow cast on the pad's inner (orb-facing) side — soft bright plane shifted up toward the orb centre, inside the round 17 rim, spacing/wedge unmoved so the hand reads at 768 by value
+      ctx.ellipse(fx+1.0*u,ty-1.7*u,2.7*u,3.3*u,0.25,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,250,230,0.55)'; ctx.beginPath();     // hotter core where pad meets glass (round 19 denser 0.55 held; inner plane 0.52, spacing 9.3u/wedge 2.0u stand, pad 4.3x5.2u round 20)
+      ctx.ellipse(fx+1.0*u,ty-2.6*u,1.5*u,1.9*u,0.25,0,7); ctx.fill();
+      ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.7*u; ctx.beginPath(); // round 17 warm rim round the pad (round 20 width +6% with the pad): pads read at 768, spacing/wedge unmoved
+      ctx.ellipse(fx+1.2*u,ty,4.3*u,5.2*u,0.25,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
+      ctx.strokeStyle='rgba(255,214,160,0.50)'; ctx.lineWidth=1.1*u; ctx.beginPath(); // round 17 thin warm rim down the finger's east edge, inside the dark edge so the 2.0u light wedge keeps its width
       ctx.moveTo(fx+1.9*u,oHaY+4*u);
       ctx.quadraticCurveTo(fx+0.2*u,oHaY-4*u,fx+2.6*u,ty+2.5*u); ctx.stroke();
-      ctx.strokeStyle='rgba(255,232,190,0.34)'; ctx.lineWidth=1.7*u; ctx.beginPath(); // round 18: soft orb light down the finger's inner upper shaft into the pad glow, inside both dark edges — wedge width kept
+      ctx.strokeStyle='rgba(255,232,190,0.34)'; ctx.lineWidth=1.8*u; ctx.beginPath(); // round 18: soft orb light down the finger's inner upper shaft into the pad glow, inside both dark edges — wedge width kept
       ctx.moveTo(fx+0.6*u,oHaY-2*u);
       ctx.quadraticCurveTo(fx+0.2*u,oHaY-6*u,fx+1.4*u,ty+3.2*u); ctx.stroke(); }
     /* round 15: thumb pad one notch west+down (16.0,-11.5 ->
@@ -4670,20 +4693,20 @@ function drawGhost(x,y,h,opts){
        finger pad (14.1,-10.5) at 768; finger spacing 9.3u,
        2.0u light wedges and 4.0x4.9u pads unchanged, orb still
        clear of the flame, lantern low west untouched */
-    for(const [col,lw] of [['rgba(88,52,34,0.95)',5.2],['rgba(208,156,108,0.97)',3.6]]){ // round 16 thumb core +8%, pad below the finger row as round 15
+    for(const [col,lw] of [['rgba(88,52,34,0.95)',5.5],['rgba(208,156,108,0.97)',3.8]]){ // round 20 thumb core +6% (5.2/3.6 -> 5.5/3.8), pad below the finger row as round 15
       ctx.strokeStyle=col; ctx.lineWidth=lw*u; ctx.beginPath();    // thumb braced on the near side, same edge+core modelling
       ctx.moveTo(oHaX+11.5*u,oHaY+6*u);
       ctx.quadraticCurveTo(oHaX+17.5*u,oHaY-1*u,oHaX+13.6*u,oHaY-6.8*u); ctx.stroke(); }
-    ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();       // thumb pad, same 4.0x5.0u
-    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,0,7); ctx.fill();
+    ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();       // thumb pad (round 20 4.0x5.0u -> 4.3x5.3u, centre unmoved, still below/separate)
+    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.3*u,5.3*u,-0.45,0,7); ctx.fill();
     ctx.fillStyle='rgba(255,238,200,0.52)'; ctx.beginPath();       // round 18: same orb glow on the thumb pad's inner side, shifted north-west toward the orb centre; pad still below/separate from the finger row
-    ctx.ellipse(oHaX+12.4*u,oHaY-8.6*u,2.5*u,3.2*u,-0.45,0,7); ctx.fill();
-    ctx.fillStyle='rgba(255,250,230,0.55)'; ctx.beginPath();       // round 19 thumb core one notch denser with the finger pads; thumb pad still below/separate
-    ctx.ellipse(oHaX+11.9*u,oHaY-9.5*u,1.4*u,1.8*u,-0.45,0,7); ctx.fill();
-    ctx.strokeStyle='rgba(88,52,34,0.90)'; ctx.lineWidth=1.1*u; ctx.beginPath(); // dark edge round the thumb pad: the crescent that separates it from the east finger pad at 768
-    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,0,7); ctx.stroke();
-    ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.6*u; ctx.beginPath(); // round 17 thumb pad warm rim up with the finger pads, pad still below/separate from the finger row
-    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
+    ctx.ellipse(oHaX+12.4*u,oHaY-8.6*u,2.7*u,3.4*u,-0.45,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,250,230,0.55)'; ctx.beginPath();       // round 19 thumb core denser 0.55 held; thumb pad still below/separate
+    ctx.ellipse(oHaX+11.9*u,oHaY-9.5*u,1.5*u,1.9*u,-0.45,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(88,52,34,0.90)'; ctx.lineWidth=1.2*u; ctx.beginPath(); // dark edge round the thumb pad: the crescent that separates it from the east finger pad at 768
+    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.3*u,5.3*u,-0.45,0,7); ctx.stroke();
+    ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.7*u; ctx.beginPath(); // round 17 thumb pad warm rim (round 20 width +6%), pad still below/separate from the finger row
+    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.3*u,5.3*u,-0.45,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
   } else if(opts.carry){
     const rHaX=-30*u, rHaY=-132*u+Math.sin(t*2.1)*2.6*u;
     ctx.strokeStyle=coatMid; ctx.lineWidth=16*u;
@@ -8449,7 +8472,7 @@ function drawCodexIcon(e,x,y,s,owned){
      ~20.5x1.10=22.6 stays inside disc r23 and clear of the price
      band (x+19.5) and name band; tick ring + seed pips removed,
      they fought the glyph at 768/thumb25 — rim + top light only */
-  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=4.8; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=5.2; ctx.lineCap='round'; ctx.lineJoin='round'; // round 20: glyph stroke 4.8 -> 5.2, scale 1.10 held — glyph still small in the disc; max extent ~22.6+0.2 half-stroke stays inside disc r23, clear of price band x+19.5 + name band, medallion pool 0.28 / owned ground / digit column all stand
   ctx.save(); ctx.scale(1.10,1.10);
   const k=e.icon;
   if(e.kind==='fragment'){
@@ -8953,7 +8976,7 @@ function drawChartScreen(){
       mh.addColorStop(0,'rgba(255,242,205,0.28)'); mh.addColorStop(1,'rgba(255,242,205,0)');
       ctx.fillStyle=mh; ctx.beginPath(); ctx.arc(x+9.7,y+48,15,0,7); ctx.fill(); }
     ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.7,y+58,9,2.8,0,0,7); ctx.fill();
-    drawCodexIcon(e,x+9.7,y+48,0.40,owned); // round 17: medallion centre 0.5px west (disc x+0.5..18.9, y+38.8..57.2) so the minus tip stops riding its rim; still clear of price band (x+19.5) and name band (ends y+34), glyph 4.8/1.10 unmoved
+    drawCodexIcon(e,x+9.7,y+48,0.40,owned); // round 17: medallion centre 0.5px west (disc x+0.5..18.9, y+38.8..57.2) so the minus tip stops riding its rim; still clear of price band (x+19.5) and name band (ends y+34); round 20 glyph stroke 5.2/scale 1.10, extent inside disc
     /* poster price + oil chip, two dark zones that never touch.
        Cell is 110px: price band x+18..74.5 (27px tall, near-black
        with a lit top edge + strong gold rim); oil chip shrinks

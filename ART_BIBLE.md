@@ -1343,3 +1343,70 @@ cores + denser owned medallion pools; grade A81<A89, paid4/6,
 2D painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy are the
 gains. NOT submitted.
+
+## Round 20 25/12 (this commit)
+ART POLISH on candidate fb11574, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 vendor
+face value one local notch up under the awning: east cheek
+plane 0.44 -> 0.52, lit jaw plane 0.33 -> 0.40, counter bounce
+0.15 -> 0.22 with its fainter cheek plane 0.10 -> 0.15, plus a
+thin warm rim (0.78 alpha, 0.8s) on the cap's dawn/east edge
+and east brim top; west cheek shade, head +6%, teal
+neckerchief + brass pin + lit cloth edge, beard notches,
+eye/brow and stall size held, no glow, no clown face, fork/
+hero/minimap/signpost uncovered; shot1 alone MAD 1v2 42.566
+-> 42.567. Shot2 upper strands east of the lantern: dark wet
+fold band (0.44 alpha, 3.0 wide) lengthwise along the lower
+edge of each of the three upper strands inside the sagging
+underside, same wet-hem language as the lower prong round 18,
+plus pale fill at the strand tips one step down (prong-shade
+gradient tip 0.42 -> 0.52, mid 0.26 -> 0.30, root held);
+blunt/wider tips, deep notches, folds to tips, darker lower
+prong, dimmed east halo + root scrim, upper gradient, 3
+strands/prong, wedge, lantern position, sparkle arch and
+storm MG luminance held, sails still brightest grayscale
+(sail ~113-120 vs sea ~71, sky ~49), hull/OIL uncovered; MAD
+1v2 42.567 -> 42.569, no east-soak compensation spent
+(soaks52 deep0.70 held). Shot3 forearm + orb hand mass ~+6%
+about the wrist: forearm strokes 20.5/15.7 -> 21.7/16.6u,
+cuff 10.8x8.1 -> 11.4x8.6u, palm 15.7x9.1 -> 16.6x9.6u, heel
+8.1x5.6 -> 8.6x5.9u, finger cores 5.8/4.0 -> 6.1/4.2, pads
+4.0x4.9 -> 4.3x5.2u (thumb 4.0x5.0 -> 4.3x5.3u, cores
+5.2/3.6 -> 5.5/3.8), inner glow/core/rim widths scaled with
+them; pad centres, spacing 9.3u, wedge 2.0u, thumb pad below/
+separate, core glow 0.55 + rim, orb clear of brazier flame,
+lantern low west held, face/body uncovered; ledger labels
+untouched. Shot4 glyph stroke 4.8 -> 5.2 at scale 1.10 held,
+extent still inside disc r23, clear of price band x+19.5 +
+name band; owned medallion pool 0.28, owned/unowned grounds
+held, digit weight900 34px cap0.78 right-aligned x+53.5, m
+straight column x+54.5, medallion centre x+9.7, oil chip
+30.5, name 16px, 54 cells no overflow/cut. MAD 42.6-62.0 all
+pairs >40 (1v2 42.569, target >=42.50 met; 1v3 48.728, 1v4
+47.243, 2v3 43.798, 2v4 54.884, 3v4 61.976), sim 257/257,
+playtest 57/57, main.ts from / exit 0, shots 223.8-242.4KiB
+(<=245), full + 768 + thumb25 + grayscale + vendor/upper-
+tail/orb-hand/glyph before-after crops checked, overlap/
+crop/number drift 0. Remaining faults (parent eye): shot1
+vendor face still tiny under the awning (brighter cheek/jaw/
+bounce + cap rim read at tight crop only, barely at full size
+— by design, no glow, cap top mostly behind the awning
+edge); shot2 upper tips darker with wet lower-edge bands,
+yet at crop zoom the pale strands east of the lantern can
+still hint fingers/wing, storm still dark overall by design;
+shot3 hand bigger one notch but still small at 768 (pads
+slightly merge, rim + core carry it), ledger labels readable
+at 768, not thumb25; shot4 glyphs bolder in disc, still small
+in cell (disc-bound). Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, quests 97/248, routes 1296>804,
+brighter bounced vendor face + dawn cap rim + wet-banded
+darker upper fray + bigger orb hand + bolder codex glyphs;
+grade A81<A89, paid4/6, 2D painterly vs his 3D foreground —
+still NOT_WINNING on grade/art depth, completion + banked +
+focal hierarchy are the gains. NOT submitted.
