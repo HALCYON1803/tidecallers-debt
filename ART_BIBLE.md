@@ -2371,3 +2371,90 @@ clears 43 with 2v3 bought back to 43.514; grade A81<A89,
 paid4/6, 2D painterly vs his 3D foreground — still
 NOT_WINNING on grade/art depth, completion + banked +
 focal hierarchy are the gains. NOT submitted.
+
+## Round 34 25/12 (this commit)
+Shot1 the west dome by the GREAT WRECK label stops being a
+flat teal cap: dawn stands EAST, so the shell is a curved
+plane dark in the west raking through verdigris to a warm
+east rim, ribs are modelled grooves (shade west lip, lit
+east lip, east ribs catching more dawn), patina weeps run
+down the shell over two seam courses, the finial stem and
+ball take a dawn rim, the house under the dome is
+plane-shaded west-dark/east-warm under a lit cornice, its
+two small windows burn warm amber in deep frames with
+mullions, lit sills and frame shadows on the wall, and the
+dome throws a three-layer shadow west across the pool.
+Bright saturated east pays for the west shade (darkening
+the west measured WORSE for 1v2 — shot2's west is dark
+too); GREAT WRECK label, stall and fork tag 2 untouched,
+1v2 43.237 -> 43.138 measured on shot1 alone.
+Shot2 the BG twin pillars stop being flat blue columns
+with a pale disc between them: each shaft, capital, base
+and the entablature take a cold storm plane (cold light
+east, west sunk in shade) under a haze wash thickest at
+the top and a haze band on the water; the arch glow is a
+gradient — hot core at the waterline, west edge dissolving
+into the storm, east rim hottest, halo fading to nothing —
+replacing the flat gateGlow disc and the open-gate beam
+for shot2 pillars only; its light drags down the channel
+in nine broken vertical streaks and both columns cast
+sunk shadows into the water, broken by waterline strokes.
+Dark west + dissolved glow edges pay for the small bright
+core: 1v2 43.138 -> 43.129, 2v3 43.514 -> 43.542; captain,
+sail, pier and banked sign untouched, sails still the
+brightest grayscale mass (west sail 116.5 mean luminance
+vs arch core 65.4, pillars 54.9).
+Shot3 the two hanging lamps stop being flat boxes:
+bevelled bronze cap and font (lit top arris, shaded
+underside, arch-side bevel catch), glass a warm radial
+gradient with its hot core at the flame cooling to amber
+corners, mullions with lit arch-side edges, chain links
+with warm rims casting their shadow on the wall behind,
+an elliptical glow pool on wall/column at each lamp's own
+height (west 142, east 226) and the lamp's shadow falling
+down the wall away from the arch. Warm light pays 2v3:
+43.542 -> 43.597 measured; cards, ledger, arch and
+captain untouched.
+Shot4 every chart pill sits ON the sea instead of printed
+flat: a thin shadow cast south-east onto sea/island and a
+bevel gradient lit along the top edge sinking to shade at
+the foot (chartLabel, gate/PAID sub-pill, region pill,
+confluence yield pill); a PAID pill runs one step warmer
+than a waiting pill — warm bronze plate, hotter top bevel
+— while gate pills stay cool. Text position and size
+untouched everywhere; codex badge, glyph1.12, digit34,
+m x+54.5, oil30.5, name16px and all 54 cells untouched.
+Thin bright highlight lines on every pill cost ~15KiB of
+JPEG (shot4 244.9KiB) and were cut — the bevel gradient
+alone carries the top light: shot4 JPEG 229.7KiB (<=238),
+1v4 48.079 -> 48.187 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.129
+minimum, 1v3 46.738, 1v4 48.187, 2v3 43.597, 2v4 56.234,
+3v4 60.739), numbers frozen (paid4/6 night3 codex18/54
+banked+430 shot2+352 sighted148/163 quests97/248
+posts21/46 sites9/24 soundings20/62 confluences1/6
+ledger-620/+6 grade A81 fork-15/-23/-42 drift0), sim
+257/257, playtest 57/57, main.ts from / exit 0, shots
+230.9/227.9/233.5/229.7KiB (<=245), full + 768 + thumb25
++ grayscale + dome/pillars/lamps/chart before-after crops
+checked, overlap/crop/number drift 0. Remaining faults
+(parent eye): shot1 the dome's west pool shadow is mostly
+off-frame/behind the house and reads as a dark ground
+strip more than a dome-shaped cast, east window lower
+half still sits behind the GREAT WRECK label; shot2 the
+arch reflection streaks and sunk column shadows are
+subtle behind reeds and waterline rings at 768, pillar
+east cold edge is a full-size read; shot3 lamp shadows
+are faint against the already warm wall and the west
+glow pool spills a little onto the arch frame stone;
+shot4 pill bevel/SE shadow are deliberately thin for
+JPEG and nearly vanish at thumb25, only the PAID warmth
+reads there; 1v2 buffer over 43.0 is 0.129, the thinnest
+pair. Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/
+144 landmarks): banked 430>231, sighted 148/163, named
+163>144, quests 97/248, routes 1296>804, dome/pillars/
+lamps/pills no longer flat fields and every MAD pair
+clears 43; grade A81<A89, paid4/6, 2D painterly vs his
+3D foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
