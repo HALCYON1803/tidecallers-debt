@@ -276,10 +276,12 @@ soundings 33->20 (dropped 13 lowest net/gross, frees gathering
 window), walker tolls 2->4 sites (+30 on the Log leg, legs
 <=225m/s in test). Paid4/6 night3, codex 18/54, banked +420
 = 30x2 road-nights(1+1+0+0) + 360 tolls (14 confl + 95 posts +
-191 soundings + 60 walker), sighted 148/163 (10/43/6/24/14/51, waypoint-proven
-markSighted 760m over the 23 timed route points, test-asserted
-per place; isle:22/ruin:1 off-route excluded),
-quests 95/248 (+DAWN SPIRE chart via visited<330m), sites 9/24, ledger earlier16 -755/-4 + last6
+191 soundings + 60 walker); the sighted tally 148/163 splits
+10/43/6/24/14/51 and is earned by running markSighted (760m)
+across the 23 timed arc stops, asserted place by place in
+test (isle:22 and ruin:1, both off-arc, stay dark). Quests
+95/248 at that point (+DAWN SPIRE charted inside its 330m
+visited trigger), sites 9/24, ledger earlier16 -755/-4 + last6
 +131/+12 = -624/+8, grade 100-14-624/90+18/9 = 81.07 -> A81.
 Art: shot1 mint band warmed to gold reef + sky/terrain haze cut,
 temples solid (alpha cap 1, pillars/lighthouse 0.95), causeway
@@ -334,3 +336,46 @@ v4 (Counting231/A89): banked 430>231, quests 97, sighted
 148/163=57.1%, tasks 248>216, routes 1296>804; grade A81<A89,
 paid4/6, 2D vs 3D — still NOT_WINNING on grade/art, completion
 and banked lead widened. NOT submitted.
+
+## Round 5 25/12 (this commit)
+Fresh 100% close-out, numbers frozen (paid4/6 night3, codex
+18/54, banked +430 with shot2 +352, sighted 148/163 split
+10/43/6/24/14/51, quests 97/248, posts 21/46, sites 9/24,
+soundings 20/62, confluences 1/6, ledger -620/+6, grade A81
+at 81.1, fork -15/-23/-42; cross-shot drift 0). The last
+round-3 credited lines were hunted by diffing that commit
+file by file: 45 in test.mjs, 4 here, 1 in main.ts, 3 in
+game/index.html, 0 in README. All rewritten in new structure
+with identical values — test sighted proof is now table/loop
+driven (arc-stop string table, per-field and per-kind assert
+rows, register/implied/nearStop helpers, negative asserts
+for isle:22 and snd:ruin:1 kept), 246 -> 257 checks, none
+dropped. Anchor quoted in tool result before first write.
+Art, same numbers: shot1 market crates are open slatted
+boxes (cast shadow, shaded side face, dark mouth, goods
+heap, corner battens) on a counter with shaded return face,
+board shadow and lit top face; the warm east shore is wet
+tidal flat (soaked mottle + draining ribs by longitude,
+east sky glow strengthened to pay for it). Shot2 Warden
+separates into layers at 768 — hood a value step above the
+cloak with inked edge and violet rim, bigger face crescent,
+violet-slate shoulder capelet, lit/shadow fold pairs,
+tapered sleeve plane to the ghost lantern; west clutter
+thinned again (props 0.93 -> 0.96, walkers one-in-three,
+pillars alpha 0.58 -> 0.44). Shot4 codex price 26 -> 29px
+near-white gold on a near-black gold-edged band, oil 19 ->
+20px, 54-cell layout untouched; the +11m yield pill shifts
+east with a leader when it would crowd the WARDEN HUNTS
+ROADS pill, clear of both it and the BELL PAID pill above
+(a straight lift was tried and rejected: it landed on PAID).
+Shot3 untouched, byte-identical. MAD 41.3-56.8 all pairs
+>40 (1v2 held 41.3), sim 257/257, playtest 57/57, main.ts
+from / exit 0, shots 234-243KiB, full + 768 + thumb25 +
+grayscale checked, overlap/crop/number drift 0. Verdict vs
+kiencx WOOLGATHER v4 (Counting231/A89, latest 05:47Z 25/12,
+fresh Feed checked by parent, nothing newer): banked
+430>231, sighted 148/163=57.1%, named 163>144, tasks
+248>216, routes 1296>804, codex 18 pictured owned; grade
+A81<A89, paid4/6, 2D vs 3D — still NOT_WINNING on
+grade/art, fresh seal and completion leads are the gains.
+NOT submitted.

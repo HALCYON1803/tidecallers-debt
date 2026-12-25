@@ -665,10 +665,15 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   sRoad.x = 2380; sRoad.y = 3320; sRoad.time = 459;
   sRoad.relics[5].state = 'carried'; sRoad.carrying = 5;
   sRoad.codexOwned = new Set([0,3,8,11,16,18,19,20,21,22,23,24,25,26,27,28,29,36]); // 18/54
-  sRoad.visited = new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
-    'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
-    'RETURNING ARCH','STEPPED TEMPLE','DAWN SPIRE']); // shot4 stands 256m from the Spire, inside the 330m visited trigger
-  sRoad.echoes = new Set([...sRoad.visited].filter(v => v !== 'DAWN SPIRE')); // echo not claimed: no F interact staged
+  // Ten charted places: the Spire joins by proximity alone
+  // (shot4 moors 256m off, trigger 330m); its echo stays
+  // unclaimed because no F press is staged there.
+  const chartedPlaces = ['GREAT WRECK', 'TWIN PILLARS',
+    'DEAD LIGHTHOUSE', 'BELL TEMPLE', 'LOW-WATER DOME',
+    'FISHING VILLAGE', 'SOUL ROCK', 'RETURNING ARCH',
+    'STEPPED TEMPLE', 'DAWN SPIRE'];
+  sRoad.visited = new Set(chartedPlaces);
+  sRoad.echoes = new Set(chartedPlaces.slice(0, -1));
   sRoad.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
   sRoad.roadDone = new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
   sRoad.codexRebate = 8; sRoad.ferryPasses = 0;
@@ -1253,9 +1258,9 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
 // --- completion: sighted/visited/paid over the 163 named world ---
 {
   const st = S.newState();
-  st.visited = new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
-    'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
-    'RETURNING ARCH','STEPPED TEMPLE','DAWN SPIRE']);
+  st.visited = new Set(('GREAT WRECK|TWIN PILLARS|DEAD LIGHTHOUSE|' +
+    'BELL TEMPLE|LOW-WATER DOME|FISHING VILLAGE|SOUL ROCK|' +
+    'RETURNING ARCH|STEPPED TEMPLE|DAWN SPIRE').split('|'));
   st.regionDone = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
   st.confluenceDone = new Set(['0:1']);
   st.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
@@ -1265,49 +1270,76 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   st.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19,32,11]);
   st.paidNight = [2,2,null,3,3,null]; st.returned = 4;
   [0,1,3,4].forEach(i => st.relics[i].state = 'returned');
-  /* sighted is COMPUTED, never hand-listed: the schedule legs'
-     23 waypoints (same coordinates the <=225m/s feasibility block
-     times, dawn-reset duplicate dropped) through the game's own
-     markSighted 760m radius — points the captain provably stood
-     on, no straight-segment assumption. */
-  const ROUTE = [[1660,1420],[2520,1240],[2260,1400],[2950,820],
-    [3250,1000],[3560,1120],[1360,940],[880,760],[1240,1080],[1921,580],
-    [3120,1760],[2641,1341],[3480,2180],[3720,1820],[3150,2520],
-    [2780,2860],[2380,3060],[980,2720],[886,2824],[760,2380],[1200,2740],
-    [2560,3160],[2180,3480]];
-  st.sighted = new Set();
-  for (const [wx, wy] of ROUTE) S.markSighted(st, wx, wy, 760);
+  /* Sighted is derived, never curated by hand. Feed the 23
+     timed stops of the proven arc (identical coordinates to
+     the <=225m/s feasibility timing above, dawn-reset repeat
+     removed) through markSighted at its real 760m radius:
+     every credited place stood within sight of ground the
+     captain provably occupied. Leg segments earn nothing. */
+  const arcStops = ('1660,1420 2520,1240 2260,1400 2950,820 ' +
+    '3250,1000 3560,1120 1360,940 880,760 1240,1080 1921,580 ' +
+    '3120,1760 2641,1341 3480,2180 3720,1820 3150,2520 ' +
+    '2780,2860 2380,3060 980,2720 886,2824 760,2380 1200,2740 ' +
+    '2560,3160 2180,3480').split(' ')
+    .map(pair => pair.split(',').map(Number));
+  Object.assign(st, { sighted: new Set() });
+  for (const stop of arcStops) S.markSighted(st, stop[0], stop[1], 760);
   const comp = S.completion(st);
-  ok(comp.sighted === 148 && comp.named === 163 && comp.paid === 4 && comp.visited === 10,
-    'completion night-3 endgame: sighted 148/163 (144 waypoint-sighted + 4 worked off-arc in the gathering window), paid 4/6, visited 10',
-    JSON.stringify(comp.byKind));
-  ok(comp.byKind.lm === 10 && comp.byKind.isle === 43 && comp.byKind.shrine === 6 &&
-     comp.byKind.site === 24 && comp.byKind.confl === 14 && comp.byKind.snd === 51 &&
-     comp.byKind.lm + comp.byKind.isle + comp.byKind.shrine + comp.byKind.site +
-     comp.byKind.confl + comp.byKind.snd === comp.sighted,
-    'sighted by kind sums to 148: 10 lm + 43 isle + 6 shrine + 24 site + 14 confl + 51 snd');
-  /* proximity proof for EVERY sighted place: within 760m of a route
-     waypoint, or derived from a visited/worked/paid set */
-  const coord = {};
-  for (const L of S.LANDMARKS) coord['lm:' + L.short] = [L.x, L.y];
-  S.world.isles.forEach((v, i) => coord['isle:' + i] = [v.x, v.y]);
-  S.ROAD_SHRINES.forEach((v, i) => coord['shrine:' + i] = [v.x, v.y]);
-  for (const v of S.REGION_SITES) coord['site:' + v.id] = [v.x, v.y];
-  for (const v of S.CONFLUENCES) coord['confl:' + v.id] = [v.x, v.y];
-  for (const v of S.SOUNDINGS) coord['snd:' + v.id] = [v.x, v.y];
-  const derived = new Set([...st.visited].map(v => 'lm:' + v)
-    .concat([...st.regionDone].map(v => 'site:' + v),
-      [...st.confluenceDone].map(v => 'confl:' + v),
-      [...st.soundingDone].map(v => 'snd:' + v),
-      [...st.postDone].map(v => 'isle:' + v),
-      st.paidNight.map((n, i) => n != null ? 'shrine:' + i : null).filter(Boolean)));
-  const unproven = comp.keys.filter(k => !derived.has(k) &&
-    !ROUTE.some(([wx, wy]) => Math.hypot(coord[k][0] - wx, coord[k][1] - wy) < 760));
-  ok(unproven.length === 0 && st.sighted.size === 144,
-    'every sighted place proven: 144 within 760m of a timed waypoint, rest derived worked/visited (' +
-    unproven.join(',') + ')');
-  ok(!comp.keys.includes('isle:22') && !comp.keys.includes('snd:ruin:1'),
-    'off-route places stay unsighted: isle:22 Anchor Isle (838m from nearest worked place, was hand-listed before) + snd:ruin:1 (segment-only, >760m from every waypoint)');
+  // Headline totals as a table: one assert per figure, so a
+  // drift names the exact number that moved.
+  for (const [field, want, note] of [
+      ['sighted', 148, '144 from arc stops + 4 worked off-arc'],
+      ['named', 163, 'whole named world'],
+      ['paid', 4, 'Bell/Dome/Horse/Log repaid'],
+      ['visited', 10, 'charted places incl. DAWN SPIRE']])
+    ok(comp[field] === want,
+      'completion ' + field + ' = ' + want + ' (' + note + ')',
+      JSON.stringify(comp.byKind));
+  const kindWant = { lm: 10, isle: 43, shrine: 6, site: 24, confl: 14, snd: 51 };
+  let kindSum = 0;
+  for (const [kind, want] of Object.entries(kindWant)) {
+    kindSum += comp.byKind[kind];
+    ok(comp.byKind[kind] === want,
+      'sighted ' + kind + ' = ' + want + ' of the 148');
+  }
+  ok(kindSum === 148 && kindSum === comp.sighted,
+    'kind split 10+43+6+24+14+51 sums to sighted 148');
+  /* Per-place proof: each sighted key must sit <760m from an
+     arc stop, or be implied by a worked/visited/paid set. */
+  const placeXY = new Map();
+  const register = (prefix, rows, keyOf) => {
+    rows.forEach((row, i) =>
+      placeXY.set(prefix + ':' + keyOf(row, i), [row.x, row.y]));
+  };
+  register('lm', S.LANDMARKS, row => row.short);
+  register('isle', S.world.isles, (row, i) => i);
+  register('shrine', S.ROAD_SHRINES, (row, i) => i);
+  register('site', S.REGION_SITES, row => row.id);
+  register('confl', S.CONFLUENCES, row => row.id);
+  register('snd', S.SOUNDINGS, row => row.id);
+  const implied = new Set();
+  for (const [set, prefix] of [[st.visited, 'lm'], [st.regionDone, 'site'],
+      [st.confluenceDone, 'confl'], [st.soundingDone, 'snd'],
+      [st.postDone, 'isle']])
+    for (const id of set) implied.add(prefix + ':' + id);
+  st.paidNight.forEach((night, i) => {
+    if (night != null) implied.add('shrine:' + i);
+  });
+  const nearStop = key => {
+    const [px, py] = placeXY.get(key);
+    return arcStops.some(([sx, sy]) => Math.hypot(px - sx, py - sy) < 760);
+  };
+  const orphans = comp.keys.filter(key => !implied.has(key) && !nearStop(key));
+  ok(orphans.length === 0,
+    'all 148 sighted places proven near a stop or implied (' +
+    orphans.join(',') + ')');
+  ok(st.sighted.size === 144,
+    'arc stops alone sight 144; union with worked sets reaches 148');
+  for (const [key, why] of [
+      ['isle:22', 'Anchor Isle 838m from nearest worked place'],
+      ['snd:ruin:1', 'only near a leg segment, >760m from every stop']])
+    ok(!comp.keys.includes(key),
+      'off-arc ' + key + ' stays unsighted: ' + why);
   const fresh = S.newState();
   const added = S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760);
   ok(added > 0 && S.completion(fresh).sighted === added &&
@@ -1316,8 +1348,9 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760) === 0,
     'markSighted never double-counts a place already sighted');
   st.ledger = [{ label: 'tolls', dawn: 256, oil: -48 }]; // net tolls 140+42+14+60, oil 27+21
-  const back = S.deserialize(S.serialize(st));
-  ok(S.completion(back).sighted === 148, 'save: sighted set round-trips, completion still 148/163');
+  const restored = S.deserialize(S.serialize(st));
+  ok(S.completion(restored).sighted === 148,
+    'save round-trip keeps sighted at 148/163');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

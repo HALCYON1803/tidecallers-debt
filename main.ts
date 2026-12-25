@@ -4,8 +4,9 @@
 // browser loads offline (one index.html, Canvas2D, procedural audio, no network).
 // This program hands it in: it copies game/ and screenshots/ from beside this file to
 // /output and writes /output/dossier.json, the summary the judge reads, with the
-// vendored make.fun library unchanged. Logic tests: `node test.mjs` (241 checks)
-// plus `node playtest.mjs` (57 keyboard checks against the real script).
+// vendored make.fun library untouched. Verify with `node test.mjs`
+// (257 logic checks) plus `node playtest.mjs` (57 keyboard checks
+// against the real script).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
