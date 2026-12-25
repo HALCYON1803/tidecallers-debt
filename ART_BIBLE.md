@@ -1957,3 +1957,71 @@ surfaces; grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 29 25/12 (this commit)
+MAD MARGIN BOUGHT BACK + THREE FLAT FIELDS MODELLED, on
+candidate 97491d8, numbers frozen absolute (paid4/6 night3,
+codex18/54, banked +430 with shot2 +352, sighted148/163,
+quests97/248, posts21/46, sites9/24, soundings20/62,
+confluences1/6, ledger -620/+6, grade A81, fork -15/-23/-42;
+drift 0). Anchor quoted in tool result before first write;
+counted file edited only with the write/edit tools; NOT
+submitted.
+Shot4 parchment reclaims the margin round 28's vignette
+spent: corner falloff halved (0.42 -> 0.21, mid 0.10 ->
+0.05), a smooth warm radial glow brightens the sheet's heart
+instead, sand tooth eased 0.16 -> 0.12 so the sheet reads
+smooth and JPEG-lean, and the COUNTED banner's top bevel
+catches more light (0.22 -> 0.40, lip 0.80/2.2 -> 0.96/2.8)
+with every word/number unmoved; codex badge, glyph1.12,
+digit34, m x+54.5, oil30.5, name16px, 54 cells,
+chart/compass/route untouched. Measured right after this
+fix alone: 1v4 44.959 -> 47.081, 2v4 52.449 -> 55.444, 3v4
+59.186 -> 62.121, shot4 JPEG 244.9 -> 244.5KiB. Shot1 dawn
+sky stops being a flat band: three thin strata lengths
+(y64/92/122, cool slate bodies, dawn caught on the lower
+edge with a hot thread under each) stretch over the hills
+with real gaps, painted before the moon and under
+panels/tower; a far haze sheet settles between the two hill
+ranges and a thin warm rim grazes the near ridge's east run
+only, west crest left in cool shade (lowMoon state only, so
+the storm shot is untouched by this pass). Shot2 storm sky
+gets weather: two rolling cloud layers scalloped across the
+top (far layer higher/darker, near layer bellied), a thin
+cold-lit thread under each belly hottest toward the
+lightning quarter, a pale cold streak of sky under the far
+cloud foot east-weighted, and midground rain thickening
+toward the Warden's east — all in the sky pass behind
+sails/Warden/motes/HUD, lightning struck later over the
+cloud; sails remain the brightest grayscale mass. Shot3
+foreground floor modelled at floor level: warm candle pools
+spreading south from both brazier feet, ten sheen streaks
+raking in perspective toward the altar axis, and the
+captain's long soft shadow thrown south-east in three
+feathered layers with head blob and boot contact shade;
+altar, runner, braziers, captain, plaques, ledger and
+bottom banner all draw over it. MAD exact RGB 64x36 BICUBIC
+all pairs >42 (1v2 42.799 -> 42.712, floor >=42.60 held;
+1v3 48.040, 1v4 47.029, 2v3 44.080, 2v4 55.511, 3v4
+61.909), sim 257/257, playtest 57/57, main.ts from / exit
+0, shots 227.0/227.8/228.2/244.5KiB (<=245), full + 768 +
+thumb25 + grayscale + strata/cloud/floor/banner before-after
+crops checked, overlap/crop/number drift 0. Remaining
+faults (parent eye): shot1 strata and east rim read at
+full/768 but go faint at thumb25, and the warm lower edge
+sits close in value to the cream sky behind it; shot2 the
+far cloud layer still merges into the top navy (the bellied
+near layer + cold threads carry the read) and the MG rain
+lives only in the sky band behind the brig; shot3 sheen
+streaks lean a touch ray-like in the foreground and the
+captain shadow's head blob lands under the bottom banner,
+so the visible cast ends at the banner's top edge; shot4
+JPEG 244.5KiB still sits close under the 245 cap and the
+1v2 buffer is thin (42.712 vs 42.60 floor). Verdict vs
+kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks):
+banked 430>231, sighted 148/163, named 163>144, quests
+97/248, routes 1296>804, parchment margin reclaimed and
+sky/storm/floor no longer flat fields; grade A81<A89,
+paid4/6, 2D painterly vs his 3D foreground — still
+NOT_WINNING on grade/art depth, completion + banked +
+focal hierarchy are the gains. NOT submitted.
