@@ -984,3 +984,68 @@ slots + wet-cloth tail + separated orb fingers + simplified
 bold glyphs; grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth, completion
 + banked + focal hierarchy are the gains. NOT submitted.
+
+## Round 15 25/12 (this commit)
+ART POLISH on candidate e8cd706, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 slot
+52 lower core one notch brighter (outer 0.42 -> 0.49, core
+0.60 -> 0.68, lower glints +0.06; feathered point stops
+unchanged so the tip still dissolves into leaves) — three
+west gaps balanced, fork/hero/minimap/signpost uncovered;
+shot1 alone MAD 1v2 42.461 -> 42.463. Vendor face one
+contrast notch inside the same stall size (skin #e8c49c ->
+#f0d2aa, cap shadow 0.32 -> 0.42, eyes 0.85x1.05 ->
+0.95x1.15 darker, brows/mouth/nose darker+thicker, beard
+rim 0.35 -> 0.48, neckerchief deepened so it stops reading
+as a second mouth; cheek planes kept soft, no clown face).
+Shot2 pale prongs one step down (tail fill 0.78 -> 0.69
+darker slate, inner lit plane 0.55 -> 0.45) plus one broad
+dark fold band lengthwise down each prong (root to near the
+fray, sagging, thin lit crease above it) — pale plane breaks
+into cloth folds, less wing at crop zoom; three strands/
+prong + wedge + fold bands + lantern whole kept, sparkle
+arch exclusion unchanged, sails brightest grayscale (sail
+box mean 116 vs sea 58, sky 64), storm dark, hull/OIL
+uncovered. Darker tail spent MAD (1v2 42.463 -> 42.450), so
+east soak/shelf half-notch darker in compensation (soaks
+46 -> 49, deep 0.64 -> 0.67 / mid 0.54 -> 0.57, sheen
+0.28 -> 0.26, dawn band 0.11 -> 0.10, rib lip 0.64/2.9 ->
+0.67/3.0, algae 0.66 -> 0.69; inlet/road skips unchanged,
+three values kept). Shot3 thumb pad one notch west+down
+(16.0,-11.5 -> 13.6,-6.8) below the finger row bracing the
+orb underside, dark edge crescent round the pad separating
+it from the east finger pad at 768; finger spacing 9.3u,
+2.0u light wedges, 4.0x4.9u pads, skin core/rim/palm/heel
+kept, orb clear of the flame, lantern low west unchanged.
+Shot4 medallion contrast one notch (disc one value step
+darker owned+unowned, rim alpha 0.85/0.50 -> 0.98/0.82
+lw 1.7 -> 2.0, dark inner ring r20.6, halo dimmed, top
+light 0.85/2.2 -> 0.96/2.5) so the glyph pops at thumb25;
+glyph stroke 4.8 + scale 1.10 untouched, extent still clear
+of price band x+19.5 + name band, digit auto-fit + m column
+x+53.5 + name 16px unmoved, 54 cells no overflow/cut. MAD
+42.5-61.9 all pairs >40 (1v2 42.489, target >=42.45 met,
+round 14 42.461; 1v3 48.732, 1v4 47.090, 2v3 43.691,
+2v4 54.453, 3v4 61.924), sim 257/257, playtest 57/57,
+main.ts from / exit 0, shots 223.8-242.1KiB (<=245), full +
+768 + thumb25 + grayscale + gap52/vendor/Warden-tail/
+orb-fingers/medallion crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 vendor face
+still small, beard/moustache mask-like at tight zoom (reads
+as a vendor head at full/768); shot2 upper pale prong behind
+the lantern still hints wing, storm dark overall; shot3
+hand still small at 768, ledger labels condensed; shot4
+glyphs pop more but still small in cell (disc-bound), digits
+condensed (exact at 768, glyphs at thumb25). Verdict vs
+kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks):
+banked 430>231, sighted 148/163, named 163>144, quests
+97/248, routes 1296>804, balanced west slots + cloth-fold
+tail + separated thumb pad + higher-contrast medallions;
+grade A81<A89, paid4/6, 2D painterly vs his 3D foreground —
+still NOT_WINNING on grade/art depth, completion + banked +
+focal hierarchy are the gains. NOT submitted.
