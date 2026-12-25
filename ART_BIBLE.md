@@ -767,3 +767,78 @@ clumped painterly depth + storm moon/sparkle/reflection +
 cloth tail; grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth, completion
 + banked + focal hierarchy are the gains. NOT submitted.
+
+## Round 12 25/12 (this commit)
+ART POLISH on candidate ad628eb, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 west
+leaf wall opens three true breathing gaps (centres 52/116/182,
+front-layer width 30/28/24px): every west FG system — painterly
+masses (all layers), chase grass, meadow fringe — pushes its
+blades to the gap lips via one westGapPush helper (blade count
+preserved, lips stack denser = clumps keep density, west lip
+lean cut to ~0.36x so it never leans into the slot, east lip
+leans away so the slot widens upward), and the west ground
+shadow is carved out of the same columns so the bright pool
+shows through; fork cards/hero/minimap/signpost uncovered
+(signpost reads inside the 182 slot). Measured: shot1 edits
+alone lifted MAD 1v2 42.401 -> 42.463, widening the first gap
+52+-15 settled 42.444 — bright west gaps gain MAD, no east-soak
+compensation needed. Seed heads pushed apart in all three FG
+systems so variants read at 768: slim near-black 3.0x11 /
+standard 5.2x15 / fat pale 7.4x20 (painterly; chase 2.4x9.5 /
+4.2x13.5 / 6.0x18, meadow same language), colour + fluff
+contrast widened (fat fluff alpha 0.98 r2.0, slim 0.28 r0.9).
+Shot2 Warden cloak tail tips frayed: each prong of the wedge
+ends in three separated rounded strands with notches between,
+undersides sagging like wet cloth, inner lit plane ends rounded
+short of the fray, rims end at the fray roots; wedge + three
+fold shadow bands + lit fill (142,162,190) kept, lantern whole
+over the tail. Sparkle ladder broken: per-dash hashed spacing
+along the path (t jitter +-0.0375), perpendicular offset +-22px
+with ~20% of dashes thrown 26-48px further off-axis, length
+x0.52-1.48, tilt +-3px, satellite glints hashed side/distance;
+mean length/alpha unchanged so bright area does not grow,
+dashes clamped south of the hull waterline (py>=622 east of
+x650), hull/OIL uncovered, sails still brightest grayscale
+(main sail mean 116 vs sea 45, sky 51), storm still dark.
+Shot3 orb fingers separated at 768: warm orb-light wedges in
+the three inter-finger gaps, fingers spread 7.4u->8.6u apart
+with differing lengths (middle longest), each finger a skin
+core (208,156,108) inside a dark under-stroke so both edges
+stay distinct, fingertip pads bigger own ovals (3.1x3.9u) with
+warm upper rim, thumb same edge+core modelling; palm/heel
+kept, orb still clear of the brazier flame, lantern low west.
+Shot4 medallion 0.36->0.40 with centre x+10.5->x+10.2: disc
+x+1.0..19.4 / y+38.8..57.2 clears the price band (x+19.5) and
+name band (ends y+34), glyph strokes 2.6->3.2 read at 768,
+digit auto-fit + serif m at x+53.5 column + name 16px unmoved,
+54 cells no overflow/cut. MAD 42.4-61.9 all pairs >40 (1v2
+42.436, target >=42.40 met, up from round 11 42.401; 1v3
+48.722, 1v4 47.053, 2v3 43.717, 2v4 54.409, 3v4 61.885),
+sim 257/257, playtest 57/57, main.ts from / exit 0, shots
+224.6-241.6KiB (<=245), full + 768 + thumb25 + grayscale +
+west-wall/seed-head/Warden-tail/sparkle/orb-fingers/medallion
+crops checked, overlap/crop/number drift 0. Remaining faults
+(parent eye): shot1 first gap (52) weaker than 116/182 — dark
+reef rock sits behind it, so it reads as a notch not a bright
+slot; fat pale seed heads now prominent enough to risk
+confetti at thumb25; vendor face small. Shot2 tail strands
+still slightly spiky at crop zoom though no blade point
+remains, one off-axis sparkle dash crosses the temple arch
+base west of the foam, storm dark overall, MAD 1v2 margin over
+target only +0.036. Shot3 fingers separate but pads still
+small at 768, ledger labels condensed. Shot4 medallion whole
+and bigger but glyphs still small in cell, digits condensed
+(exact at 768, glyphs at thumb25). Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked 430>231,
+sighted 148/163, named 163>144, quests 97/248, routes
+1296>804, west wall now breathes in clumps with pool slots +
+frayed cloth tail + irregular sparkle; grade A81<A89, paid4/6,
+2D painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy are
+the gains. NOT submitted.
