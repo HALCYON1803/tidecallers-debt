@@ -1276,3 +1276,70 @@ brighter ledger labels + lifted owned medallions; grade
 A81<A89, paid4/6, 2D painterly vs his 3D foreground —
 still NOT_WINNING on grade/art depth, completion + banked +
 focal hierarchy are the gains. NOT submitted.
+
+## Round 19 25/12 (this commit)
+ART POLISH on candidate daeeec9, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 vendor:
+thin warm strip on the awning underside over the vendor bay
+only — counter bounce caught on the cloth just inside the front
+edge (vertical gradient alpha 0.44 at the edge fading to 0 over
+4.2s, clipped to the awning trapezoid, no spill over face or
+background, no artificial glow; raised from 0.34 after crop
+check showed it vanishing); small brass pin at the neckerchief
+knot centre (r0.42s, dark rim, echoing the earring) + lit cloth
+edge one notch up along both slanted sides (0.80/0.85s) so the
+teal triangle separates from the teal torso; head +6%, cheek/jaw
+planes, beard notches, eye/brow, stall size held, fork/hero/
+minimap/signpost uncovered; shot1 alone MAD 1v2 42.567 ->
+42.566. Shot2 upper strand tips east of the lantern one notch
+blunter/wider (tip spans ~7 -> ~8.5, flatter end curve, all
+four path copies — outline/wedge/prong-shade/scrim — moved
+together), both notches between upper strands ~2 deeper
+(apexes -163 -> -161), lengthwise fold bands + creases carried
+to the strand tips (round 15 band into strand 2, its crease
+into strand 3 across only the closed notch apex, round 16 pair
+into strands 1/2); darker lower prong + its fold bands, dimmed
+east halo + root scrim, upper gradient, 3 strands/prong, wedge,
+lantern position, sparkle arch, storm MG luminance held, sails
+still brightest grayscale, hull/OIL uncovered; MAD 1v2 held
+42.566, no east-soak compensation spent (soaks52 deep0.70
+held). Shot3 orb glow core on the inner pad/finger denser one
+notch (alpha 0.45 -> 0.55 finger + thumb, inner plane 0.52
+held); rim, size, spacing 9.3u, wedge 2.0u, pads 4.0x4.9u,
+thumb pad below/separate, orb clear of flame, lantern low west,
+face/body uncovered; ledger labels untouched. Shot4 owned
+medallion light pool one notch denser (radial alpha 0.20 ->
+0.28, r15 held); unowned cells + owned ground held, digit
+weight900 34px cap0.78 right-aligned x+53.5, m straight column
+x+54.5, medallion centre x+9.7 disc clear of price band x+19.5
++ name band, oil chip 30.5, name 16px, glyph stroke 4.8 scale
+1.10, 54 cells no overflow/cut. MAD 42.6-62.0 all pairs >40
+(1v2 42.566, target >=42.50 met; 1v3 48.728, 1v4 47.239, 2v3
+43.798, 2v4 54.875, 3v4 61.967), sim 257/257, playtest 57/57,
+main.ts from / exit 0, shots 223.8-242.3KiB (<=245), full +
+768 + thumb25 + grayscale + vendor/upper-tail/orb-hand/
+medallion before-after crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 vendor face
+still tiny under the awning (warm underside strip + lit
+neckerchief V + brass pin read at crop, strip barely
+perceptible at full size — by design, no glow); shot2 upper
+tips blunter/wider with folds to the tips and deeper notches,
+yet at crop zoom the pale strands east of the lantern can still
+hint fingers, storm still dark overall by design; shot3 hand
+still small at 768 (denser core + rim carry it, size held),
+ledger labels readable at 768, not thumb25; shot4 owned
+medallions separate a touch better, glyphs still small in cell
+(disc-bound). Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, quests 97/248, routes 1296>804, warm
+awning underside + brass-pinned lit-edge neckerchief + blunter
+fold-banded upper fray with deeper notches + denser orb-pad
+cores + denser owned medallion pools; grade A81<A89, paid4/6,
+2D painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy are the
+gains. NOT submitted.
