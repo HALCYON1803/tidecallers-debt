@@ -673,21 +673,21 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   sRoad.roadDone = new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
   sRoad.codexRebate = 8; sRoad.ferryPasses = 0;
   sRoad.confluenceDone = new Set(['0:1']);
-  sRoad.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
+  sRoad.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19,32,11]); // + Gull Rock E437 + Mourning E445, worked after shot2
   sRoad.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
     'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
     'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
     'reef:36']);
   sRoad.yieldBonus = S.tollAudit(sRoad).gross + 60; // + walker tolls 4 sites x15
   const rqShot4 = S.questChain(sRoad);
-  ok(rqShot4.done === 95 && rqShot4.total === 248 &&
-     S.bankedBalance(sRoad) === 420 && S.roadNights(sRoad) === 2,
-    'shot4 endgame quests 95/248 (94 + DAWN SPIRE chart quest via visited<330m; sighted-unworked places earn none), banked 60 roads+360 tolls=420, next = ' +
+  ok(rqShot4.done === 97 && rqShot4.total === 248 &&
+     S.bankedBalance(sRoad) === 430 && S.roadNights(sRoad) === 2,
+    'shot4 endgame quests 97/248 (95 + 2 late tide-posts worked on arc waypoints; sighted-unworked places earn none), banked 60 roads+370 tolls=430, next = ' +
     rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
   sRoad.roadDone.add('3:lamp');
   const rqDone = S.questChain(sRoad);
-  ok(rqDone.done === 96 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 3).done,
-    'road tasks: roadDone completes the lamp task, quests 96/248');
+  ok(rqDone.done === 98 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 3).done,
+    'road tasks: roadDone completes the lamp task, quests 98/248');
   sRoad.roadDone.delete('3:lamp');
   // endgame grade, formula untouched, REAL ledger: two dawns -360,
   // codex/toll costs in, grouped by system (earlier16 -480 + last6 +87)
@@ -699,7 +699,7 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     { label:'drew lamp oil at the wreck, 4 rounds', dawn:-32, oil:152 },
     { label:'dawn took night 1', dawn:-360, oil:0 },
     { label:'20 soundings, net of costs', dawn:140, oil:-27 },
-    { label:'19 tide-posts, net of costs', dawn:38, oil:-19 },
+    { label:'21 tide-posts, net of costs', dawn:42, oil:-21 },
     { label:'repaid The Tolling Name', dawn:30, oil:4 },
     { label:'Tollmarket Quay oil (market 8m)', dawn:-8, oil:14 },
     { label:'customs scale oil', dawn:-4, oil:10 },
@@ -716,12 +716,12 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     { label:'price tablets rebate', dawn:-3, oil:0 }];
   const lvEnd = S.ledgerView(sRoad.ledger, 6), gEnd = S.grade(sRoad);
   ok(lvEnd.rows.length === 7 && lvEnd.earlier.count === 16 &&
-     lvEnd.earlier.dawn === -755 && lvEnd.total.dawn === -624 &&
-     lvEnd.total.oil === 8 &&
-     lvEnd.rows.reduce((a,e) => a + e.dawn, 0) === -624,
-    'endgame ledger: earlier16 -755m/-4 oil + last6 +131m/+12 oil = TOTAL -624m / +8 oil');
+     lvEnd.earlier.dawn === -751 && lvEnd.total.dawn === -620 &&
+     lvEnd.total.oil === 6 &&
+     lvEnd.rows.reduce((a,e) => a + e.dawn, 0) === -620,
+    'endgame ledger: earlier16 -751m/-6 oil + last6 +131m/+12 oil = TOTAL -620m / +6 oil');
   ok(gEnd.letter === 'A' && gEnd.score === 81,
-    'endgame grade A 81 = 100-14 nights -624/90 dawn +18/9 codex = 81.07 (formula unchanged)');
+    'endgame grade A 81 = 100-14 nights -620/90 dawn +18/9 codex = 81.11 (formula unchanged)');
   const gNight6 = S.grade(Object.assign({}, sRoad, { night:6 }));
   ok(gNight6.score === 60 && gNight6.letter === 'C',
     'same state at night6 caps at ' + gNight6.score + ' (100-35-6.93+2): speed is the grade, thresholds untouched');
@@ -759,15 +759,15 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
       'grade ceiling night3 = ' + bound.toFixed(2) + ' < 88.5 even crediting every toll (credits ' +
       credits + ', dawns -720): 89 cannot be staged honestly');
     ok(100 - 21 + 6 === 85, 'grade ceiling night4 = 85 (100-21+6 codex cap)');
-    /* PARETO: paid5+codex18+banked<=420 on night4, best honest
+    /* PARETO: paid5+codex18+banked<=430 on night4, best honest
        ledger (3 dawns -1080, 5 repays +150, cheapest legal
        codex18 -222, toll net capped by banked: roads 180 max
-       leaves gross<=240, net<=240, other credits <=60) still
+       leaves gross<=250, net<=250, other credits <=60) still
        grades B — so the poster keeps paid4 night3 A81 with
-       codex18/banked420/sighted148 instead of paid5 B~70. */
-    const night4Paid5Bound = 79 - (1080 - 150 + 222 - 240 - 60) / 90 + 2;
+       codex18/banked430/sighted148 instead of paid5 B~71. */
+    const night4Paid5Bound = 79 - (1080 - 150 + 222 - 250 - 60) / 90 + 2;
     ok(night4Paid5Bound < 72 && night4Paid5Bound > 68,
-      'Pareto: paid5+codex18+banked<=420 night4 grade bound ' +
+      'Pareto: paid5+codex18+banked<=430 night4 grade bound ' +
       night4Paid5Bound.toFixed(1) + ' (B) — paid5 poster cannot keep A honestly');
   }
   /* SCHEDULE FEASIBILITY: mandatory legs of the staged arc, each
@@ -808,6 +808,96 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
       'schedule relics exposed at fetch: Bell E210 Dome E250 Horse E350 Log E430 Name E445');
     ok(!exposedAt(3,396) && !gateAt(2,434),
       'paid5 night3 blocked: Horse drowned by shot2 (fetch must precede E366) and Letter gate shut at E434 — the owed Letter is forced, not chosen');
+  }
+  /* LATE TIDE-POSTS worked after shot2, waypoint-proven: trigger
+     radius 210m (interact() bestPost), tide gate depth<0.55m
+     (interactTidePost), cost -3 dawn/-1 oil for +5 banked, net
+     +2/-1 in the grouped ledger row. Gull Rock stands 61m from
+     the E437 rebate waypoint; F there would fire the price-tablet
+     site (other=0), so the captain steps to the post itself —
+     rebate->post->fetch Name is 1439m against the leg's 1800m
+     budget (225m/s x 8s), and at the post bdPost=0 <= other+20
+     with no sounding/confluence verb within 200m to steal F.
+     Mourning Isle stands 127m from the E445 Name fetch; after
+     the relic is taken other=206m (Walker Bell site), so
+     127 <= 206+20 and F raises it at the same spot, no detour. */
+  {
+    const gull = S.TIDE_POSTS[32], mourn = S.TIDE_POSTS[11];
+    const dGull = Math.hypot(gull.x - 1200, gull.y - 2740);
+    const dMourn = Math.hypot(mourn.x - 2560, mourn.y - 3160);
+    const depthAt = (post, E) => S.waterLevel(14 + E) - post.elev;
+    const viaGull = dGull + Math.hypot(2560 - gull.x, 3160 - gull.y);
+    const nearestPost = (x, y) => S.TIDE_POSTS
+      .map(p => Math.hypot(p.x - x, p.y - y)).sort((a, b) => a - b);
+    const nearestOf = (list, x, y) => Math.min(...list
+      .map(v => Math.hypot(v.x - x, v.y - y)));
+    ok(dGull < 210 && depthAt(gull, 437) < S.FOOT_MAX_DEPTH &&
+       viaGull <= 225 * 8 && nearestPost(1200, 2740)[0] === dGull &&
+       nearestOf(S.SOUNDINGS, 1200, 2740) > 200 &&
+       nearestOf(S.CONFLUENCES, 1200, 2740) > 200,
+      'late post Gull Rock: ' + dGull.toFixed(0) + 'm from rebate waypoint (<210 trigger), depth ' +
+      depthAt(gull, 437).toFixed(2) + 'm < 0.55 gate at E437, detour via post ' +
+      viaGull.toFixed(0) + 'm <= 1800m leg budget, nearest post, no sd/cf verb within 200m');
+    ok(dMourn < 210 && depthAt(mourn, 445) < S.FOOT_MAX_DEPTH &&
+       nearestPost(2560, 3160)[0] === dMourn &&
+       nearestOf(S.SOUNDINGS, 2560, 3160) > 200 &&
+       nearestOf(S.CONFLUENCES, 2560, 3160) > 200 &&
+       dMourn <= Math.hypot(2560 - 2380, 3160 - 3060) + 20,
+      'late post Mourning Isle: ' + dMourn.toFixed(0) + 'm from Name fetch (<210 trigger), depth ' +
+      depthAt(mourn, 445).toFixed(2) + 'm < 0.55 gate at E445 (drowned at E421.5 walker leg), ' +
+      'F wins after relic take (127 <= other 206+20), no sd/cf verb within 200m');
+    for (const [post, E] of [[gull, 437], [mourn, 445]]) {
+      const probe = S.newState(); probe.time = 14 + E; probe.oil = 89;
+      const res = S.interactTidePost(probe, post);
+      const entry = probe.ledger[probe.ledger.length - 1];
+      ok(res.ok && entry.dawn === 2 && entry.oil === -1 &&
+         probe.yieldBonus === 5 && probe.oil === 88,
+        'late post ' + post.name + ' interact at E' + E +
+        ': ok, ledger net +2 dawn/-1 oil, +5 banked (grouped row 21 posts net +42/-21)');
+    }
+    /* ceiling, same waypoint-trigger scope after shot2 (E>=410):
+       the only unclaimed posts inside 210m with the tide gate
+       open are 32+11; no unlocked site inside 175m, no open
+       confluence inside 200m; the one sounding inside 200m is
+       ruin:15 at the repay-Log waypoint, whose detour
+       (temple->ruin->rebate 794m) busts that leg's 675m budget,
+       and the next soundings miss the trigger outright
+       (ruin:6 201m, reef:15 204m). Sighted is not worked. */
+    const lateLegs = [[410,3480,2180],[412.5,3720,1820],[417,3150,2520],
+      [419.5,2780,2860],[421.5,2380,3060],[430,980,2720],[431.5,886,2824],
+      [434,760,2380],[437,1200,2740],[445,2560,3160],[447.5,2180,3480]];
+    const donePosts = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
+    const doneSites = new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']);
+    const doneSnds = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
+      'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
+      'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16','reef:36']);
+    const paidByE = E => E >= 434 ? [0,1,3,4] : [0,1,3];
+    const workablePosts = new Set(), sndInTrigger = [];
+    let minSite = 1e9, minCf = 1e9;
+    for (const [E, x, y] of lateLegs) {
+      for (const p of S.TIDE_POSTS)
+        if (!donePosts.has(p.id) && Math.hypot(p.x - x, p.y - y) < 210 &&
+            depthAt(p, E) < S.FOOT_MAX_DEPTH) workablePosts.add(p.id);
+      for (const s of S.REGION_SITES)
+        if (!doneSites.has(s.id) && paidByE(E).includes(s.templeId))
+          minSite = Math.min(minSite, Math.hypot(s.x - x, s.y - y));
+      for (const c of S.CONFLUENCES)
+        if (c.id !== '0:1' && paidByE(E).includes(c.a) && paidByE(E).includes(c.b))
+          minCf = Math.min(minCf, Math.hypot(c.x - x, c.y - y));
+      for (const s of S.SOUNDINGS)
+        if (!doneSnds.has(s.id) && Math.hypot(s.x - x, s.y - y) < 200)
+          sndInTrigger.push(s.id);
+    }
+    const ruin15 = S.SOUNDINGS.find(s => s.id === 'ruin:15');
+    const viaRuin15 = Math.hypot(ruin15.x - 760, ruin15.y - 2380) +
+      Math.hypot(1200 - ruin15.x, 2740 - ruin15.y);
+    ok([...workablePosts].sort((a, b) => a - b).join() === '11,32' &&
+       minSite > 175 && minCf > 200 &&
+       sndInTrigger.join() === 'ruin:15' && viaRuin15 > 225 * 3,
+      'worked ceiling after shot2: only posts 11+32 inside trigger+gate; nearest unlocked site ' +
+      Math.round(minSite) + 'm (>175), open confluence ' + Math.round(minCf) +
+      'm (>200), sole sounding in trigger ruin:15 detour ' + Math.round(viaRuin15) +
+      'm > 675m leg budget — quests 97 is the waypoint-proven cap');
   }
   // Warden hunts lit roads from paid>=2, drain x1.45 at paid3, L still works
   ok(S.wardenHuntTarget(paidState([0], 3, [2])) === null &&
@@ -1021,20 +1111,20 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   const p3 = S.permanence(sShot3, 0);
   ok(p3.bankedDawnMin === 60 && p3.roadNights === 2 && p3.paidCount === 4,
     'banked roads alone: 30 x (1+1+0+0) road-nights = +60 with 4 roads lit');
-  // shot3/4 endgame tolls: 1 confluence 14 + 19 posts 95 + 20 soundings 191
-  // = 300 audit gross, +60 walker tolls = 360 tolls on the poster
+  // shot3/4 endgame tolls: 1 confluence 14 + 21 posts 105 + 20 soundings 191
+  // = 310 audit gross, +60 walker tolls = 370 tolls on the poster
   sShot3.confluenceDone = new Set(['0:1']);
-  sShot3.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
+  sShot3.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19,32,11]);
   sShot3.soundingDone = new Set(['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
     'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
     'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
     'reef:36']);
   const audit3 = S.tollAudit(sShot3);
   sShot3.yieldBonus = audit3.gross + 60;
-  ok(audit3.gross === 300 && audit3.confYield === 14 && audit3.postYield === 95 &&
-     audit3.soundingYield === 191 && audit3.costDawn === 108 && audit3.costOil === 46 &&
-     S.bankedBalance(sShot3) === 420 && S.permanence(sShot3, 0).bankedDawnMin === 420,
-    'banked shot3/4 endgame: 60 roads + 360 tolls (14+95+191+60 walker, costs 108m/46 oil) = +420 poster');
+  ok(audit3.gross === 310 && audit3.confYield === 14 && audit3.postYield === 105 &&
+     audit3.soundingYield === 191 && audit3.costDawn === 114 && audit3.costOil === 48 &&
+     S.bankedBalance(sShot3) === 430 && S.permanence(sShot3, 0).bankedDawnMin === 430,
+    'banked shot3/4 endgame: 60 roads + 370 tolls (14+105+191+60 walker, costs 114m/48 oil) = +430 poster');
   // confluence gating: dark until BOTH temples repaid, refusal names the debt
   const cf01 = S.CONFLUENCES.find(x => x.id === '0:1');
   const locked = S.interactConfluence(S.newState(), cf01);
@@ -1172,7 +1262,7 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
     'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
     'reef:36']);
-  st.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19]);
+  st.postDone = new Set([23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19,32,11]);
   st.paidNight = [2,2,null,3,3,null]; st.returned = 4;
   [0,1,3,4].forEach(i => st.relics[i].state = 'returned');
   /* sighted is COMPUTED, never hand-listed: the schedule legs'
@@ -1225,7 +1315,7 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'markSighted at Bell Temple sights nearby named places in real play (+' + added + ')');
   ok(S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760) === 0,
     'markSighted never double-counts a place already sighted');
-  st.ledger = [{ label: 'tolls', dawn: 252, oil: -46 }];
+  st.ledger = [{ label: 'tolls', dawn: 256, oil: -48 }]; // net tolls 140+42+14+60, oil 27+21
   const back = S.deserialize(S.serialize(st));
   ok(S.completion(back).sighted === 148, 'save: sighted set round-trips, completion still 148/163');
 }

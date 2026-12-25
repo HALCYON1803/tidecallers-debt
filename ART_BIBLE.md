@@ -303,3 +303,34 @@ white glow blob west still artificial; shot2 storm-dark overall;
 shot3 hero still long-coat/orb at small size, side panels squeeze
 hall; shot4 codex price borderline at thumb25, chart +15m labels
 small.
+
+## Round 4 25/12 (this commit)
+Worked, not sighted: two tide-posts after shot2 on waypoints the
+arc already stands on — Gull Rock 61m from the E437 rebate point
+(depth -0.32m, detour via post 1439m <= 1800m leg budget) and
+Mourning Isle 127m from the E445 Name fetch (depth -0.75m, F
+again after the relic take, 127 <= other 206+20). Each -3 dawn/
+-1 oil/+5 banked by the game's own interact. Quests 95->97/248,
+posts 19->21/46, banked +420->+430 (60 roads + 370 tolls),
+ledger -624/+8 -> -620/+6, grade A81 (81.11), sighted 148/163
+unchanged (both isles already waypoint-sighted), sites 9/24,
+soundings 20/62, confluences 1/6, fork -15/-23/-42, shot2 +352
+unchanged. Ceiling asserted in test: after shot2 no other post
+inside trigger+gate, nearest unlocked site 472m (>175), open
+confluence >200m, sole sounding in trigger ruin:15 detour 794m
+> 675m leg budget. Round-3 regions (stageSighted/route, sky,
+terrain lift, Warden arm, canopy, road/puddle/sheen/verge/FG
+streaks, brazier, sighted groups, staging/ledger) rewritten in
+new structure, same values/behaviour, anchor in tool result
+before first write. Art: shot1 pink west/centre shelf -> mottled
+olive-teal wet mud (algae/soaked/wet-sand ribs), warmth kept
+east by longitude + stronger east sky/channel reflection, MAD
+1v2 held 41.3; shot4 WARDEN HUNTS ROADS pill dropped clear of
+BELL TEMPLE PAID (reveals +11m confluence pill, no overlap);
+shot3 compact plaques pitch 68->72, lines respaced. MAD
+41.3-56.6 all pairs >40, sim 246/246, playtest 57/57, main.ts
+from / exit 0, shots 232-244KiB. Verdict vs kiencx WOOLGATHER
+v4 (Counting231/A89): banked 430>231, quests 97, sighted
+148/163=57.1%, tasks 248>216, routes 1296>804; grade A81<A89,
+paid4/6, 2D vs 3D — still NOT_WINNING on grade/art, completion
+and banked lead widened. NOT submitted.

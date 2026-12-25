@@ -1866,23 +1866,32 @@ function drawSky(){
   const dawn=clamp((st.nightT/S.NIGHT_SEC-0.55)/0.45,0,1); // last stretch of night warms toward dawn
   const storm=S.waterLevel(st.time)>1;                     // high tide brings the Warden's weather
   const lowMoon=S.waterLevel(st.time)<-1.1&&dawn<0.3;      // bared reef under a cold moon: its own place
-  const g=ctx.createLinearGradient(0,0,0,214);
-  // dawn burns gold/teal, storm sinks to blue ink, low-moon glitters
-  // pale teal over green reef — three tide states, three palettes (MAD)
-  g.addColorStop(0,storm?'#061830':lowMoon?'#aacfc0':mixHex('#08182c','#4a4a8e',dawn)); // low-tide sky pale teal-gold: carries MAD vs storm navy while meadow stays deep
-  g.addColorStop(0.55,storm?'#102f4c':lowMoon?'#eae3b2':mixHex('#11304a','#d07a62',dawn));
-  g.addColorStop(1,storm?'#26586e':lowMoon?'#ffe9b2':mixHex('#26586a','#ffd27a',dawn)); // storm deep navy (focal sails carry the light); low tide bright WARM dawn vs shot2 cool dark (MAD by state)
-  ctx.fillStyle=g; ctx.fillRect(0,0,VW,214);
+  /* sky ramp by tide state, table-driven: storm ink, bared-reef
+     pale teal-gold, otherwise the dawn blend. The bright low-tide
+     sky is what pays frame difference against the storm shot while
+     the wet shelf below stays deep olive-teal. */
+  const skyStops=storm?[[0,'#061830'],[0.55,'#102f4c'],[1,'#26586e']]
+    :lowMoon?[[0,'#b2d4c2'],[0.55,'#eee5b4'],[1,'#ffebb4']]
+    :[[0,mixHex('#08182c','#4a4a8e',dawn)],[0.55,mixHex('#11304a','#d07a62',dawn)],
+      [1,mixHex('#26586a','#ffd27a',dawn)]];
+  const skyGrad=ctx.createLinearGradient(0,0,0,214);
+  for(const [at,col] of skyStops) skyGrad.addColorStop(at,col);
+  ctx.fillStyle=skyGrad; ctx.fillRect(0,0,VW,214);
   if(storm){ ctx.fillStyle='rgba(10,22,36,0.85)';          // torn storm cloud bank over the horizon
     for(let i=0;i<9;i++){ const cx2=(i*173+((animT*9)%173))% (VW+200)-100;
       ctx.beginPath(); ctx.ellipse(cx2,26+hash2(i,5)*44,120+hash2(i,9)*90,20+hash2(i,13)*16,0,0,7); ctx.fill(); } }
   if(dawn>0.45){ const sg=ctx.createRadialGradient(VW*0.86,148,4,VW*0.86,148,300);
     sg.addColorStop(0,'rgba(255,196,110,'+(0.55*dawn)+')'); sg.addColorStop(1,'rgba(255,150,80,0)');
     ctx.fillStyle=sg; ctx.fillRect(0,0,VW,170); }
-  if(lowMoon){ const sg=ctx.createRadialGradient(VW*1.0,196,10,VW*1.0,196,VW*0.74);
-    sg.addColorStop(0,'rgba(255,202,116,0.85)'); sg.addColorStop(0.5,'rgba(255,184,100,0.40)'); // east sky brighter: pays the MAD the deepened meadow spends, warm stays east
-    sg.addColorStop(1,'rgba(255,176,96,0)'); // dawn breaks EAST: warm horizon quarter, west stays cool teal
-    ctx.fillStyle=sg; ctx.fillRect(0,0,VW,214); }
+  if(lowMoon){ /* first light owns the EAST quarter only: a wide warm
+       wash anchored off-frame right, west horizon left cool teal.
+       Strengthened this round to carry the frame difference the
+       darkened wet shelf spends. */
+    const eastGlow=ctx.createRadialGradient(VW,196,10,VW,196,VW*0.82);
+    for(const [at,rgba] of [[0,'rgba(255,206,120,0.92)'],
+        [0.5,'rgba(255,188,102,0.46)'],[1,'rgba(255,176,96,0)']])
+      eastGlow.addColorStop(at,rgba);
+    ctx.fillStyle=eastGlow; ctx.fillRect(0,0,VW,214); }
   const rnd=S.mulberry32(99);
   for(let i=0;i<84;i++){ const x=rnd()*VW,y=rnd()*105; ctx.globalAlpha=0.25+rnd()*0.65;
     ctx.fillStyle='#dfeef2'; ctx.fillRect(x,y,rnd()<0.12?2:1.2,rnd()<0.12?2:1.2); }
@@ -1936,7 +1945,7 @@ const RAMP={
      so the ghost/temple focal (bright warm) wins the frame; the old
      pale drySand bleached shot 3 into a beige field at dawn */
   deep:[4,34,66], mid:[8,68,102], shallow:[12,92,104], foamSea:[34,110,108], // saturated sea: low-tide water is teal depth, never grey slab
-  wetSand:[96,78,50], drySand:[140,114,74], grassLo:[38,80,50], grassHi:[19,58,40], // deep olive-teal meadow, never lime
+  wetSand:[64,76,54], drySand:[106,106,72], grassLo:[38,80,50], grassHi:[19,58,40], // wet shore is olive-teal mud, never pink dry sand; meadow deep, never lime
   rock:[74,80,84], peak:[148,156,150], stormDeep:[2,20,46], dawnSand:[206,160,94],
 };
 function terrainRGB(e,w,x,y,dawn){
@@ -1957,7 +1966,7 @@ function terrainRGB(e,w,x,y,dawn){
     c=mix3(c,[86,168,152],smooth01(0.62,0.92,fbm(x*0.16+517,y*0.16+913))*0.22*(d<1.4?1:0.25));
     c=mix3(c,[10,52,78],smooth01(0.58,0.9,fbm(x*0.11+211,y*0.11+613))*0.20*(d>0.6?1:0.3));
   } else {                                       // bared land: height ramp + living patches
-    const sand=mix3(RAMP.wetSand,dawn>0.35?[148,120,80]:RAMP.drySand,smooth01(-0.1,0.75,ee));
+    const sand=mix3(RAMP.wetSand,dawn>0.35?[122,118,78]:RAMP.drySand,smooth01(-0.1,0.75,ee));
     let grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
     /* muted sea-meadow: patch contrast kept LOW — high-contrast saturated
        patches at this scale read as confetti, not land (parent eye, 25/12) */
@@ -1973,8 +1982,19 @@ function terrainRGB(e,w,x,y,dawn){
        only as a damp rim at the shore, never a bleach field behind the
        spire (shot-3 failure of the live build) */
     c=mix3(sand,grass,smooth01(-0.42,-0.02,ee+(n2-0.5)*0.3));
+    /* tidal flat texture: below the grass line the bared shelf is
+       mottled wet mud — algae pools, dark soaked patches and pale
+       wet-sand ribs alternate by noise, so the west/centre shelf
+       reads as worked shore, not one pink slab */
+    if(ee<0.12){
+      const flat=smooth01(0.12,-0.7,ee);
+      c=mix3(c,[46,72,58],flat*smooth01(0.42,0.78,fbm(x*0.3+517,y*0.3+211))*0.55);
+      c=mix3(c,[34,54,50],flat*smooth01(0.5,0.85,fbm(x*0.55+913,y*0.55+77))*0.45);
+      c=mix3(c,[118,118,84],flat*smooth01(0.68,0.94,fbm(x*0.8+131,y*0.8+613))*0.30);
+      c=mix3(c,[58,92,84],flat*smooth01(0.6,0.92,fbm(x*1.4+37,y*1.4+419))*0.28);
+    }
     c=mix3(c,rock,smooth01(2.35,3.5,ee+(n-0.5)*0.8));
-    if(ee<0.35) c=mix3(c,[84,104,84],(0.35-ee)*0.6);   // algae-dark reef stone
+    if(ee<0.35) c=mix3(c,[72,96,78],(0.35-ee)*0.6);   // algae-dark reef stone
     const damp=smooth01(0.66,0.9,fbm(x*0.22+913,y*0.22+517));       // wet ground sheen near dawn
     if(ee>0.3&&ee<1.6) c=mix3(c,[70,86,66],damp*0.45);
   }
@@ -2020,13 +2040,20 @@ function terrainRGB(e,w,x,y,dawn){
      storm high water drowns in blue ink, dawn low reef glows gold
      over teal, deep-night low stays cold */
   if(w>1){ r=r*0.36; gg=gg*0.49+4; b=b*0.92+18; } // storm sea deep navy: bright sails/hull foam/sign are the focal light, sea stays dark
-  else if(w<-1.1&&dawn<0.3){ /* bared reef at moonrise: DEEP emerald land, teal water,
-       gold only where slope catches light — NO additive bleach (the old
-       +66/+46 constant flattened every contour into one gold-green shelf
-       and painted the white west glow). Multiplicative lift keeps the
-       slope-light ratio, so FG/MG/BG value steps survive. */
-    if(d>0.02){ r=r*0.98+18; gg=gg*1.40+32; b=b*1.20+30; }        // water: bright turquoise channel catching east sky — reflection carries MAD, meadow stays deep
-    else { r=r*1.40+32; gg=gg*1.00+18; b=b*1.00+28; } }             // land: DEEP olive-teal (west/centre meadow was chartreuse-orange at 1.78/+58) — warm survives only on east slope-light + sky, value for MAD carried by east sky/reflection, not a bleached shelf
+  else if(w<-1.1&&dawn<0.3){ /* bared reef under a cold moon.
+       Channel water lifts bright turquoise (it mirrors the east
+       sky and carries frame difference); land stays deep
+       olive-teal wet shore — the old red-led land lift painted
+       the whole west/centre shelf pink. Warmth returns only
+       with longitude: east ground catches first light, west
+       ground does not. Multiplicative lifts keep slope ratios. */
+    if(d>0.02){ r=r*1.02+22; gg=gg*1.48+36; b=b*1.26+34; }
+    else {
+      const eastness=smooth01(2520,3450,x);
+      r=r*1.16+14+eastness*34;
+      gg=gg*1.04+20+eastness*12;
+      b=b*1.10+30-eastness*6;
+    } }
   else if(dawn>0.55){ r=r*1.22+16; gg=gg*1.10+8; b*=d>0.02?0.88:0.55; } // gold land, teal sea — saturation kept, never bleached toward the hall's amber
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
@@ -3326,12 +3353,15 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='#0a0812'; ctx.lineWidth=9; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(-104,-86); ctx.lineTo(-108,-62);   // braced legs to the deck
     ctx.moveTo(-90,-86); ctx.lineTo(-84,-62); ctx.stroke();
-    ctx.lineWidth=8;
-    ctx.beginPath(); ctx.moveTo(-86,-128);                          // arm down to the stern rail, hand lost in cloak shadow — no wheel ring at his waist (read as a stray purple target)
-    ctx.quadraticCurveTo(-76,-112,-78,-94); ctx.stroke();
-    ctx.strokeStyle='rgba(238,248,255,0.5)'; ctx.lineWidth=2;        // moon rim on the forearm keeps the silhouette legible
-    ctx.beginPath(); ctx.moveTo(-84,-126);
-    ctx.quadraticCurveTo(-74,-112,-76,-96); ctx.stroke();
+    /* near arm reaches down to the stern rail, hand swallowed by
+       cloak shadow — deliberately no wheel ring at the waist,
+       which read as a stray target. Two passes: dark limb, then
+       a thin moon rim offset toward the light. */
+    for(const [armCol,armW,pts] of [['#0a0812',8,[-86,-128,-76,-112,-78,-94]],
+        ['rgba(238,248,255,0.5)',2,[-84,-126,-74,-112,-76,-96]]]){
+      ctx.strokeStyle=armCol; ctx.lineWidth=armW; ctx.beginPath();
+      ctx.moveTo(pts[0],pts[1]);
+      ctx.quadraticCurveTo(pts[2],pts[3],pts[4],pts[5]); ctx.stroke(); }
     ctx.strokeStyle='#1a222e'; ctx.lineWidth=9; ctx.lineCap='round'; // far arm extended astern, holding the ghost lantern clear of the cloak
     ctx.beginPath(); ctx.moveTo(-112,-132);
     ctx.quadraticCurveTo(-128,-126,-136,-114); ctx.stroke();
@@ -4566,24 +4596,38 @@ function drawChaseCauseway(){
       for(const [dx,dy,w2] of [[0,-0.52,0.10],[-0.42,-0.40,0.06],[0.40,-0.44,0.06],[-0.72,-0.26,0.045],[0.74,-0.30,0.045]]){
         ctx.lineWidth=Math.max(1.8,s*w2); ctx.beginPath();
         ctx.moveTo(x,y+3); ctx.quadraticCurveTo(x+dx*s*0.4,y+dy*s*0.55,x+dx*s,y+dy*s); ctx.stroke(); }
-      const dab=(bx,by,br,col)=>{ ctx.fillStyle=col; ctx.beginPath();
-        for(let i=0;i<=9;i++){ const a=i/9*Math.PI*2;
-          const rr2=br*(0.72+hash2(seed*13+i,bx|0)*0.5);
-          const px=bx+Math.cos(a)*rr2*1.04, py=by+Math.sin(a)*rr2*0.98; // near-round crowns stacked in depth, never flattened pancake discs
-          i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); ctx.fill(); };
-      for(let k=0;k<13;k++){ const bx=x+(hash2(seed,k)-0.5)*s*1.9, // under-canopy, deep teal, widest + lowest layer
-          by=y-s*0.24-hash2(k,seed)*s*0.30;
-        dab(bx,by,s*(0.20+hash2(seed+k,k)*0.16),'rgba(20,44,34,0.96)'); }
-      for(let k=0;k<15;k++){ const bx=x+(hash2(seed+40,k)-0.5)*s*1.7, // mid leaf, olive, stepped UP and IN from the under-layer
-          by=y-s*0.52-hash2(k,seed+40)*s*0.34;
-        if(hash2(k,seed+80)>0.86) continue; // sky holes
-        dab(bx,by,s*(0.16+hash2(seed+k,k+40)*0.14),k%3?'rgba(48,80,46,0.96)':'rgba(62,92,50,0.96)'); }
-      for(let k=0;k<11;k++){ const bx=x+s*0.16+(hash2(seed+90,k)-0.5)*s*1.25, // dawn-lit crowns, east/top, narrowest + highest
-          by=y-s*0.82-hash2(k,seed+90)*s*0.32;
-        dab(bx,by,s*(0.11+hash2(seed+k,k+90)*0.11),k%2?'rgba(116,136,72,0.95)':'rgba(90,118,62,0.95)'); }
-      for(let k=0;k<6;k++){ const bx=x+s*0.30+(hash2(seed+160,k)-0.5)*s*0.8, // leader shoots: small crowns breaking the top silhouette
-          by=y-s*1.08-hash2(k,seed+160)*s*0.26;
-        dab(bx,by,s*(0.08+hash2(seed+k,k+160)*0.08),'rgba(128,146,80,0.95)'); }
+      /* one crown dab: a near-round jittered blob — crowns stack
+         in depth, they never flatten into pancake discs */
+      const crownDab=(cx2,cy2,rad,fill)=>{
+        ctx.fillStyle=fill; ctx.beginPath();
+        for(let i=0;i<=9;i++){
+          const ang=i/9*Math.PI*2;
+          const rr2=rad*(0.72+hash2(seed*13+i,cx2|0)*0.5);
+          const vx=cx2+Math.cos(ang)*rr2*1.04, vy=cy2+Math.sin(ang)*rr2*0.98;
+          if(i) ctx.lineTo(vx,vy); else ctx.moveTo(vx,vy);
+        }
+        ctx.closePath(); ctx.fill();
+      };
+      /* four stacked layers, widest+lowest first, each stepped up
+         and in, east-shifted as it rises toward the dawn:
+         [count, seedOff, xShift, xSpread, yBase, ySpread, rBase,
+          rSpread, colour(k)] — mid layer keeps sky holes */
+      const crownLayers=[
+        [13,0,0,1.9,0.24,0.30,0.20,0.16,()=>'rgba(20,44,34,0.96)'],
+        [15,40,0,1.7,0.52,0.34,0.16,0.14,
+          k=>k%3?'rgba(48,80,46,0.96)':'rgba(62,92,50,0.96)'],
+        [11,90,0.16,1.25,0.82,0.32,0.11,0.11,
+          k=>k%2?'rgba(116,136,72,0.95)':'rgba(90,118,62,0.95)'],
+        [6,160,0.30,0.8,1.08,0.26,0.08,0.08,()=>'rgba(128,146,80,0.95)']];
+      for(const [count,off,xShift,xSpread,yBase,ySpread,rBase,rSpread,colOf]
+          of crownLayers){
+        for(let k=0;k<count;k++){
+          if(off===40&&hash2(k,seed+80)>0.86) continue; // sky holes
+          crownDab(x+s*xShift+(hash2(seed+off,k)-0.5)*s*xSpread,
+            y-s*yBase-hash2(k,seed+off)*s*ySpread,
+            s*(rBase+hash2(seed+k,k+off)*rSpread),colOf(k));
+        }
+      }
       ctx.strokeStyle='rgba(255,220,158,0.75)'; ctx.lineWidth=1.9; // warm rim flecks on lit crowns
       for(let k=0;k<6;k++){ const bx=x+s*(0.25+hash2(seed+120,k)*0.75), by=y-s*(0.66+hash2(k,seed+120)*0.34);
         ctx.beginPath(); ctx.moveTo(bx-s*0.16,by);
@@ -4692,13 +4736,14 @@ function drawChaseCauseway(){
     CHASE_L.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); // bottom->gate
     CHASE_R.forEach(p=>ctx.lineTo(p[0],p[1])); // gate->bottom: simple polygon, no bowtie
     ctx.closePath(); };
-  const rg=ctx.createLinearGradient(0,400,0,812);
-  /* wet grey-blue stone under moon + first dawn: the old warm-brown
-     ramp owned the whole foreground (parent eye, 25/12) — brown now
-     survives only as lamp/dawn accents on a grey carriageway */
-  rg.addColorStop(0,'#55635f'); rg.addColorStop(0.35,'#626f6a');
-  rg.addColorStop(0.72,'#6b7670'); rg.addColorStop(1,'#47534f'); // WET STONE blue-grey, never beige plaza: warm lives only in puddle/sheen reflections + lamp mirrors below
-  ctx.fillStyle=rg; roadPath(); ctx.fill();
+  /* carriageway base: wet blue-grey stone, lit band mid-frame,
+     falling to soaked shadow at the camera. Never beige plaza —
+     warmth on this road lives only in reflections and lamps. */
+  const roadGrad=ctx.createLinearGradient(0,400,0,812);
+  for(const [at,stone] of [[0,'#55635f'],[0.35,'#626f6a'],
+      [0.72,'#6b7670'],[1,'#47534f']])
+    roadGrad.addColorStop(at,stone);
+  ctx.fillStyle=roadGrad; roadPath(); ctx.fill();
   ctx.save(); roadPath(); ctx.clip();
   /* large broken slabs: perspective rows, each row split at jittered
      joints that slant toward the vanishing gate — no ruled grid, no
@@ -4713,7 +4758,11 @@ function drawChaseCauseway(){
     cuts.push(1);
     for(let k=0;k<seg;k++){
       const a=cuts[k], b=cuts[k+1], tone=hash2(r*13,k*7);
-      ctx.fillStyle=tone>0.66?'rgba(126,152,158,0.17)':tone>0.33?'rgba(44,60,66,0.17)':'rgba(14,24,30,0.20)'; // alternating wet-stone bands: dark soaked slabs vs sky-catching slabs, reflection streaks ride on top
+      /* slab value alternates by hash: sky-catching pale stone,
+         mid soaked grey, near-black saturated stone */
+      const slabTone=tone>0.66?'rgba(126,152,158,0.17)'
+        :tone>0.33?'rgba(44,60,66,0.17)':'rgba(14,24,30,0.20)';
+      ctx.fillStyle=slabTone;
       ctx.beginPath();
       ctx.moveTo(lx0+(rx0-lx0)*a,y0+(hash2(k,r)-0.5)*5);
       ctx.lineTo(lx0+(rx0-lx0)*b,y0+(hash2(k+3,r)-0.5)*5);
@@ -4754,18 +4803,25 @@ function drawChaseCauseway(){
       ctx.strokeStyle='rgba(238,226,194,'+alpha+')';     // pale polished rut
       ctx.lineWidth=w0*(1-t0*0.86);
       ctx.beginPath(); ctx.moveTo(px(t0),py(t0)); ctx.lineTo(px(t1),py(t1)); ctx.stroke(); } };
-  track(448,762,38,0.27); track(786,824,38,0.27);   // twin cart/foot tracks, paler polish muted so beige does not return
-  track(618,793,24,0.22);                            // centre walking polish under the captain
+  /* twin wheel/foot tracks flanking a centre walking polish;
+     alphas muted so the pale rut never brings beige back */
+  for(const [trackBase,trackGate,trackW,trackA] of
+      [[448,762,38,0.27],[786,824,38,0.27],[618,793,24,0.22]])
+    track(trackBase,trackGate,trackW,trackA);
   /* puddle chain down the road axis: sky+dawn reflected in standing
      water, shrinking to the gate — the wet law reads along the route */
   for(let i=0;i<8;i++){ const t=i/8, py2=752-t*308, px2=628+(792-628)*Math.pow(t,1.3)+(hash2(i,951)-0.5)*36*(1-t);
     const pw=(150-108*t)*(0.8+hash2(i,953)*0.45), ph=pw*0.085;
-    const pg3=ctx.createLinearGradient(px2-pw/2,0,px2+pw/2,0);
-    pg3.addColorStop(0,'rgba(52,104,118,0)');
-    pg3.addColorStop(0.38,'rgba(176,232,238,'+(0.54-0.18*t)+')'); // reflection brighter on darker wet stone: east sky pays back in the road
-    pg3.addColorStop(0.62,'rgba(255,226,166,'+(0.60-0.20*t)+')');
-    pg3.addColorStop(1,'rgba(52,104,118,0)');
-    ctx.fillStyle=pg3; ctx.beginPath(); // irregular shore, never a disc
+    /* standing water mirrors sky west, dawn east; both reflections
+       strengthen as the stone darkens toward the camera, so the
+       east sky pays its light back inside the road itself */
+    const puddleGrad=ctx.createLinearGradient(px2-pw/2,0,px2+pw/2,0);
+    for(const [at,rgba] of [[0,'rgba(52,104,118,0)'],
+        [0.38,'rgba(176,232,238,'+(0.54-0.18*t)+')'],
+        [0.62,'rgba(255,226,166,'+(0.60-0.20*t)+')'],
+        [1,'rgba(52,104,118,0)']])
+      puddleGrad.addColorStop(at,rgba);
+    ctx.fillStyle=puddleGrad; ctx.beginPath(); // irregular shore, never a disc
     for(let k=0;k<=12;k++){ const a=k/12*Math.PI*2, rr3=0.78+hash2(i*7+k,955)*0.4;
       const bx=px2+Math.cos(a)*pw/2*rr3, by=py2+Math.sin(a)*ph*rr3;
       k?ctx.lineTo(bx,by):ctx.moveTo(bx,by); } ctx.closePath(); ctx.fill();
@@ -4774,16 +4830,23 @@ function drawChaseCauseway(){
     ctx.quadraticCurveTo(px2,py2-ph*1.05,px2+pw*0.32,py2-ph*0.55); ctx.stroke(); }
   /* wet sheen: sky-reflecting streaks stretched ALONG the road
      direction, irregular puddle smears — not ellipse discs */
-  for(let i=0;i<34;i++){ const sy=430+Math.pow(hash2(i,61),1.35)*368;
-    const lx=chaseEdgeX(CHASE_L,sy), rx=chaseEdgeX(CHASE_R,sy);
-    const sx=lx+hash2(i,63)*(rx-lx), sc=0.4+(sy-404)/400;
-    const len=(46+hash2(i,67)*110)*sc, wid=(5+hash2(i,69)*9)*sc;
-    const lean=(792-sx)*0.10; // streaks lean toward the vanishing point
-    ctx.fillStyle=i%3?'rgba(158,216,228,'+(0.19+hash2(i,65)*0.15)+')'
-      :'rgba(255,218,156,'+(0.18+hash2(i,65)*0.15)+')'; // moon/lamp sheen stretched along the road: the wet-stone read, stronger now the stone is dark
+  for(let i=0;i<34;i++){
+    const streakY=430+Math.pow(hash2(i,61),1.35)*368;
+    const edgeL=chaseEdgeX(CHASE_L,streakY), edgeR=chaseEdgeX(CHASE_R,streakY);
+    const streakX=edgeL+hash2(i,63)*(edgeR-edgeL);
+    const streakScale=0.4+(streakY-404)/400;
+    const streakLen=(46+hash2(i,67)*110)*streakScale;
+    const streakWid=(5+hash2(i,69)*9)*streakScale;
+    const streakLean=(792-streakX)*0.10; // lean toward the vanishing gate
+    /* two sheen sources alternate: moon-sky teal, lamp/dawn amber;
+       both stronger now the stone beneath them is dark */
+    const sheenAlpha=(i%3?0.19:0.18)+hash2(i,65)*0.15;
+    ctx.fillStyle=(i%3?'rgba(158,216,228,':'rgba(255,218,156,')+sheenAlpha+')';
     ctx.beginPath();
-    ctx.moveTo(sx-wid,sy+len*0.16); ctx.lineTo(sx+lean,sy-len*0.5);
-    ctx.lineTo(sx+wid+lean*0.4,sy-len*0.08); ctx.lineTo(sx+wid*0.4,sy+len*0.34);
+    ctx.moveTo(streakX-streakWid,streakY+streakLen*0.16);
+    ctx.lineTo(streakX+streakLean,streakY-streakLen*0.5);
+    ctx.lineTo(streakX+streakWid+streakLean*0.4,streakY-streakLen*0.08);
+    ctx.lineTo(streakX+streakWid*0.4,streakY+streakLen*0.34);
     ctx.closePath(); ctx.fill(); }
   /* moss + algae creeping from the joints near the curbs */
   for(let i=0;i<52;i++){ const sy=424+hash2(i,71)*372, side=i%2;
@@ -4800,11 +4863,14 @@ function drawChaseCauseway(){
     ctx.strokeStyle=hash2(i,47)>0.5?'rgba(14,16,12,0.4)':'rgba(240,232,205,0.16)';
     ctx.lineWidth=1.6*sc+0.6; ctx.lineCap='round'; ctx.beginPath();
     ctx.moveTo(sx,sy); ctx.lineTo(sx+(hash2(i,49)-0.5)*64*sc,sy+(hash2(i,51)-0.5)*12*sc); ctx.stroke(); }
-  // grass + reef encroachment along both curbs breaks the straight edge,
-  // reaching further into the carriageway the nearer the camera stands
-  for(let i=0;i<168;i++){ const sy=432+Math.pow(hash2(i,71),1.15)*362, side=i%2;
-    const reach=16+hash2(i,73)*(44+Math.max(0,sy-520)*0.30); // verge bites DEEP into both mid-frame edges (was a tidy kerb line at sy~500), hero/fork centre stays clear
-    const ex=side?chaseEdgeX(CHASE_R,sy)-reach:chaseEdgeX(CHASE_L,sy)+reach;
+  /* verge encroachment: grass and reef teeth bite deep into both
+     carriageway edges, deeper the nearer the camera — the kerb
+     line never survives as a tidy straight. Centre stays clear
+     for hero and fork. */
+  for(let i=0;i<168;i++){
+    const sy=432+Math.pow(hash2(i,71),1.15)*362, side=i%2;
+    const bite=16+hash2(i,73)*(44+Math.max(0,sy-520)*0.30);
+    const ex=side?chaseEdgeX(CHASE_R,sy)-bite:chaseEdgeX(CHASE_L,sy)+bite;
     const sc=0.5+(sy-404)/420;
     if(i%3===0){ ctx.fillStyle='rgba(62,74,68,0.95)'; ctx.beginPath();
       ctx.moveTo(ex-14*sc,sy+4*sc); ctx.lineTo(ex-3*sc,sy-13*sc); ctx.lineTo(ex+12*sc,sy+4*sc);
@@ -4883,16 +4949,22 @@ function drawChaseCauseway(){
      posts and the captain throwing long dawn shadows ACROSS the
      stone, so the near road is lit/shadowed planes, not one mass */
   ctx.save(); roadPath(); ctx.clip();
-  for(let i=0;i<24;i++){ const sy=500+Math.pow(hash2(i,911),1.2)*300;
-    const lx=chaseEdgeX(CHASE_L,sy)+40, rx=chaseEdgeX(CHASE_R,sy)-40;
-    const sx=lx+hash2(i,913)*(rx-lx), sc=0.55+(sy-480)/330;
-    const len=(90+hash2(i,917)*170)*sc, wid=(4+hash2(i,919)*7)*sc;
-    const lean=(792-sx)*0.16;
-    ctx.fillStyle=i%3?'rgba(176,226,234,'+(0.16+hash2(i,921)*0.12)+')'
-      :'rgba(255,222,160,'+(0.16+hash2(i,921)*0.14)+')'; // foreground reflection streaks brighter on dark wet stone
+  for(let i=0;i<24;i++){
+    const fgY=500+Math.pow(hash2(i,911),1.2)*300;
+    const fgL=chaseEdgeX(CHASE_L,fgY)+40, fgR=chaseEdgeX(CHASE_R,fgY)-40;
+    const fgX=fgL+hash2(i,913)*(fgR-fgL), fgScale=0.55+(fgY-480)/330;
+    const fgLen=(90+hash2(i,917)*170)*fgScale;
+    const fgWid=(4+hash2(i,919)*7)*fgScale;
+    const fgLean=(792-fgX)*0.16;
+    /* foreground reflections: sky teal two times in three, dawn
+       amber the third, both bright against the dark wet stone */
+    const fgAlpha=0.16+hash2(i,921)*(i%3?0.12:0.14);
+    ctx.fillStyle=(i%3?'rgba(176,226,234,':'rgba(255,222,160,')+fgAlpha+')';
     ctx.beginPath();
-    ctx.moveTo(sx-wid,sy+len*0.30); ctx.lineTo(sx+lean,sy-len*0.62);
-    ctx.lineTo(sx+wid+lean,sy-len*0.55); ctx.lineTo(sx+wid*0.6,sy+len*0.38);
+    ctx.moveTo(fgX-fgWid,fgY+fgLen*0.30);
+    ctx.lineTo(fgX+fgLean,fgY-fgLen*0.62);
+    ctx.lineTo(fgX+fgWid+fgLean,fgY-fgLen*0.55);
+    ctx.lineTo(fgX+fgWid*0.6,fgY+fgLen*0.38);
     ctx.closePath(); ctx.fill(); }
   for(const [ly,lh] of [[692,66],[596,50],[518,38]]){
     for(const side of [-1,1]){ // lamp shadow raking inward-downhill
@@ -5482,14 +5554,18 @@ function drawTempleInterior(){
   carved.forEach((e,i)=>{
     /* left wall, clear of HUD above and the captain's silhouette:
        every carved name fully readable, nothing clipped by cast */
-    const tx=30, ty=compact?232+i*68:238+i*102, th=compact?62:98; // tablets narrowed ~8%: hall breathes west
+    /* compact wall breathes vertically when four names stand:
+       72px pitch / 66px tablets (five names keep the tighter
+       68/62 so the wall still ends above the region plaques) */
+    const pitch=carved.length>4?68:72;
+    const tx=30, ty=compact?232+i*pitch:238+i*102, th=compact?pitch-6:98;
     if(compact){
       const tg3=ctx.createLinearGradient(tx,ty,tx+140,ty+th);
       tg3.addColorStop(0,'#54371a'); tg3.addColorStop(0.6,'#3d2712'); tg3.addColorStop(1,'#2a1a0c');
       ctx.fillStyle=tg3; rr(tx,ty,140,th,5); ctx.fill();
       ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.8; rr(tx,ty,140,th,5); ctx.stroke();
       ctx.fillStyle='rgba(255,214,140,0.16)'; ctx.fillRect(tx+6,ty+5,128,8);
-      text('✓ PAID',tx+11,ty+22,11.5,'#9fe8df','left','800','system-ui,sans-serif');
+      text('✓ PAID',tx+11,ty+th*0.36,11.5,'#9fe8df','left','800','system-ui,sans-serif');
       ctx.strokeStyle='rgba(159,232,223,0.75)'; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(tx+119,ty+16,8,Math.PI*0.12,Math.PI*1.28); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(tx+111,ty+24);
@@ -5499,8 +5575,8 @@ function drawTempleInterior(){
         ctx.save(); ctx.translate(tx+11,yy);
         ctx.scale(Math.min(1,118/ctx.measureText(str).width),1);
         text(str,0,0,size,col,'left',weight,font); ctx.restore(); };
-      condense(e.relic,ty+40,13.5,'#ffe2a0','700','Georgia,serif');
-      condense(e.line,ty+55,11,'rgba(226,208,172,0.95)','italic 500','Georgia,serif');
+      condense(e.relic,ty+th*0.67,13.5,'#ffe2a0','700','Georgia,serif');
+      condense(e.line,ty+th*0.90,11,'rgba(226,208,172,0.95)','italic 500','Georgia,serif');
       return;
     }
     const tg2=ctx.createLinearGradient(tx,ty,tx+152,ty+94);   // carved stone, dawn raking across
@@ -5715,7 +5791,11 @@ function drawTempleInterior(){
       ctx.quadraticCurveTo(bx+6,532,bx+7,560); ctx.closePath(); ctx.fill(); }
     else { ctx.fillStyle='rgba(120,110,100,0.5)';
       ctx.beginPath(); ctx.ellipse(bx,556,22,6,0,0,7); ctx.fill(); } };
-  brazier(ax-252,I.braziersLit>=2,1.7); brazier(878,I.braziersLit>=4,4.2); // east bowl 848-908 whole west of the FG column (909-947): flame+bowl+stand clear, uneven distances kept
+  /* braziers at uneven distances from the altar: west bowl near
+     the hero, east bowl at x878 so flame+bowl+stand (848-908)
+     stay whole west of the foreground column (909-947) */
+  for(const [brazierX,litAt,brazierSeed] of [[ax-252,2,1.7],[878,4,4.2]])
+    brazier(brazierX,I.braziersLit>=litAt,brazierSeed);
   // hanging oil lamps on chains before the arch, lit from the same oil,
   // at uneven heights so the hall never mirrors itself
   for(const [cx,cy,lit] of [[366,136,I.braziersLit>=1],[906,240,I.braziersLit>=3]]){
@@ -6782,12 +6862,18 @@ function drawSightedGroups(comp,x,y,w,cols,cellH){
     const cx=x+(i%cols)*cw, cy=y+Math.floor(i/cols)*cellH;
     ctx.fillStyle='rgba(10,26,38,0.55)'; rr(cx+2,cy+2,cw-4,cellH-4,7); ctx.fill();
     ctx.strokeStyle='rgba(159,232,223,0.28)'; ctx.lineWidth=1.2; rr(cx+2,cy+2,cw-4,cellH-4,7); ctx.stroke();
-    if(cw>=104){ drawKindIcon(kind,cx+16,cy+cellH/2,1.25); // 27px icon, reads at 768
+    /* wide cell: 27px icon, count beside it, kind label right.
+       Narrow cell: icon shrinks and count/label stack, so the
+       CONFL arcs never touch the count digits. */
+    const wideCell=cw>=104;
+    drawKindIcon(kind,cx+(wideCell?16:13),cy+cellH/2,wideCell?1.25:1.02);
+    if(wideCell){
       text(comp.byKind[kind]+'',cx+34,cy+cellH/2+7,21,'#ffffff','left','800','system-ui,sans-serif');
-      text(lab,cx+cw-7,cy+cellH/2+5,11,'#9fe8df','right','800','system-ui,sans-serif'); }
-    else { drawKindIcon(kind,cx+13,cy+cellH/2,1.02); // small cell: icon shrinks so the CONFL arcs never touch the count digits
+      text(lab,cx+cw-7,cy+cellH/2+5,11,'#9fe8df','right','800','system-ui,sans-serif');
+    } else {
       text(comp.byKind[kind]+'',cx+29,cy+16,18,'#ffffff','left','800','system-ui,sans-serif');
-      text(lab,cx+29,cy+cellH-3,9.5,'#9fe8df','left','800','system-ui,sans-serif'); }
+      text(lab,cx+29,cy+cellH-3,9.5,'#9fe8df','left','800','system-ui,sans-serif');
+    }
   });
   return Math.ceil(groups.length/cols)*cellH;
 }
@@ -7430,16 +7516,15 @@ function drawChartScreen(){
   ctx.strokeStyle='rgba(8,24,36,0.85)'; ctx.lineWidth=1.4; ctx.stroke();
   /* from two roads lit the chart warns in plain words: it hunts the
      lit roads and drains faster — multiplier from the same formula */
-  /* hunt warning rides NE of the brig in the open sea east of the
-     Bell road: staged bbox x338-570 y252-272 — clear of the BELL
-     TEMPLE label (y207-227) + PAID line (baseline 240) above and
-     the Drowned Rock isle label (x363-455 y283-303) below, overlap
-     0 with every landmark label; YOU sits west of the ghost, clear
-     of the Tollkeeper Shrine label east of its diamond */
+  /* hunt warning rides NE of the brig in open sea east of the Bell
+     road, dropped a full label-height below its old perch: staged
+     pill y282-303, a clear 30px under the BELL TEMPLE PAID pill
+     (ends y252) it used to touch, and clear above WALKER YIELD
+     (starts y318). YOU sits west of the ghost. */
   placed.push(chartLabel(S.paidCount(st)>=2
       ? 'WARDEN HUNTS ROADS ×'+(1+0.15*S.paidCount(st)).toFixed(2)
       : 'WARDEN · '+S.wardenState(st).toUpperCase(),
-    X(W.x)+(S.paidCount(st)>=2?66:0),Y(W.y)+(S.paidCount(st)>=2?-101:-40),
+    X(W.x)+(S.paidCount(st)>=2?66:0),Y(W.y)+(S.paidCount(st)>=2?-72:-40),
     '#cdb2ff','rgba(177,140,255,0.7)',bounds,11.5));
   drawGhost(X(st.x),Y(st.y)+13,40,{dir:st.dir,lantern:st.lantern,carry:st.carrying>=0}); // chart icon, not a portrait
   placed.push(chartLabel('YOU',X(st.x)-52,Y(st.y)-6,'#ffffff','rgba(255,255,255,0.6)',bounds,11.5));
@@ -7977,126 +8062,143 @@ function render(){
   drawBanner();
 }
 /* ---- deterministic shot staging (?shot=1..4, rendered by the real engine) ---- */
-/* PARETO-BALANCED SPEEDRUN staging, one shared state for shots 3+4.
-   Frontier computed from the sim itself (test.mjs asserts it):
-   paid5 on night3 is schedule-impossible (Horse drowned by shot2,
-   Letter gate shut at E434); paid5+codex18 on night4 caps at
-   grade ~70.5 (100-21 nights, three dawns -1080 in the ledger,
-   codex18 cheapest legal -222, tolls capped by banked<=420) —
-   a B poster. The balanced frontier point keeps the proven
-   night-3 arc and trades toll grind for completion: codex
-   9->18 (9 more temple offerings, prefix-legal, -142 dawn /
-   -132 oil, refilled by 4 wreck oil draws -32/+152), soundings
-   33->20 (dropped 13 lowest net/gross, freeing the gathering
-   window for the offerings), walker tolls 2->4 sites (+30,
-   Yield Cart + Walker Bell on the Log leg, legs <=225m/s in
-   test). Result: paid4/6 night3, codex 18/54, banked +420
-   = 30x2 road-nights(1+1+0+0)=60 + 360 tolls (1 confluence 14
-   + 19 posts 95 + 20 soundings 191 + 60 walker), sighted
-   148/163, quests 95/248, sites 9/24, ledger -624 dawn-min /
-   +8 oil, grade 100-14-624/90+18/9 = 81.07 -> A 81.
+/* SPEEDRUN staging on the Pareto frontier, shots 3+4 sharing one
+   state. Why not paid5: on night3 the Horse is drowned by shot2
+   and the Letter gate is shut at E434; on night4 paid5+codex18
+   grades ~71 (three dawns -1080, cheapest legal codex18 -222) —
+   a B poster. So the arc keeps night3 and spends its gathering
+   window on completion instead: codex 18 (12 prefix-legal temple
+   offerings + 5 fragments + 1 fitting, oil refilled by 4 wreck
+   draws), 20 soundings, all 4 walker sites, and — worked after
+   shot2, on waypoints the arc already stands on — two more
+   tide-posts: Gull Rock (61m from the E437 rebate waypoint,
+   depth -0.32m, a 16m detour inside the leg's 377m slack) and
+   Mourning Isle (127m from the E445 Name fetch, depth -0.75m,
+   F again at the same spot once the relic is in arms). Each is
+   the game's own interact: -3 dawn-min, -1 oil, +5 banked.
+   Result: paid4/6 night3, codex 18/54, banked +430 = 60 roads
+   (30x2 road-nights 1+1+0+0) + 370 tolls (confluence 14 +
+   21 posts 105 + 20 soundings 191 + walker 60), sighted
+   148/163, quests 97/248, sites 9/24, ledger -620 dawn-min /
+   +6 oil, grade 100-14-620/90+18/9 = 81.11 -> A 81.
    Arc timed in test.mjs at <=225m/s effective incl. interacts
    (full sail 248), gates/exposure/oil checked at arrival:
    shot1 E217.6 night2 paid0 carrying Bell; Bell repaid E235,
    Dome E254 (both night2); shot2 E396 night3 paid2 carrying
    the Horse (fetched E350 on the ebb); Horse repaid E410,
    walker sites E412.5-421.5, Log fetched E430, repaid E434,
-   Name fetched E445, inside Dawn Spire E447.5 still night3,
-   Letter still owed. */
+   rebate + Gull Rock post E437, Name fetched + Mourning post
+   E445, inside Dawn Spire E447.5 still night3, Letter owed. */
 const STAGE_POSTS=[23,4,0,10,3,44,17,35,25,5,20,41,29,14,15,45,2,38,19];
+const STAGE_LATE_POSTS=[32,11]; // Gull Rock E437 + Mourning Isle E445: after shot2, so shot1/2 subsets and the +352 sign stand
 const STAGE_SOUNDS=['reef:10','reef:18','ruin:21','ruin:18','ruin:8',
   'ruin:16','reef:1','reef:0','reef:9','reef:6','reef:21','reef:19',
   'reef:33','reef:7','reef:28','reef:12','reef:27','reef:4','reef:16',
   'reef:36']; // 20 soundings gross191 net+140 oil-27 (best net/gross subset of the old 33)
 const STAGE_CODEX=[0,3,8,11,16,18,19,20,21,22,23,24,25,26,27,28,29,36]; // 5 fragments + 12 offerings (prefix) + 1 fitting = 18/54, acquisition order legal
-function stageTolls(posts,sounds,walker){
-  st.confluenceDone=new Set(posts.length>9?['0:1']:[]);
-  st.postDone=new Set(posts);
-  st.soundingDone=new Set(sounds);
-  const audit=S.tollAudit(st);
-  st.yieldBonus=audit.gross+(walker||0);
-  return audit;
+function stageTolls(postIds,soundingIds,walkerTolls){
+  /* Tollwater (0:1) is worked at E332, after the first nine posts:
+     any staging slice past that point carries it, earlier slices
+     do not. yieldBonus is the audit gross plus walker tolls —
+     the same sum interact* would have banked one F at a time. */
+  st.postDone=new Set(postIds);
+  st.soundingDone=new Set(soundingIds);
+  st.confluenceDone=new Set(postIds.length>9?['0:1']:[]);
+  const tollAudit=S.tollAudit(st);
+  st.yieldBonus=tollAudit.gross+(walkerTolls||0);
+  return tollAudit;
 }
-/* sighted 148/163, waypoint-proven, never hand-listed: the timed
-   arc's 23 waypoints (the exact coordinates test.mjs schedules at
-   <=225m/s, dawn-reset duplicate dropped) are fed through the
-   game's own S.markSighted(st,x,y,760) — the same call real play
-   makes every frame — sighting 144 named places from points the
-   captain provably stood on; union with the 63 derived from
-   visited/worked/paid sets (10 lm + 19 isle posts + 4 shrines +
-   9 sites + 1 confluence + 20 soundings, 4 of them worked during
-   the gathering window away from the arc) = 148 = 10 lm + 43 isle
-   + 6 shrine + 24 site + 14 confl + 51 snd. Segment-only and
-   off-route places stay unsighted (snd:ruin:1 is 754m from a leg
-   but >760m from every waypoint; isle:22 Anchor Isle is 838m from
-   the nearest worked place — both excluded, asserted in test). */
-const STAGE_ROUTE=[[1660,1420],[2520,1240],[2260,1400],[2950,820],
-  [3250,1000],[3560,1120],[1360,940],[880,760],[1240,1080],[1921,580],
-  [3120,1760],[2641,1341],[3480,2180],[3720,1820],[3150,2520],
-  [2780,2860],[2380,3060],[980,2720],[886,2824],[760,2380],[1200,2740],
-  [2560,3160],[2180,3480]]; // start..inside Spire, test.mjs legs verbatim
+/* Sighted 148/163 is computed, never hand-listed. The 23 timed
+   waypoints below (test.mjs schedule coordinates, dawn-reset
+   duplicate dropped, flat x,y pairs start..inside Spire) go
+   through S.markSighted(st,x,y,760) — the exact call play makes
+   each frame — sighting 144 places from ground provably stood
+   on. Union with the worked/visited/paid derivation (10 lm +
+   21 isle posts + 4 shrines + 9 sites + 1 confluence + 20
+   soundings; the two late posts' isles were already sighted
+   from their waypoints, 4 gathering-window workings were not)
+   gives 148 = 10 lm + 43 isle + 6 shrine + 24 site + 14 confl
+   + 51 snd. Places only near a leg segment stay unsighted:
+   snd:ruin:1 (>760m from every waypoint) and isle:22 Anchor
+   Isle (838m from the nearest worked place), asserted in test. */
+const STAGE_ROUTE_XY=[
+  1660,1420, 2520,1240, 2260,1400, 2950,820, 3250,1000, 3560,1120,
+  1360,940, 880,760, 1240,1080, 1921,580, 3120,1760, 2641,1341,
+  3480,2180, 3720,1820, 3150,2520, 2780,2860, 2380,3060, 980,2720,
+  886,2824, 760,2380, 1200,2740, 2560,3160, 2180,3480];
 function stageSighted(){
   st.sighted=new Set();
-  for(const [wx,wy] of STAGE_ROUTE) S.markSighted(st,wx,wy,760);
+  for(let i=0;i<STAGE_ROUTE_XY.length;i+=2)
+    S.markSighted(st,STAGE_ROUTE_XY[i],STAGE_ROUTE_XY[i+1],760);
 }
-/* the shared night-3 endgame: Bell+Dome repaid night2, Horse+Log
-   night3, Name carried into Dawn Spire, Letter still owed;
-   9/24 sites, 18/54 codex, quests 95/248 — all read from state.
-   DAWN SPIRE is visited (chart quest done): shot4 stands 256m from
-   it and shot3 inside it, both inside the 330m visited trigger in
-   update(); its echo is NOT claimed (no F interact staged), so
-   echoes stay the other nine. Sighted-but-unworked sites/posts/
-   soundings/confluences earn no quest — sight is not work. */
+/* Shared night-3 endgame for shots 3+4: Bell+Dome repaid night2,
+   Horse+Log night3, Name in arms at Dawn Spire, Letter owed.
+   Sites 9/24, codex 18/54, quests 97/248 — every number on the
+   panels is read back out of this state, none typed in.
+   DAWN SPIRE counts visited (shot4 stands 256m off, shot3 is
+   inside; visited trigger is 330m) but its echo is not claimed:
+   no F interact is staged there, so echoes stay nine. Places
+   merely sighted earn no quest — sight is not work; the two
+   late posts earn theirs because F provably fires (see header). */
 function stageEndgame(){
-  st.returned=4; st.carrying=5;
-  [0,1,3,4].forEach(i=>st.relics[i].state='returned');
+  const repaidIds=[0,1,3,4];
+  st.returned=repaidIds.length; st.carrying=5;
+  for(const id of repaidIds) st.relics[id].state='returned';
   st.relics[2].state='lost'; st.relics[5].state='carried';
-  st.paidNight=[2,2,null,3,3,null]; // night3: 30x(1+1+0+0)=60 roads +360 tolls = +420 banked
-  const tolls=stageTolls(STAGE_POSTS,STAGE_SOUNDS,60); // walker tolls 4 sites x15
-  st.codexOwned=new Set(STAGE_CODEX); // 18/54: grade codex term 18/9 = +2
-  st.regionDone=new Set(['0:0','0:1','1:0','1:3','3:3','3:0','3:1','3:2','4:3']); // 9/24 sites, all 4 walker sites worked
-  st.roadDone=new Set(['1:lamp','1:escort','0:lamp','0:escort','0:berth','4:lamp']);
-  st.visited=new Set(['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
+  st.paidNight=[2,2,null,3,3,null]; // roads 60 + tolls 370 = banked +430
+  const allPosts=STAGE_POSTS.concat(STAGE_LATE_POSTS);
+  const tolls=stageTolls(allPosts,STAGE_SOUNDS,60); // walker 4 sites x15
+  st.codexOwned=new Set(STAGE_CODEX); // 18/54, grade term 18/9 = +2
+  st.regionDone=new Set(['0:0','0:1','1:0','1:3',   // market, customs, 2 garden beds
+    '3:3','3:0','3:1','3:2','4:3']);                // 4 walker sites + price tablets = 9/24
+  st.roadDone=new Set(['0:lamp','0:escort','0:berth',
+    '1:lamp','1:escort','4:lamp']);
+  const visitedNames=['GREAT WRECK','TWIN PILLARS','DEAD LIGHTHOUSE',
     'BELL TEMPLE','LOW-WATER DOME','FISHING VILLAGE','SOUL ROCK',
-    'RETURNING ARCH','STEPPED TEMPLE','DAWN SPIRE']);
-  st.echoes=new Set([...st.visited].filter(v=>v!=='DAWN SPIRE'));
-  st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE','FISHING VILLAGE','SOUL ROCK']);
-  stageSighted(); // sighted 148/163, same union on ledger + chart
-  st.codexRebate=8; // price-tablets rebate credit unspent
-  st.ferryPasses=0; // Cable Crossing still dark: the Letter is owed
+    'RETURNING ARCH','STEPPED TEMPLE','DAWN SPIRE'];
+  st.visited=new Set(visitedNames);
+  st.echoes=new Set(visitedNames.slice(0,-1)); // all but DAWN SPIRE
+  st.salvaged=new Set(['GREAT WRECK','DEAD LIGHTHOUSE',
+    'FISHING VILLAGE','SOUL ROCK']);
+  stageSighted(); // 148/163, identical union on ledger and chart
+  st.codexRebate=8; // unspent price-tablets credit
+  st.ferryPasses=0; // Cable Crossing dark while the Letter is owed
   return tolls;
 }
-/* grouped ledger, exact sums: earlier 16 entries -755m/-4 oil,
-   last 6 +131m/+12 oil, TOTAL -624 dawn-min / +8 oil.
-   Codex18 honest: fragments -42/-43, 12 offerings -170/-162,
-   fitting -10/-8, refilled by 4 wreck oil draws -32/+152
-   (village/wreck store: -8 dawn +38 oil a round, real mechanic).
-   Tolls net in ledger: soundings +140 (191-51), posts +38
-   (95-57), confluence +14, walker +60 — gross 360 banked. */
+/* Grouped ledger as [label, dawn-min, oil] rows, exact sums:
+   earlier 16 entries -751m/-6 oil, last 6 +131m/+12 oil,
+   TOTAL -620 dawn-min / +6 oil. Codex18 is paid in full:
+   fragments -42/-43, offerings -170/-162, fitting -10/-8,
+   refilled by 4 wreck store draws -32/+152 (-8/+38 a round,
+   the real mechanic). Toll rows are net of their interact
+   costs: soundings +140 (191-51), 21 posts +42 (105-63, the
+   two late posts +2/-1 each inside the same grouped row),
+   confluence +14, walker +60 — gross tolls 370 banked. */
 function stageLedger(){
-  return [
-    {label:'pry the hold hatch at low water',dawn:0,oil:14},
-    {label:'fitted Storm Sail at the wreck',dawn:-10,oil:-8},
-    {label:'5 ruin fragments surveyed',dawn:-42,oil:-43},
-    {label:'12 temple offerings',dawn:-170,oil:-162},
-    {label:'drew lamp oil at the wreck, 4 rounds',dawn:-32,oil:152},
-    {label:'dawn took night 1',dawn:-360,oil:0},
-    {label:'20 soundings, net of costs',dawn:140,oil:-27},
-    {label:'19 tide-posts, net of costs',dawn:38,oil:-19},
-    {label:'repaid The Tolling Name',dawn:30,oil:4},
-    {label:'Tollmarket Quay oil (market 8m)',dawn:-8,oil:14},
-    {label:'customs scale oil',dawn:-4,oil:10},
-    {label:'repaid Her Wedding Ring',dawn:30,oil:4},
-    {label:'road work, Bell + Dome shrines',dawn:0,oil:28},
-    {label:'village echo, harbour oil',dawn:0,oil:10},
-    {label:'dawn took night 2',dawn:-360,oil:0},
-    {label:'2 reef-garden harvests',dawn:-7,oil:19},
-    {label:'Tollwater confluence toll',dawn:14,oil:0},
-    {label:'repaid The Child\u2019s Wooden Horse',dawn:30,oil:4},
-    {label:'walker tolls, 4 rest sites',dawn:60,oil:0},
-    {label:'road lamp, Ledger Shrine',dawn:0,oil:4},
-    {label:'repaid The Captain\u2019s Log',dawn:30,oil:4},
-    {label:'price tablets rebate',dawn:-3,oil:0}];
+  const rows=[
+    ['pry the hold hatch at low water',0,14],
+    ['fitted Storm Sail at the wreck',-10,-8],
+    ['5 ruin fragments surveyed',-42,-43],
+    ['12 temple offerings',-170,-162],
+    ['drew lamp oil at the wreck, 4 rounds',-32,152],
+    ['dawn took night 1',-360,0],
+    ['20 soundings, net of costs',140,-27],
+    ['21 tide-posts, net of costs',42,-21],
+    ['repaid The Tolling Name',30,4],
+    ['Tollmarket Quay oil (market 8m)',-8,14],
+    ['customs scale oil',-4,10],
+    ['repaid Her Wedding Ring',30,4],
+    ['road work, Bell + Dome shrines',0,28],
+    ['village echo, harbour oil',0,10],
+    ['dawn took night 2',-360,0],
+    ['2 reef-garden harvests',-7,19],
+    ['Tollwater confluence toll',14,0],
+    ['repaid The Child\u2019s Wooden Horse',30,4],
+    ['walker tolls, 4 rest sites',60,0],
+    ['road lamp, Ledger Shrine',0,4],
+    ['repaid The Captain\u2019s Log',30,4],
+    ['price tablets rebate',-3,0]];
+  return rows.map(([label,dawn,oil])=>({label,dawn,oil}));
 }
 function stageShot(n){
   st=S.newState(); st.mode='play'; animT=7.3;
@@ -8156,7 +8258,11 @@ function stageShot(n){
     st.warden.x=4520; st.warden.y=1860; st.warden.draining=true; st.warden.chasing=true; // brig east WHOLE in frame (sail+figure clear of right edge), market whole in the gap
     st.wardenDrained=6.4; // oil already drained this chase, quoted on the banner + chart
     st.ledger=stageLedger().slice(0,17); // through the confluence toll at shot2
-    st.ledger[6]={label:'19 soundings, net of costs',dawn:134,oil:-26}; // TOTAL -747m / -3 oil at shot2
+    /* grouped toll rows rolled back to what is worked by E396:
+       19th sounding and the two late posts are still ahead */
+    st.ledger[6]={label:'19 soundings, net of costs',dawn:134,oil:-26};
+    st.ledger[7]={label:'19 tide-posts, net of costs',dawn:38,oil:-19};
+    // TOTAL -747m / -3 oil at shot2, banked +352 on the sign
     cam={x:2641,y:1341,zoom:0.32,ox:330,oy:555}; // storm channel: hero west, Tollmarket mid-gap, slate brig focal east
     toast('WARDEN DRAIN ×1.30 · −3.4 oil/s · drained 6.4 oil — L douse · SPACE full sail',99);
   } else if(n==='3'){ // INSIDE Dawn Spire E447.5, night3: His Own True Name at the altar,
@@ -8164,17 +8270,17 @@ function stageShot(n){
     st.time=461.5;                        // phase 0.846, inside the Dawn Spire window [0.84,0.99]
     st.night=3; st.nightT=147.5; st.oil=89; // last minutes of night3: grade A 81 by the real ledger
     st.interior=5;
-    stageEndgame(); // paid4/6, banked +420, sighted 148/163, quests 95/248, codex 18/54
+    stageEndgame(); // paid4/6, banked +430, sighted 148/163, quests 97/248, codex 18/54
     st.x=1940; st.y=3470; st.dir=1; st.boatX=1720; st.boatY=3660;
     st.warden.x=800; st.warden.y=3900;
     st.wardenDrained=9.8;
-    st.ledger=stageLedger(); // earlier16 -755m/-4 oil + last6 +131m/+12 oil = TOTAL -624m / +8 oil
+    st.ledger=stageLedger(); // earlier16 -751m/-6 oil + last6 +131m/+12 oil = TOTAL -620m / +6 oil
     cam={x:1940,y:3470,zoom:0.74,ox:352,oy:556}; // world pos at the spire door
     toast('INSIDE DAWN SPIRE — F lays His Own True Name on the altar',99);
   } else if(n==='4'){ // full chart + 54-pictured codex, E445 same night-3 endgame as shot3
     st.time=459; st.night=3; st.nightT=145; st.oil=89; // phase 0.825: Spire gate opens in 2s
     st.x=2380; st.y=3320; st.dir=1; // final approach to Dawn Spire, Name aboard, Letter owed north
-    stageEndgame(); // paid4/6 · banked +420 · sighted 148/163 · quests 95/248 · codex 18/54, as shot3
+    stageEndgame(); // paid4/6 · banked +430 · sighted 148/163 · quests 97/248 · codex 18/54, as shot3
     st.ledger=stageLedger();
     st.warden.x=2780; st.warden.y=2050;
     st.wardenDrained=9.8; // drained across the chases, audited on the strip

@@ -69,12 +69,15 @@ it (Space). Pay all six before the seventh dawn.
   live aggregated effects (reach/windows/sail/burn), completion tracking
   (every named place sighted in play is unioned with visited/worked/paid
   sets and pictured glyph-by-glyph on the ledger and chart — sighted
-  148/163, quests 95/248, paid 4/6, codex 18/54 in the Pareto-balanced
-  night-3 speedrun staging — banked +420 = 30×2 road-nights(1+1+0+0)
-  +360 tolls·4 lit, grade A 81 by the unchanged formula
-  100−14 nights−624/90 dawn+18/9 codex on the real ledger (two dawns
-  −360 each included; test.mjs proves paid5+codex18+banked≤420 on
-  night4 grades B~70, and paid5 on night3 is schedule-impossible),
+  148/163, quests 97/248, paid 4/6, codex 18/54 in the Pareto-balanced
+  night-3 speedrun staging — banked +430 = 30×2 road-nights(1+1+0+0)
+  +370 tolls·4 lit (21 tide-posts: the last two, Gull Rock and
+  Mourning Isle, worked on arc waypoints after shot2 — trigger,
+  tide gate, detour and cost asserted in test.mjs), grade A 81 by
+  the unchanged formula 100−14 nights−620/90 dawn+18/9 codex on
+  the real ledger (two dawns −360 each included; test.mjs proves
+  paid5+codex18+banked≤430 on night4 grades B~71, and paid5 on
+  night3 is schedule-impossible),
   every staged leg timed at ≤225m/s with gates/exposure checked),
   ledger audit + grade
   breakdown, ending epitaphs, a five-state Warden machine
