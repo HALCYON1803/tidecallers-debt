@@ -3015,3 +3015,102 @@ grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 42 25/12 (this commit)
+Four world surfaces not ground recently, one per shot.
+Shot1 BELL TEMPLE tower is the focal and its planes
+finally agree with the dawn: east stone face warm
+saturated amber brightening to the east arris, west
+face in deep cool shade, ashlar seams and buttresses
+taking their plane's value, centre arris lit east /
+shade west. Roof tile rake lines now RUN DOWN both
+pitches (dark groove + warm lip east, faint cool cut
+west) over the courses, east roof plane warm slate,
+west plane cool shade. Bell chamber deep warm inside:
+amber wash, radial glow heart behind the bell so it
+hangs as a dark silhouette in lit air, lit east inner
+wall, sunk west wall, east column dawn-warm, east arch
+rim hot. The door diamond throws a warm diamond glow
+pool down the causeway in road perspective (layered,
+hottest heart, diamond echo at its widest, tip dying
+before fork tag 1); hero, OIL plate, labels and fork
+uncovered. 1v2 dipped to 43.325 on the first pass
+(tower also stands in shot2's background, so the flip
+partly cancels) and was paid back inside the same
+surfaces: saturated amber east, deeper west shade,
+brighter saturated pool.
+Shot2 captain's boat: cream sail belly a full step
+brighter (hotter east belly crest gradient, warm foot,
+leech rim cream-bright), fold bands irregular and
+bowing hard with the belly curve, valleys deeper
+against the bright cloth. Emblem patch deep-sewn:
+weathered dark canvas, deeper cast shadow, tide
+diamond in deep teal thread with gold heart over two
+wave stitches, every thread shadow-grooved, deep
+cross-stitches round hems AND long edges. Hull plank
+planes split harder: lit top strakes fading strake by
+strake to a deep wide waterline belly. Real foam bow
+wave at the stem: layered crest, curls up the stem,
+spray east, wave V opening astern. Captain, drain,
+OIL plate and banked sign uncovered; Warden east
+leech still the brightest grayscale mass (sampled max
+gray 211 Warden sail vs 188 captain sail).
+Shot3 sky through the arch: dawn gradient warmer and
+more saturated, sun disc now a gradient (white-hot
+heart, gold body, orange limb, bright upper limb)
+inside a wider warm halo with a distinct amber ring;
+cloud strata are irregular torn ribbons (hash-bumped
+edges, own length/height, two bands broken), plum
+shadow face with hot amber underside; headlands in
+two depth layers — far ridge hazed warm-violet with
+dawn haze pooled at its waterline and a lit crest,
+near east mass deep cool with dawn rim plus a lower
+west shoulder. Altar/orb keep focal; captain, runner
+cards and ledger untouched, all inside the arch clip.
+2v3 43.445 -> 44.192 after this shot.
+Shot4 chart sea: depth contour rings round every
+large isle (three rings following that isle's own
+coastline shape, tightening/brightening to shore,
+dark seat inside the innermost; generic centre
+ellipses thinned to pay JPEG), route dash glow
+clearer (NEXT-leg dash halo under the dark seat,
+hotter core; lit-road glow wider/hotter; region
+dashes stronger), island SE shadow one step deeper
+and a touch further south-east. Pills, labels and
+numbers whole; codex badge/glyph1.12/digit34/m
+x+54.5/oil30.5/name16px/54 cells untouched.
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.419
+>=43.35, 1v3 47.802, 1v4 48.447 >=47.8, 2v3 44.192
+>=43.50, 2v4 56.299, 3v4 61.133), numbers frozen
+(paid4/6 night3 codex18/54 banked+430 shot2+352
+sighted148/163 quests97/248 posts21/46 sites9/24
+soundings20/62 confluences1/6 ledger-620/+6 grade
+A81 fork-15/-23/-42 drift0), sim 257/257, playtest
+57/57, main.ts from / exit 0, shots
+231.9/230.7/235.7/231.7KiB (<=245, shot4 <=238),
+full + 768 + thumb25 + grayscale + tower/sail/arch/
+chart before-after crops checked, overlap/crop/number
+drift 0.
+Remaining faults (parent eye): shot1 tower plane
+split, chamber glow and roof rake read at crop/768,
+but the causeway pool is still a faint warm wash at
+thumb25 (diamond echo reads, pool body barely);
+shot2 sail belly/folds, emblem diamond and bow foam
+read at crop/768, emblem is a small dark mark at
+thumb25 and hull belly may now be a touch heavy
+against the pier; shot3 strata are irregular in edge
+but their vertical spacing still hints a rhythm, sun
+disc stays mostly behind the altar (halo carries it);
+shot4 contour rings read round large isles at crop,
+faint at 768 and absent on small isles by design;
+1v2 buffer over 43.35 is only 0.069 (render is
+deterministic, animT frozen), 2v3 buffer 0.692.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named
+163>144, quests 97/248, routes 1296>804, tower planes,
+sail emblem, arch strata/headlands and chart contours
+all read at target sizes and every MAD floor held;
+grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
