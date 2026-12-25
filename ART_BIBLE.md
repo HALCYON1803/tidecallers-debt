@@ -914,3 +914,73 @@ three west gaps now bright slots + blunt cloth tail + clean
 sparkle; grade A81<A89, paid4/6, 2D painterly vs his 3D
 foreground — still NOT_WINNING on grade/art depth, completion
 + banked + focal hierarchy are the gains. NOT submitted.
+
+## Round 14 25/12 (this commit)
+ART POLISH on candidate 7fd53dd, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 slot
+52 teardrop point feathered: outer + core layers now vertical
+alpha gradients (0 at the point, full strength only below
+y~620 between the leaf lips) and the point narrowed, so the
+bright water dissolves into the leaves instead of ending in a
+shaft; all three west gaps still read bright, fork/hero/
+minimap/signpost uncovered. Seed fluff softened in all three
+FG systems (painterly dots alpha 0.72/0.76 -> 0.46/0.50,
+radius 0.9+sv*0.45 -> 0.72+sv*0.34, pulled onto the head
+0.74 -> 0.58 rx; chase/meadow rim strokes alpha ~0.70 -> ~0.48,
+thinner) — crop zoom reads dawn fuzz, three variants still
+separate by head size/colour at 768, no confetti at thumb25.
+MAD margin built with east soak/shelf one measurable notch
+darker (soaks 38 -> 46, deep alpha 0.57 -> 0.64 / mid 0.47 ->
+0.54, pale sheen 0.33 -> 0.28, dawn band 0.14 -> 0.11, rib
+shadow lip 0.58/2.7 -> 0.64/2.9, algae 0.61 -> 0.66; inlet/
+road skips unchanged, three values kept): shot1 edits alone
+MAD 1v2 42.413 -> 42.462. Shot2 each of the six cloak strands
+gets longitudinal cloth modelling — dark wet band along a
+newly sagging underside (every strand bottom edge bows down
+mid-span in silhouette + fill) and a pale fold crease root-to-
+tip above it, both following the sag — reads wet cloth at
+crop zoom, less finger/wing; three strands/prong + wedge +
+fold bands + lit fill + lantern whole kept, sparkle arch
+exclusion unchanged, sails brightest grayscale (sail box mean
+~107 vs sea ~55, sky ~49), storm dark, hull/OIL uncovered.
+Shot3 finger spacing one notch wider (8.6u -> 9.3u, row
+shifted west, pad-edge light slit 0.6u -> 1.3u, wedges
+1.7u -> 2.0u alpha 0.62 -> 0.68, thumb pad eased east+down
+clear of the east finger), pads keep 4.0x4.9u + skin core +
+dark under-stroke + warm rim + palm/heel, orb clear of the
+brazier flame, lantern low west unchanged — fingers separate
+at 768. Shot4 glyph simplified to one bold silhouette per
+entry: inner detail lines removed (shard cross, leaf vein,
+bowl rim, jar band, boat line, double rings, compass counter-
+needle, third wave/rope arc), strokes 4.0 -> 4.8 blockier,
+glyph scale 1.07 -> 1.10 with tallest shapes pulled in (max
+extent ~22.6 < disc r23, clears price band x+19.5 + name
+band), coin section sign 21 -> 24px, tick ring + seed pips
+removed (fought the glyph at cell size; rim + top light
+only); digit auto-fit + serif m at x+53.5 column + name 16px
+unmoved, 54 cells no overflow/cut. MAD 42.5-61.9 all pairs
+>40 (1v2 42.461, target >=42.45 met with real margin, round
+13 42.413; 1v3 48.715, 1v4 47.068, 2v3 43.711, 2v4 54.459,
+3v4 61.921), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 223.9-241.5KiB (<=245), full + 768 + thumb25 +
+grayscale + gap52/seed-head/Warden-tail/orb-fingers/
+medallion/east-shelf crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 vendor face
+small, slot 52 bright but still the weakest of the three
+gaps; shot2 tail strands read cloth now but the pale prongs
+still hint wing at crop zoom, storm dark overall; shot3
+thumb pad still close to the east finger pad, ledger labels
+condensed; shot4 glyphs bolder/cleaner but still small in
+cell (disc-bound), digits condensed (exact at 768, glyphs at
+thumb25). Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/
+144 landmarks): banked 430>231, sighted 148/163, named
+163>144, quests 97/248, routes 1296>804, feathered west
+slots + wet-cloth tail + separated orb fingers + simplified
+bold glyphs; grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth, completion
++ banked + focal hierarchy are the gains. NOT submitted.
