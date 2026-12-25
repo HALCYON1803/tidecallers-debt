@@ -1049,3 +1049,75 @@ tail + separated thumb pad + higher-contrast medallions;
 grade A81<A89, paid4/6, 2D painterly vs his 3D foreground —
 still NOT_WINNING on grade/art depth, completion + banked +
 focal hierarchy are the gains. NOT submitted.
+
+## Round 16 25/12 (this commit)
+ART POLISH on candidate 0de9b17, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 vendor
+beard mask broken: three uneven strand notches cut into the
+beard's lower edge (neckerchief shows through), two dark strand
+separations inside, lit jaw plane one value step up on the east
+side (alpha 0.26, under cheek value), mouth wider+thicker
+(+-1.5/1.05 -> +-1.85/1.3) with a lower-lip light line; round
+15 eye/brow contrast and stall size kept, fork/hero/minimap/
+signpost uncovered; shot1 alone MAD 1v2 42.489 -> 42.488.
+Shot2 upper-prong segment behind/past the ghost lantern one
+value step down (slate gradient alpha 0.08 at the lantern root
+-> 0.42 at the fray, clipped to the prong outline) plus a
+second lengthwise fold pair on that segment parallel above the
+round 15 band — cloth behind the lamp, less wing at crop zoom;
+three strands/prong + wedge + fold bands + lantern position
+kept, sparkle arch unchanged. Storm MG one saturation notch
+(sky ramp #061830/#102f4c/#26586e -> #041a38/#0a2f5c/#14556e,
+sea transform r0.34/g0.46/b0.88 -> r0.26/g0.47/b0.90, horizon
+isles saturated with luminance held/down; first brighter
+saturated pass measured MAD 1v2 42.333, so luminance was
+pulled back and east soak/shelf went half-notch darker in
+compensation: soaks 49 -> 52, deep 0.67 -> 0.70 / mid 0.57 ->
+0.60, sheen 0.26 -> 0.24, dawn band 0.10 -> 0.09, rib lip
+0.67/3.0 -> 0.70/3.1, algae 0.69 -> 0.72). Sails still
+brightest grayscale (sail box mean 131.5 vs sea MG 53.0, sky
+MG 45.3), hull/OIL uncovered. Shot3 forearm+hand mass ~+8%
+about the wrist (forearm outline 19 -> 20.5u, sleeve 14.5 ->
+15.7u, cuff 10x7.5 -> 10.8x8.1u, palm 14.5x8.4 -> 15.7x9.1u,
+heel/hollow/light +8%, finger core 5.4/3.7 -> 5.8/4.0u, thumb
+4.8/3.3 -> 5.2/3.6u) with finger spacing 9.3u, 2.0u light
+wedges, 4.0x4.9u pads, thumb pad below the finger row, skin
+core/rim/palm/heel all held; orb clear of the brazier flame,
+lantern low west unchanged. Ledger labels one weight notch up
+(500 -> 600, count 700 -> 800) + 0.35px letter-spacing + label
+box 6px wider (count row box stays narrow so "earlier 16
+entries" never touches -751m), pitch 17px + dotted leader +
+every figure unmoved. Shot4 price digits less condensed:
+weight 800 -> 900, glyph 33 -> 34px, condense cap 0.74 -> 0.78,
+digit column 34 -> 34.8px (right-aligned x+52.5, m column
+x+53.5 unmoved), oil chip one notch narrower (32.5 -> 30.5
+wide, droplet+number re-centred, oil number 20 -> 19.5px);
+name 16px, glyph stroke 4.8 scale 1.10 clear of price band
+x+19.5 + name band, 54 cells no overflow/cut. MAD 42.6-62.0
+all pairs >40 (1v2 42.571, target >=42.45 met, round 15
+42.489; 1v3 48.738, 1v4 47.211, 2v3 43.917, 2v4 54.891, 3v4
+62.036), sim 257/257, playtest 57/57, main.ts from / exit 0,
+shots 223.8-242.0KiB (<=245), full + 768 + thumb25 + grayscale
++ vendor/tail-behind-lantern/orb-hand/ledger/medallion crops
+checked, overlap/crop/number drift 0. Remaining faults (parent
+eye): shot1 vendor face still tiny, beard notches read at crop
+zoom only, cheek/jaw planes pale at tight zoom; shot2 tail
+strands past the lantern still hint fingers/wing at crop zoom
+(darker + fold-banded now, lantern glow still lifts the root),
+storm still dark overall by design; shot3 hand bigger but
+still small at 768, ledger labels bolder yet condensed by the
+panel width; shot4 digits bolder/wider but minus tip still
+rides the medallion rim, glyphs small in cell (disc-bound).
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named 163>144,
+quests 97/248, routes 1296>804, notched vendor beard + folded
+dark prong segment + saturated storm MG + bigger orb hand +
+bolder ledger/codex digits; grade A81<A89, paid4/6, 2D
+painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy are
+the gains. NOT submitted.
