@@ -284,7 +284,7 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
   ok(st.roadDone.has('0:lamp') && st.oil > 53.9 && st.oil <= 54 &&
      S.questChain(st).done === questsBefore + 1,
     'F at lit shrine: lamp road task done (+4 oil, quests ' +
-    questsBefore + '->' + S.questChain(st).done + '/125)');
+    questsBefore + '->' + S.questChain(st).done + '/186)');
   // F at Tollmarket Quay: Bell is PAID, so its region verb trades oil
   const quay = S.REGION_SITES[0];
   S.world.isles.forEach(i => st.visited.add(i.name)); // no charted-toast overwrite
@@ -296,7 +296,7 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
      trade.dawn === -6 && trade.oil === 14 &&
      S.questChain(st).done === qBefore2 + 1 && /TOLLMARKET/.test(st.toast),
     'F at Tollmarket Quay: market verb +14 oil for 6m at paid3, region task done (quests ' +
-    qBefore2 + '->' + S.questChain(st).done + '/125)',
+    qBefore2 + '->' + S.questChain(st).done + '/186)',
     'regionDone=' + [...st.regionDone].join(',') + ' oil=' + st.oil +
     ' toast=' + st.toast + ' ledgerTail=' +
     JSON.stringify(st.ledger[st.ledger.length - 1]));
@@ -306,8 +306,28 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
   wB.tap('f'); wB.step(1);
   ok(!st.regionDone.has(pylon.id) && st.ferryPasses === 0 && /dark/.test(st.toast),
     'F at Cable Pylon: dark until Pillars is paid, no free ferry pass');
+  // F at Horseford Confluence: Bell + Stepped repaid, toll pays banked
+  const cf = S.CONFLUENCES.find(x => x.id === '0:4');
+  st.x = cf.x; st.y = cf.y; st.lantern = false;
+  const balCf = S.bankedBalance(st), qCf = S.questChain(st).done;
+  wB.tap('f'); wB.step(1);
+  ok(st.confluenceDone.has('0:4') && S.bankedBalance(st) === balCf + cf.yield &&
+     S.questChain(st).done === qCf + 1 && /HORSEFORD/.test(st.toast),
+    'F at Horseford Confluence: +' + cf.yield + 'm toll into banked (' + balCf +
+    '->' + S.bankedBalance(st) + '), quest done');
+  // F at a tide-post on the ebb: raise it, net +2m/-1 oil in the ledger
+  const post = S.TIDE_POSTS[5];
+  st.x = post.x; st.y = post.y; st.oil = 50; st.lantern = false;
+  st.time = S.TIDE_PERIOD * 0.97; // ebb: landing stone clear of the water
+  const qPost = S.questChain(st).done;
+  wB.tap('f'); wB.step(1);
+  const postEntry = st.ledger[st.ledger.length - 1];
+  ok(st.postDone.has(post.id) && postEntry.dawn === 2 && postEntry.oil === -1 &&
+     S.questChain(st).done === qPost + 1,
+    'F at ' + post.name + ' tide-post on ebb: raised, ledger net +2m/-1 oil, quest done',
+    'toast=' + st.toast + ' entry=' + JSON.stringify(postEntry));
   wB.renderOnce();
-  ok(true, 'banked/road-work/region state renders (HUD, fork strip, sign path)');
+  ok(true, 'banked/road-work/region/confluence/post state renders (HUD, fork strip, sign path)');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

@@ -139,3 +139,20 @@ new playable country. Fix is one heavy restructure, no number padding:
   overlap/cut/ellipsis = 0. Cross-shot numbers audited by hand:
   paid/night/oil/fork gross-net-banked/ledger rows sum to TOTAL/grade/
   quests/claimed named-tasks-routes-things/region counts.
+
+## CONFLUENCE+TIDE-POST restructure (25/12, session after b8eb7be)
+Gap vs kiencx WOOLGATHER v3 unchanged in kind: named 86->101 (15 named
+Confluences, one per temple pair, open only when BOTH temples repaid,
+toll 10-15 banked dawn-min priced from gate-window overlap + span),
+tasks 125->186 (+15 confluence +46 tide-posts, one per named isle,
+tide-gated by landing-stone elevation, net +2m/-1 oil, +5 toll, +15m
+reveal), routes 1,158->1,234 (+30 confluence +46 tide-post priced
+edges). Banked one meaning everywhere: 30 x road-nights (per-road
+night-paidNight parts printed) + tolls - spent; roads lit never
+multiplied in. Warden drain accounted in state (wardenDrained),
+banner and chart strip quote the same total/rate. Fork no-dominant
+measured: cheapest wait 1275 / wade 344 / sail 781 of 2,400 legs.
+Hero 112px afoot (14%) / 96px mounted (12%), drawn last so no prop
+or label swallows him; world label registry (hero bbox reserved,
+claim-or-yield) keeps overlap/cut = 0. Still NOT_WINNING vs kiencx:
+named 101 vs 144, tasks 186 vs 216, code ~6.5k lines vs 28,790.

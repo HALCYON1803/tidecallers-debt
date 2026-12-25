@@ -22,13 +22,17 @@ const S = TIDE;
 ok(S.WORLD >= 3500, 'world is at least 3500x3500', S.WORLD);
 const c = S.claimed();
 ok(Math.abs(c.km2 - 17.64) < 0.01, 'charted sea 4.2x4.2 = 17.64 km2', c.km2);
-ok(c.named === 86 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6 &&
-   S.REGION_SITES.length === 24,
-  '86 named places = 10 landmarks + 46 generated isles + 6 road shrines + 24 region sites');
+ok(c.named === 101 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6 &&
+   S.REGION_SITES.length === 24 && S.CONFLUENCES.length === 15,
+  '101 named places = 10 landmarks + 46 isles + 6 shrines + 24 region sites + 15 confluences');
 ok(new Set(S.world.isles.map(i => i.name)).size === 46, 'all 46 isle names unique');
-ok(c.routes === 1158 && c.pairs === 45,
-  '1158 routes = 45 pairs x 4 phases x 2 modes x 3 forks + 6 lit-road + 72 region edges');
-ok(c.tasks === 125, '125 tasks = 6+6+54+10+7+18 road+24 region');
+ok(new Set(S.CONFLUENCES.map(x => x.name)).size === 15 &&
+   new Set(S.CONFLUENCES.map(x => x.id)).size === 15,
+  '15 confluences: unique names + unique temple pairs (6 choose 2)');
+ok(c.routes === 1234 && c.pairs === 45 && S.confluenceRoutes().length === 30 &&
+   S.tidePostRoutes().length === 46,
+  '1234 routes = 1080 matrix + 6 lit-road + 72 region + 30 confluence + 46 tide-post edges');
+ok(c.tasks === 186, '186 tasks = 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post');
 ok(c.things > 600, 'placed things counted from generator arrays', c.things + ' things, ' + c.props + ' props');
 ok(c.codexScale === 2268, 'codex scale 54x6x7 = 2268');
 ok(S.world.reefs.length === 38 && S.world.ruins.length === 24, '38 reefs + 24 sunken ruins generated');
@@ -239,11 +243,12 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
 }
 {
   const tasks = S.buildTasks();
-  ok(tasks.length === 125, 'buildTasks enumerates 125 tasks');
+  ok(tasks.length === 186, 'buildTasks enumerates 186 tasks');
   const kinds = {}; for (const t of tasks) kinds[t.kind] = (kinds[t.kind] || 0) + 1;
   ok(kinds.return === 6 && kinds.retrieve === 6 && kinds.codex === 54 && kinds.chart === 10 && kinds.night === 7 &&
-     kinds['road-lamp'] === 6 && kinds['road-escort'] === 6 && kinds['road-berth'] === 6 && kinds.region === 24,
-    'task kinds 6 returns + 6 retrievals + 54 codex + 10 chart + 7 nights + 18 road + 24 region (4 sites per temple)');
+     kinds['road-lamp'] === 6 && kinds['road-escort'] === 6 && kinds['road-berth'] === 6 && kinds.region === 24 &&
+     kinds.confluence === 15 && kinds.tidepost === 46,
+    'task kinds 6+6+54+10+7+18 road+24 region+15 confluence+46 tide-post, each enumerated with a place');
   ok(tasks.every(t => t.name.length > 8), 'every task is named, none is a bare count');
   const v = S.validateCodex();
   ok(v.ok && v.pricePairs >= 40, 'validateCodex passes (' + v.pricePairs + '/54 price pairs, ' +
@@ -456,8 +461,8 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   qs.codexOwned = new Set([0, 1, 2]); qs.visited = new Set(['GREAT WRECK']);
   qs.echoes = new Set(['GREAT WRECK']); qs.night = 3; qs.x = 2100; qs.y = 1160;
   const q1 = S.questChain(qs);
-  ok(q0.total === 125 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
-    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/125), next=' +
+  ok(q0.total === 186 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
+    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/186), next=' +
     (q1.next && q1.next.name));
   ok(q1.tasks.filter(t => t.kind === 'chart').every(t => t.dist !== null),
     'quest chain: landmark quests carry real distances');
@@ -658,14 +663,14 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   sRoad.regionDone = new Set(['0:0','0:1','1:0','1:1','4:0']); // shot3/4 staging: 5/24 sites
   sRoad.codexRebate = 8;
   const rqShot4 = S.questChain(sRoad);
-  ok(rqShot4.done === 38 && rqShot4.total === 125 &&
-     rqShot4.next.kind === 'road-lamp' && rqShot4.next.where === 'BELL TEMPLE ROAD',
-    'road+region tasks: shot4 staging quests 38/125 (33 + 5 region sites), next = ' +
-    rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
+  ok(rqShot4.done === 38 && rqShot4.total === 186 &&
+     rqShot4.next.kind === 'confluence' && rqShot4.next.where === 'Horseford Confluence',
+    'road+region+confluence: shot4 staging quests 38/186, next = ' +
+    rqShot4.next.name + ' ' + rqShot4.next.dist + 'm (both its temples repaid)');
   sRoad.roadDone.add('0:lamp');
   const rqDone = S.questChain(sRoad);
   ok(rqDone.done === 39 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 0).done,
-    'road tasks: roadDone completes the lamp task, quests 39/125');
+    'road tasks: roadDone completes the lamp task, quests 39/186');
   // Warden hunts lit roads from paid>=2, drain x1.45 at paid3, L still works
   ok(S.wardenHuntTarget(paidState([0], 3, [2])) === null &&
      Math.abs(S.wardenDrainRate(s3) - 2.6 * 1.45) < 0.001,
@@ -861,6 +866,97 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(mig2.regionDone.size === 0 && mig2.ferryPasses === 0 && mig2.dawnGrace === 0 &&
      S.regionUnlocked(mig2, 0) === true,
     'save migration: pre-region save opens Bell by its paid relic, no free site goods');
+}
+
+// --- confluences + tide-posts + drain accounting + fork dominance ---
+{
+  const mkPaid = (ids, night, paidNights) => { const s = S.newState();
+    ids.forEach((id, i) => { s.relics[id].state = 'returned'; s.paidNight[id] = paidNights[i]; });
+    s.night = night; s.returned = ids.length; return s; };
+  // banked staging arithmetic: shot2 30x1=30 (2 roads), shot3 30x(3+2+1)=180 (3 roads)
+  const sShot2 = mkPaid([0, 1], 3, [2, 3]);
+  const p2 = S.permanence(sShot2, 0);
+  ok(p2.bankedDawnMin === 30 && p2.roadNights === 1 && p2.paidCount === 2,
+    'banked shot2: 30 x 1 road-night = +30 with 2 roads lit (roads never multiplied in)');
+  const sShot3 = mkPaid([0, 1, 4], 5, [2, 3, 4]);
+  const p3 = S.permanence(sShot3, 0);
+  ok(p3.bankedDawnMin === 180 && p3.roadNights === 6 && p3.paidCount === 3,
+    'banked shot3: 30 x (3+2+1) road-nights = +180 with 3 roads lit');
+  // confluence gating: dark until BOTH temples repaid, refusal names the debt
+  const cf01 = S.CONFLUENCES.find(x => x.id === '0:1');
+  const locked = S.interactConfluence(S.newState(), cf01);
+  ok(!locked.ok && /BELL TEMPLE/.test(locked.msg) && /LOW-WATER DOME/.test(locked.msg),
+    'confluence locked: refusal names both owed temples');
+  const onePaid = S.interactConfluence(mkPaid([0], 3, [2]), cf01);
+  ok(!onePaid.ok && /LOW-WATER DOME/.test(onePaid.msg) && !/repay BELL/.test(onePaid.msg),
+    'confluence half-open: only the still-owed temple is named');
+  // yield priced per pair from window overlap + span, distinct across pairs
+  ok(S.CONFLUENCES.every(x => x.yield >= 10 && x.yield <= 16) &&
+     new Set(S.CONFLUENCES.map(x => x.yield)).size >= 5,
+    'confluence yields 10-16 dawn-min, priced per pair (' +
+    [...new Set(S.CONFLUENCES.map(x => x.yield))].sort((a, b) => a - b).join('/') + ')');
+  const balBefore = S.bankedBalance(sShot2);
+  const worked = S.interactConfluence(sShot2, cf01);
+  ok(worked.ok && S.bankedBalance(sShot2) === balBefore + cf01.yield &&
+     sShot2.ledger[sShot2.ledger.length - 1].dawn === cf01.yield,
+    'confluence worked: +' + cf01.yield + 'm into banked balance + ledger, same number');
+  ok(!S.interactConfluence(sShot2, cf01).ok, 'confluence toll pays once only');
+  const cfSum = S.confluenceSummary(mkPaid([0, 1, 4], 5, [2, 3, 4]));
+  ok(cfSum.open === 3 && cfSum.done === 0 && cfSum.openYield === 40,
+    'confluenceSummary shot3/4: 3 pair gates open (Bell/Dome/Stepped), +40m waiting');
+  ok(S.confluenceRoutes().every(r => r.dawn > 0 && r.formula.length > 4),
+    '30 confluence route edges priced by the fork pricer with formulas');
+  // tide-posts: tide gate per landing stone, net ledger, reveal, once only
+  const post = S.TIDE_POSTS[0];
+  const sHigh = S.newState(); sHigh.time = S.TIDE_PERIOD * 0.5; sHigh.oil = 50;
+  const drowned = S.interactTidePost(sHigh, post);
+  ok(!drowned.ok && /drowned/.test(drowned.msg),
+    'tide-post refused at high water over its landing stone (' + post.elev.toFixed(2) + 'm)');
+  const sLow = S.newState(); sLow.time = S.TIDE_PERIOD * 0.97; sLow.oil = 50;
+  const revealBefore = S.discovery(sLow).revealRadius;
+  const raised = S.interactTidePost(sLow, post);
+  const lastEntry = sLow.ledger[sLow.ledger.length - 1];
+  ok(raised.ok && lastEntry.dawn === 2 && lastEntry.oil === -1 && sLow.oil === 49 &&
+     S.bankedBalance(sLow) === 5 && S.discovery(sLow).revealRadius === revealBefore + 15,
+    'tide-post raised on ebb: ledger net +2m/-1 oil, +5 banked toll, chart reveal +15m');
+  ok(!S.interactTidePost(sLow, post).ok, 'tide-post raises once only');
+  ok(S.TIDE_POSTS.length === 46 && new Set(S.TIDE_POSTS.map(x => x.name)).size === 46 &&
+     S.tidePostRoutes().every(r => r.dawn > 0),
+    '46 tide-posts on 46 named isles, 46 priced post->temple edges');
+  // Warden drain accounting: drained oil accumulates and audits
+  const sDrain = mkPaid([0, 1], 3, [2, 3]);
+  sDrain.x = 2641; sDrain.y = 1341; sDrain.oil = 41; sDrain.lantern = true;
+  sDrain.warden.x = 2800; sDrain.warden.y = 1400; sDrain.time = S.TIDE_PERIOD * 0.44;
+  for (let i = 0; i < 20; i++) S.stepWarden(sDrain, 0.1);
+  const mem = S.wardenMemory(sDrain);
+  ok(sDrain.wardenDrained > 0 && mem.drainedOil === Math.round(sDrain.wardenDrained * 10) / 10 &&
+     Math.abs(mem.drainRate - 3.38) < 0.01 && sDrain.oil < 41,
+    'warden drain accounted: ' + mem.drainedOil + ' oil drained at ' + mem.drainRate +
+    ' oil/s (x1.30 at paid2), gauge fell to ' + sDrain.oil.toFixed(1));
+  // fork dominance: across tide phases x positions x temples x mounted,
+  // every fork is cheapest somewhere and none wins almost everywhere
+  const wins = { wait: 0, wade: 0, sail: 0 }; let legs = 0;
+  for (let p = 0; p < 1; p += 0.02)
+    for (const [x, y] of [[2260, 1400], [1660, 1420], [2641, 1341], [1180, 3180]])
+      for (const T of S.TEMPLES) for (const mounted of [false, true]) {
+        const st = S.newState(); st.x = x; st.y = y;
+        st.time = p * S.TIDE_PERIOD; st.night = 3; st.mounted = mounted;
+        const o = S.forkOptions(st, T.x, T.y);
+        wins[o.slice().sort((a, b) => a.dawn - b.dawn)[0].key]++; legs++;
+      }
+  ok(wins.wait > legs * 0.1 && wins.wade > legs * 0.1 && wins.sail > legs * 0.1 &&
+     Math.max(wins.wait, wins.wade, wins.sail) < legs * 0.65,
+    'fork has no dominant leg: cheapest wait ' + wins.wait + ' / wade ' + wins.wade +
+    ' / sail ' + wins.sail + ' of ' + legs + ' priced legs');
+  // save round-trip of the new state
+  const sSave = mkPaid([0, 1], 3, [2, 3]);
+  sSave.confluenceDone = new Set(['0:1']); sSave.postDone = new Set([0, 5, 9]);
+  sSave.wardenDrained = 6.4; sSave.yieldBonus = 14;
+  sSave.ledger = [{ label: 'tollwater confluence toll', dawn: 14, oil: 0 }];
+  const back2 = S.deserialize(S.serialize(sSave));
+  ok(back2.confluenceDone.has('0:1') && back2.postDone.size === 3 &&
+     back2.wardenDrained === 6.4 && S.bankedBalance(back2) === 44,
+    'save: confluenceDone/postDone/wardenDrained round-trip, balance 30+14=44');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

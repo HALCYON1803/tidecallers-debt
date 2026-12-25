@@ -8,7 +8,7 @@
 
 Dead 47 years, the captain is carried back by the tide each night. Six Memory
 Relics lie in drowned ruins across a 4.2×4.2 km archipelago (17.64 km²,
-86 named places, 1,158 priced routes, 125 tasks). Six Tide Temples will take
+101 named places, 1,234 priced routes, 186 tasks). Six Tide Temples will take
 them back — but each gate opens only in its own tide window, and the tide
 opens and drowns every route: feet walk the bared reef at low water, the boat
 floats the channels only at draft depth, relics surface on the ebb. Every
@@ -28,7 +28,15 @@ Walker Yield tolls banked in dawn-minutes; the Stepped Temple's Ledger
 Rebate chart stones (wider chart reveal, codex credit); and the Dawn
 Spire's Dawn Grace mirrors and oil reserve against the seventh dawn.
 Site routes to temple, village and neighbour are priced by the same
-tide/current fork pricer as every other leg. It also hunts your lantern light and
+tide/current fork pricer as every other leg. Repay two temples and the
+water between them opens a named Confluence — 15 pair gates (6 choose 2),
+each paying a one-time toll of 10–15 banked dawn-minutes priced from the
+pair's gate-window overlap and span, with twin posts in both temples'
+colours in the world, twin diamonds on the chart and the toll in the
+ledger. Every one of the 46 named isles carries a tide-post on its
+landing stone: raise it on the ebb (3 dawn-minutes + 1 oil, +5 banked
+toll, +15 m chart reveal) or find it drowned at high water — the tide
+gates the work, per landing-stone elevation. It also hunts your lantern light and
 steals unreturned relics to far ruins — douse the light (L) or out-sail
 it (Space). Pay all six before the seventh dawn.
 
@@ -42,11 +50,15 @@ it (Space). Pay all six before the seventh dawn.
   18 boat fittings), each with its own drawn icon, oil + dawn-minute price
   and stat; scale 54×6 temples×7 nights = 2,268.
 - **Systems:** tide forecast + safe-window solver, a computed 1,080-route
-  pricing matrix with cache plus 6 lit-road edges and 72 region edges,
-  125 enumerated tasks (18 road + 24 region tasks gated on repayment),
+  pricing matrix with cache plus 6 lit-road, 72 region, 30 confluence and
+  46 tide-post edges (1,234 priced routes), 186 enumerated tasks
+  (18 road + 24 region gated on repayment, 15 confluences gated on both
+  temples of the pair, 46 tide-posts gated by the tide itself),
   six region systems with state/save/interact consequences, road-yield
-  banking/spending, village
-  waking tiers, Warden road-hunting with scaled drain, codex validator with
+  banking/spending (banked = 30 × road-nights + tolls − spent, printed on
+  sign, header, ledger and chart from one formula), village
+  waking tiers, Warden road-hunting with scaled, accounted drain
+  (drained oil totalled in state, banner and chart strip), codex validator with
   live aggregated effects (reach/windows/sail/burn), ledger audit + grade
   breakdown, ending epitaphs, a five-state Warden machine
   (patrol/chase/drain/steal/lost-scent), and checksum save v2 with v1
@@ -56,13 +68,16 @@ it (Space). Pay all six before the seventh dawn.
   Warden theft and counterplay, codex uniqueness, ledger sums, grade,
   forecast/route/task/codex/ledger/ending modules, the Warden state machine,
   road yield/spend/village/shrines/lit-road pricing/Warden reaction,
-  region unlock/sites/tasks/routes/save/interact consequences and
-  save migration (197 checks). `node playtest.mjs` plays the real script
+  region unlock/sites/tasks/routes/save/interact consequences,
+  confluence gating/yield/ledger, tide-post tide-gate/net/reveal, Warden
+  drain accounting, fork no-dominant-leg across 2,400 priced legs and
+  save migration (214 checks). `node playtest.mjs` plays the real script
   headlessly with keyboard events: WASD/arrows/Shift, E board/ashore, Space
   full sail, L lantern, B banked + fork, F road work, F region market verb
-  (and dark-site refusal) and all six relics to
+  (and dark-site refusal), F confluence toll, F tide-post on the ebb and
+  all six relics to
   the win ending, M chart, Esc pause, Warden drain/steal + douse
-  counterplay, seventh-dawn lose ending and save/reload (54 checks).
+  counterplay, seventh-dawn lose ending and save/reload (56 checks).
 - **Build:** `main.ts` (Node 22, standard library) copies `game/` and
   `screenshots/` to `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes the
   dossier with the vendored make.fun library, unchanged.
