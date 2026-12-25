@@ -2766,3 +2766,88 @@ buffers than round 37; grade A81<A89, paid4/6, 2D
 painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy
 are the gains. NOT submitted.
+
+## Round 39 25/12 (this commit)
+Shot2 the Warden's theft reads at 768/thumb25, not only
+full size: drain motes a full step larger and hotter
+along the same sagging captain-to-Warden curve (30
+motes, radius up ~35%, brighter violet body and core
+under sail value), small gold oil drops riding under
+the stream in oil's own colour so what is stolen is
+named by the picture, suction rings round the ghost
+lantern grown (30/47/66) with thicker strokes and
+longer inward ticks, and a local violet glow round
+lantern and hand — local only, never a broad wash
+(broad darkening eats MAD). Drain text, OIL plate,
+banked sign and both sails uncovered; east leech
+still the brightest grayscale mass. 1v2 43.540,
+2v3 43.642 after this change alone.
+Shot1 the fork cards stop reading as one heavy slab
+band at the frame foot: each card is a lit plane,
+bright teal top edge sinking through mid shade to a
+dark foot, with a bevel catch-light on the top edge,
+a shaded foot line and a thin cast shadow lifting the
+card off the FG reeds behind it. THE FORK header pill
+one plane lighter with its own top catch-light and a
+thinner gold rim. Bright card tops pay 1v2; prices,
+keys, formula lines, hero and causeway focal
+untouched. 1v2 43.721 after.
+Shot3 the captain stays support west of the temple
+focal but stops being one blue slab at thumb25: fold
+planes follow the two lights — dawn rakes the east
+shoulder and upper coat warm from the arch, the low
+west lantern warms the west skirt, centre falls to
+shade, each plane carried by a diagonal crease with
+its lit ridge. Dawn rim runs over the cap crown to
+the east side and down the east shoulder/coat edge,
+fainter lantern rim west. His shadow throws longer
+and a step denser east across the wood planks in
+three feathered layers (a hard core line read as a
+scroll on the floor and was cut), and the lantern
+pool round his boots is a warmer, wider pool on the
+floor in the offering pose only. Runner, crescents,
+altar and ledger untouched, nothing covered.
+2v3 43.668 >= 43.50 held.
+Shot4 codex price digits hold their own against the
+gold owned badge at thumb25: dark outline and cast
+shadow seat every digit on its band, and a white
+highlight clipped to the cap tops lifts the digits a
+value step above badge gold; the unit m gets the same
+shadow seat. Badge size and colour, price/oil numbers
+and names unchanged; codex glyph1.12, digit34,
+m x+54.5, oil30.5, name16px and all 54 cells
+untouched. Shot4 JPEG 229.7KiB (<=238),
+1v4 48.347 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.722
+>=43.35, 1v3 47.260, 1v4 48.347, 2v3 43.668 >=43.50,
+2v4 56.410, 3v4 60.711), numbers frozen (paid4/6 night3
+codex18/54 banked+430 shot2+352 sighted148/163
+quests97/248 posts21/46 sites9/24 soundings20/62
+confluences1/6 ledger-620/+6 grade A81 fork-15/-23/-42
+drift0), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 231.1/228.0/236.6/229.7KiB (<=245), full +
+768 + thumb25 + grayscale + drain/fork/captain/codex
+before-after crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot2 the violet stream
+and lantern glow read at thumb25 but the gold oil drops
+are a 768 read and the suction rings merge into the
+glow at thumb25; shot1 card-top gradient lifts the
+slab yet title contrast on the bright top is thinner
+than the price row and the header pill still sits dark
+against the reeds; shot3 dawn/lantern coat planes and
+rims read at crop and 768 but the coat is still one
+blue mass at thumb25 and the feathered shadow merges
+with the floor sheen streaks; shot4 digit highlight
+reads two-tone at full size and the gold badge still
+competes in owned rows, digits now win on value;
+1v2 buffer over 43.35 is 0.372, 2v3 buffer over 43.50
+is 0.168. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231,
+sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, rival theft, fork plane, captain
+light planes and codex digit value all read at their
+target sizes and every MAD floor held with wider
+buffers than round 38; grade A81<A89, paid4/6, 2D
+painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy
+are the gains. NOT submitted.
