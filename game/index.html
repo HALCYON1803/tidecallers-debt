@@ -1879,6 +1879,10 @@ function drawSky(){
   if(dawn>0.45){ const sg=ctx.createRadialGradient(VW*0.86,148,4,VW*0.86,148,300);
     sg.addColorStop(0,'rgba(255,196,110,'+(0.55*dawn)+')'); sg.addColorStop(1,'rgba(255,150,80,0)');
     ctx.fillStyle=sg; ctx.fillRect(0,0,VW,170); }
+  if(lowMoon){ const sg=ctx.createRadialGradient(VW*1.0,196,10,VW*1.0,196,VW*0.62);
+    sg.addColorStop(0,'rgba(255,190,104,0.52)'); sg.addColorStop(0.5,'rgba(255,176,96,0.20)');
+    sg.addColorStop(1,'rgba(255,176,96,0)'); // dawn breaks EAST: warm horizon quarter, west stays cool teal
+    ctx.fillStyle=sg; ctx.fillRect(0,0,VW,214); }
   const rnd=S.mulberry32(99);
   for(let i=0;i<84;i++){ const x=rnd()*VW,y=rnd()*105; ctx.globalAlpha=0.25+rnd()*0.65;
     ctx.fillStyle='#dfeef2'; ctx.fillRect(x,y,rnd()<0.12?2:1.2,rnd()<0.12?2:1.2); }
@@ -1932,7 +1936,7 @@ const RAMP={
      so the ghost/temple focal (bright warm) wins the frame; the old
      pale drySand bleached shot 3 into a beige field at dawn */
   deep:[4,34,66], mid:[8,68,102], shallow:[12,92,104], foamSea:[34,110,108], // saturated sea: low-tide water is teal depth, never grey slab
-  wetSand:[96,78,50], drySand:[140,114,74], grassLo:[42,96,52], grassHi:[24,72,42],
+  wetSand:[96,78,50], drySand:[140,114,74], grassLo:[38,80,50], grassHi:[19,58,40], // deep olive-teal meadow, never lime
   rock:[74,80,84], peak:[148,156,150], stormDeep:[2,20,46], dawnSand:[206,160,94],
 };
 function terrainRGB(e,w,x,y,dawn){
@@ -1957,11 +1961,13 @@ function terrainRGB(e,w,x,y,dawn){
     let grass=mix3(RAMP.grassLo,RAMP.grassHi,n);
     /* muted sea-meadow: patch contrast kept LOW — high-contrast saturated
        patches at this scale read as confetti, not land (parent eye, 25/12) */
-    grass=mix3(grass,[66,104,60],smooth01(0.46,0.78,n2)*0.20);
-    grass=mix3(grass,[30,60,44],smooth01(0.55,0.88,1-n2)*0.22);
-    grass=mix3(grass,[84,96,58],smooth01(0.74,0.97,fbm(x*0.35+77,y*0.35+41))*0.12);
-    grass=mix3(grass,[44,80,66],smooth01(0.5,0.86,fbm(x*0.18+913,y*0.18+517))*0.18);
-    grass=mix3(grass,[58,98,74],smooth01(0.6,0.92,fbm(x*0.42+517,y*0.42+913))*0.15);
+    grass=mix3(grass,[56,90,56],smooth01(0.46,0.78,n2)*0.22);          // olive mid-plane
+    grass=mix3(grass,[24,52,42],smooth01(0.55,0.88,1-n2)*0.26);         // teal shadow plane
+    grass=mix3(grass,[98,100,60],smooth01(0.74,0.97,fbm(x*0.35+77,y*0.35+41))*0.16); // dry olive-gold flecks
+    grass=mix3(grass,[36,72,62],smooth01(0.5,0.86,fbm(x*0.18+913,y*0.18+517))*0.20);
+    grass=mix3(grass,[48,84,68],smooth01(0.6,0.92,fbm(x*0.42+517,y*0.42+913))*0.16);
+    grass=mix3(grass,[16,40,36],smooth01(0.62,0.92,fbm(x*0.09+517,y*0.09+913))*0.30); // broad cloud-shadow value layer
+    grass=mix3(grass,[94,100,60],smooth01(0.68,0.95,fbm(x*0.13+211,y*0.13+613))*0.18); // dawn-caught shelf, warm not lime
     const rock=mix3(RAMP.rock,RAMP.peak,smooth01(3.2,5.2,ee));
     /* meadow claims almost everything above the waterline: sand survives
        only as a damp rim at the shore, never a bleach field behind the
@@ -2002,14 +2008,14 @@ function terrainRGB(e,w,x,y,dawn){
   const grain=fbm(x*1.9+37,y*1.9+73)-0.5, grain2=vnoise(x*0.83+151,y*0.83+257)-0.5;
   c=[c[0]*(1+grain*0.16+grain2*0.10), c[1]*(1+grain*0.15+grain2*0.10),
      c[2]*(1+grain*0.13+grain2*0.08)];
-  // directional light from the elevation slope, one consistent sun/moon
-  // upper-right: SE faces fall dark, NW crests catch the light
-  const slope=(S.world.elevation(x-46,y-30)-S.world.elevation(x+46,y+30));
-  const li=clamp(1+slope*0.19,0.68,1.34);
-  // dawn warmth gilds the land gold but never bleaches it beige:
-  // green and damp patches must survive into the last hour of night
+  // directional dawn from the EAST: east-facing flanks (ground falling
+  // eastward) catch warm light, west flanks fall to cool teal shadow —
+  // one light direction across every hill, value steps not flat fill
+  const slope=(S.world.elevation(x-52,y-18)-S.world.elevation(x+52,y+18));
+  const li=clamp(1+slope*0.30,0.56,1.52);
   const warm=dawn*(d>0.4?0.10:0.17);
-  let r=c[0]*li+warm*42, gg=c[1]*li+warm*13, b=c[2]*li-warm*22;
+  let r=c[0]*li+warm*42+Math.max(0,li-1)*46, gg=c[1]*li+warm*13+Math.max(0,li-1)*16,
+      b=c[2]*li-warm*22+Math.max(0,1-li)*20; // lit=warm, shadow=cool
   /* four tide states, four places (MAD min >40 by palette + state):
      storm high water drowns in blue ink, dawn low reef glows gold
      over teal, deep-night low stays cold */
@@ -2019,8 +2025,8 @@ function terrainRGB(e,w,x,y,dawn){
        +66/+46 constant flattened every contour into one gold-green shelf
        and painted the white west glow). Multiplicative lift keeps the
        slope-light ratio, so FG/MG/BG value steps survive. */
-    if(d>0.02){ r=r*0.92+10; gg=gg*1.24+18; b=b*1.14+22; }        // water: bright turquoise channel in dawn light
-    else { r=r*1.86+48; gg=gg*1.54+42; b=b*0.92+24; } }             // land: sunlit olive-gold meadow, slope ratio kept (no flat bleach)
+    if(d>0.02){ r=r*0.94+12; gg=gg*1.30+22; b=b*1.16+24; }        // water: bright turquoise channel in dawn light
+    else { r=r*1.78+58; gg=gg*1.10+28; b=b*0.80+14; } }             // land: warm OLIVE (red-led, green held) — lime glow killed, value kept for MAD vs storm navy
   else if(dawn>0.55){ r=r*1.22+16; gg=gg*1.10+8; b*=d>0.02?0.88:0.55; } // gold land, teal sea — saturation kept, never bleached toward the hall's amber
   return [clamp(r,0,255), clamp(gg,0,255), clamp(b,0,255)];
 }
@@ -3175,10 +3181,48 @@ function drawBoat(x,y,w,dir,opts){
   ctx.strokeStyle=opts.warden?'rgba(140,160,190,0.28)':'rgba(110,88,58,0.75)'; ctx.lineWidth=2.2;
   for(let i=1;i<5;i++){ ctx.beginPath(); ctx.moveTo(5,-234+i*36);
     ctx.quadraticCurveTo(40+belly*0.6,-196+i*34,84-i*4,-52-i*2); ctx.stroke(); }
-  if(opts.warden){ // tears
-    ctx.fillStyle='rgba(10,20,32,0.9)';
-    for(const [tx2,ty2,ts] of [[44,-170,20],[62,-104,15],[30,-84,11]]){
-      ctx.beginPath(); ctx.moveTo(tx2,ty2); ctx.lineTo(tx2+ts,ty2+ts*1.7); ctx.lineTo(tx2-ts*0.5,ty2+ts*1.4); ctx.closePath(); ctx.fill(); }
+  if(opts.warden){ /* ragged tears, never black triangles: a curved
+       hole with frayed fibre edge, one cloth flap curling out of it,
+       and a stitched repair patch beside the worst of them */
+    const tearHole=(tx2,ty2,ts,seed,patch)=>{
+      const pts=[]; for(let i=0;i<11;i++){ const a=i/11*Math.PI*2;
+        const rr2=ts*(0.55+hash2(seed,i)*0.55);
+        pts.push([tx2+Math.cos(a)*rr2*0.36,ty2+Math.sin(a)*rr2*1.3]); }
+      const hg2=ctx.createRadialGradient(tx2,ty2,1,tx2,ty2,ts*1.3);
+      hg2.addColorStop(0,'rgba(10,24,44,0.92)'); hg2.addColorStop(0.8,'rgba(16,34,58,0.88)');
+      hg2.addColorStop(1,'rgba(24,44,70,0.7)');
+      ctx.fillStyle=hg2; ctx.beginPath();
+      pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length];
+        const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+        i?ctx.quadraticCurveTo(p[0],p[1],mx,my):ctx.moveTo(mx,my); });
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(226,238,248,0.5)'; ctx.lineWidth=1.15; ctx.lineCap='round';
+      for(let i=0;i<pts.length;i++){ const p=pts[i]; // frayed fibres sticking off the torn edge
+        if(hash2(seed+7,i)>0.82) continue;
+        const dx=p[0]-tx2,dy=(p[1]-ty2)*0.6,dl=Math.hypot(dx,dy)||1;
+        ctx.beginPath(); ctx.moveTo(p[0],p[1]);
+        ctx.quadraticCurveTo(p[0]+dx/dl*ts*0.12,p[1]+dy/dl*ts*0.12+1,
+          p[0]+dx/dl*ts*0.19+(hash2(i,seed)-0.5)*3,p[1]+dy/dl*ts*0.19+2.5); ctx.stroke(); }
+      ctx.fillStyle='rgba(168,188,208,0.62)'; ctx.beginPath(); // flap curling out, lit face
+      ctx.moveTo(tx2-ts*0.34,ty2-ts*0.7);
+      ctx.quadraticCurveTo(tx2+ts*0.55,ty2-ts*0.25,tx2+ts*0.42,ty2+ts*0.62);
+      ctx.quadraticCurveTo(tx2-ts*0.05,ty2+ts*0.18,tx2-ts*0.34,ty2-ts*0.7);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(84,104,128,0.55)'; ctx.beginPath(); // flap shadow underside
+      ctx.moveTo(tx2+ts*0.42,ty2+ts*0.62);
+      ctx.quadraticCurveTo(tx2-ts*0.05,ty2+ts*0.18,tx2-ts*0.34,ty2-ts*0.7);
+      ctx.quadraticCurveTo(tx2+ts*0.1,ty2-ts*0.05,tx2+ts*0.42,ty2+ts*0.62);
+      ctx.closePath(); ctx.fill();
+      if(patch){ const px3=tx2+ts*1.15,py3=ty2+ts*0.9; // stitched repair patch, darker cloth
+        ctx.save(); ctx.translate(px3,py3); ctx.rotate(0.16);
+        ctx.fillStyle='rgba(104,126,150,0.95)';
+        ctx.beginPath(); ctx.roundRect(-ts*0.8,-ts*0.62,ts*1.6,ts*1.24,3); ctx.fill();
+        ctx.strokeStyle='rgba(240,248,255,0.95)'; ctx.lineWidth=2; ctx.setLineDash([5,3]);
+        ctx.strokeRect(-ts*0.64,-ts*0.46,ts*1.28,ts*0.92); ctx.setLineDash([]);
+        ctx.strokeStyle='rgba(20,32,48,0.5)'; ctx.lineWidth=1.4; ctx.beginPath();
+        ctx.moveTo(-ts*0.8,0); ctx.lineTo(ts*0.8,ts*0.14); ctx.stroke();
+        ctx.restore(); } };
+    tearHole(44,-170,12,31,true); tearHole(64,-104,9.5,47,false); tearHole(30,-84,7.5,59,true);
     // broken bowsprit + tattered jib: a brig that drowned and kept sailing
     ctx.strokeStyle='#0a0810'; ctx.lineWidth=6;
     ctx.beginPath(); ctx.moveTo(126,-48); ctx.lineTo(176,-86); ctx.stroke();
@@ -3203,9 +3247,7 @@ function drawBoat(x,y,w,dir,opts){
     ctx.restore();
     ctx.strokeStyle='rgba(240,250,255,0.95)'; ctx.lineWidth=3.2; // jib leech moon rim
     ctx.beginPath(); ctx.moveTo(168,-80); ctx.bezierCurveTo(128,-104,58,-164,14,-210); ctx.stroke();
-    ctx.fillStyle='rgba(10,20,32,0.9)';
-    for(const [tx2,ty2,ts] of [[104,-118,13],[72,-150,10]]){
-      ctx.beginPath(); ctx.moveTo(tx2,ty2); ctx.lineTo(tx2+ts,ty2+ts*1.6); ctx.lineTo(tx2-ts*0.5,ty2+ts*1.3); ctx.closePath(); ctx.fill(); }
+    tearHole(104,-118,8.5,71,true); tearHole(72,-150,7,83,false); // jib tears, same ragged cloth language
     // stern castle: high black poop deck, windows dark — she carries no light
     const sternG=ctx.createLinearGradient(-128,-96,-66,-24); // stern castle catches moon on its quarter
     sternG.addColorStop(0,'#3d4654'); sternG.addColorStop(1,'#1a2029');
@@ -3245,8 +3287,7 @@ function drawBoat(x,y,w,dir,opts){
     ctx.strokeStyle='rgba(170,190,215,0.4)'; ctx.lineWidth=1.8; // rigging: mast to stern + bow
     ctx.beginPath(); ctx.moveTo(-92,-216); ctx.lineTo(-126,-88);
     ctx.moveTo(2,-238); ctx.lineTo(-92,-216); ctx.stroke();
-    ctx.fillStyle='rgba(10,20,32,0.9)'; ctx.beginPath();
-    ctx.moveTo(-62,-160); ctx.lineTo(-46,-136); ctx.lineTo(-70,-138); ctx.closePath(); ctx.fill();
+    tearHole(-58,-150,9,97,true); // aft sail tear + patch
     ctx.strokeStyle='rgba(150,170,200,0.3)'; ctx.lineWidth=1.8;
     ctx.beginPath(); ctx.moveTo(-92,-216); ctx.lineTo(2,-238); ctx.moveTo(-92,-216); ctx.lineTo(-126,-88); ctx.stroke();
     /* the Warden himself: a tall drowned captain silhouette at the stern
@@ -3255,14 +3296,25 @@ function drawBoat(x,y,w,dir,opts){
     /* a sea-captain's mass, not a hat on a post: broad shoulders, coat
        skirt to the deck, legs braced, one arm down to the wheel, beard
        wedge under a low wide tricorn — silhouette only, no face */
-    ctx.save(); ctx.translate(-97,-58); ctx.scale(0.94,0.94); ctx.translate(97,58); // rival figure whole at the stern wheel, readable silhouette, subordinate to brig
-    const wcg=ctx.createLinearGradient(-122,-148,-72,-60);    // coat value planes, not a black cutout
-    wcg.addColorStop(0,'#4c5866'); wcg.addColorStop(0.55,'#2c3540'); wcg.addColorStop(1,'#161c24'); // moonlit slate planes: silhouette with a lit side
-    ctx.fillStyle=wcg; ctx.beginPath();                       // coat: shoulders -> skirt, wider mass
-    ctx.moveTo(-124,-80); ctx.quadraticCurveTo(-128,-120,-114,-140);
-    ctx.quadraticCurveTo(-97,-150,-80,-140);
-    ctx.quadraticCurveTo(-72,-114,-76,-80);
-    ctx.quadraticCurveTo(-100,-72,-124,-80); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.translate(-97,-58); ctx.scale(0.99,0.99); ctx.translate(97,58); // rival figure whole at the stern wheel, readable silhouette, subordinate to brig
+    const wcg=ctx.createLinearGradient(-130,-150,-68,-56);    // cloak value planes, not a black cutout
+    wcg.addColorStop(0,'#5a6878'); wcg.addColorStop(0.5,'#323e4c'); wcg.addColorStop(1,'#141a22'); // moonlit slate: lit windward plane, dark lee
+    ctx.fillStyle=wcg; ctx.beginPath();                       // CLOAK: hood shoulders, wind-blown tail, tattered hem to the deck
+    ctx.moveTo(-116,-142);
+    ctx.quadraticCurveTo(-97,-154,-79,-141);                  // shoulders under the hood
+    ctx.quadraticCurveTo(-70,-112,-74,-78);                   // lee side falls straight
+    ctx.lineTo(-82,-64); ctx.lineTo(-90,-76); ctx.lineTo(-98,-62); // tattered hem points
+    ctx.lineTo(-107,-75); ctx.lineTo(-116,-63); ctx.lineTo(-122,-78);
+    ctx.quadraticCurveTo(-140,-92,-138,-116);                 // cloak tail streaming astern in the squall
+    ctx.quadraticCurveTo(-130,-104,-124,-108);
+    ctx.quadraticCurveTo(-128,-126,-116,-142); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(238,248,255,0.95)'; ctx.lineWidth=3.4; ctx.lineCap='round'; // moon rim: shoulder + streaming tail edge
+    ctx.beginPath(); ctx.moveTo(-79,-141); ctx.quadraticCurveTo(-70,-112,-74,-78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-116,-142); ctx.quadraticCurveTo(-128,-126,-124,-108);
+    ctx.quadraticCurveTo(-136,-100,-138,-116); ctx.stroke();
+    ctx.strokeStyle='rgba(190,170,235,0.55)'; ctx.lineWidth=2.2; // ghost-violet fold lines down the cloak
+    for(const fx of [-108,-97,-86]){ ctx.beginPath();
+      ctx.moveTo(fx,-136); ctx.quadraticCurveTo(fx-4,-104,fx-2,-72); ctx.stroke(); }
     ctx.fillStyle='rgba(150,170,190,0.16)'; ctx.beginPath();  // cold chest plane, desaturated
     ctx.moveTo(-112,-138); ctx.quadraticCurveTo(-97,-146,-86,-136);
     ctx.quadraticCurveTo(-84,-108,-88,-82); ctx.quadraticCurveTo(-104,-80,-112,-88);
@@ -3281,35 +3333,54 @@ function drawBoat(x,y,w,dir,opts){
     ctx.beginPath(); ctx.arc(-70,-92,13,0,7); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-83,-92); ctx.lineTo(-57,-92);
     ctx.moveTo(-70,-105); ctx.lineTo(-70,-79); ctx.stroke();
+    ctx.strokeStyle='#1a222e'; ctx.lineWidth=9; ctx.lineCap='round'; // far arm extended astern, holding the ghost lantern clear of the cloak
+    ctx.beginPath(); ctx.moveTo(-112,-132);
+    ctx.quadraticCurveTo(-128,-126,-136,-114); ctx.stroke();
+    ctx.strokeStyle='rgba(238,248,255,0.8)'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(-112,-136);
+    ctx.quadraticCurveTo(-128,-130,-135,-118); ctx.stroke();
+    ctx.fillStyle='rgba(206,196,220,0.92)'; ctx.beginPath();       // pale drowned hand on the lantern bail
+    ctx.ellipse(-137,-112,4.6,3.6,0.4,0,7); ctx.fill();
     ctx.fillStyle='#0a0812';
-    ctx.beginPath(); ctx.arc(-97,-150,11,0,7); ctx.fill();     // head in shadow
-    ctx.fillStyle='rgba(206,196,220,0.88)'; ctx.beginPath();   // pale drowned face crescent, lantern side
-    ctx.ellipse(-103,-150,4.6,8.6,0.18,0,7); ctx.fill();
-    ctx.fillStyle='rgba(20,14,30,0.9)'; ctx.beginPath();       // hollow eye socket in the crescent
-    ctx.ellipse(-104,-153,1.9,2.6,0.2,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(-97,-150,11.5,0,7); ctx.fill();   // head in shadow
+    ctx.fillStyle='rgba(222,212,238,0.96)'; ctx.beginPath();   // pale drowned face crescent, lantern side — reads at 768
+    ctx.ellipse(-103.5,-149,5.6,9.6,0.18,0,7); ctx.fill();
+    ctx.fillStyle='rgba(16,10,26,0.95)'; ctx.beginPath();      // hollow eye socket in the crescent
+    ctx.ellipse(-105,-153,2.3,3.1,0.2,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(16,10,26,0.8)'; ctx.lineWidth=1.8;   // mouth slit
+    ctx.beginPath(); ctx.moveTo(-107,-143); ctx.lineTo(-101,-142); ctx.stroke();
     ctx.beginPath();                                          // beard wedge to the chest
     ctx.moveTo(-106,-142); ctx.quadraticCurveTo(-97,-124,-88,-142);
     ctx.quadraticCurveTo(-97,-136,-106,-142); ctx.closePath(); ctx.fill();
     /* sou'wester HOOD, never a wide tricorn/umbrella brim: close
        dome over the skull, short peak, long ghost flap falling
        behind to the shoulders, violet-cold rim */
-    ctx.fillStyle='#10141e'; ctx.beginPath();
-    ctx.moveTo(-110,-138); ctx.quadraticCurveTo(-114,-162,-97,-166);
-    ctx.quadraticCurveTo(-80,-162,-84,-140);           // dome
-    ctx.quadraticCurveTo(-78,-124,-80,-108);           // back flap to the shoulder
-    ctx.quadraticCurveTo(-90,-114,-97,-112);
-    ctx.quadraticCurveTo(-106,-116,-112,-108);
-    ctx.quadraticCurveTo(-112,-124,-110,-138); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#121826'; ctx.beginPath();           // HOOD with a wind-blown point astern — silhouette, not a hat
+    ctx.moveTo(-110,-136);
+    ctx.quadraticCurveTo(-116,-158,-104,-167);
+    ctx.quadraticCurveTo(-118,-172,-128,-164);         // hood point streaming in the squall
+    ctx.quadraticCurveTo(-112,-160,-97,-168);
+    ctx.quadraticCurveTo(-80,-163,-84,-140);           // dome
+    ctx.quadraticCurveTo(-78,-122,-81,-106);           // back flap to the shoulder
+    ctx.quadraticCurveTo(-90,-113,-97,-111);
+    ctx.quadraticCurveTo(-106,-115,-112,-106);
+    ctx.quadraticCurveTo(-113,-122,-110,-136); ctx.closePath(); ctx.fill();
     ctx.fillStyle='#1a2130'; ctx.beginPath();           // short front peak only
     ctx.moveTo(-112,-146); ctx.quadraticCurveTo(-97,-152,-83,-147);
     ctx.quadraticCurveTo(-90,-142,-97,-142);
     ctx.quadraticCurveTo(-105,-142,-112,-146); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(190,170,235,0.85)'; ctx.lineWidth=2.4; // ghost-violet hood rim
-    ctx.beginPath(); ctx.moveTo(-110,-140); ctx.quadraticCurveTo(-113,-161,-97,-165);
-    ctx.quadraticCurveTo(-82,-161,-85,-141); ctx.stroke();
-    ctx.strokeStyle='rgba(235,245,255,0.95)'; ctx.lineWidth=3.2; // moon rim whole round the silhouette, no face
+    ctx.strokeStyle='rgba(190,170,235,0.55)'; ctx.lineWidth=2.2; // ghost-violet hood rim, faint
+    ctx.beginPath(); ctx.moveTo(-110,-138);
+    ctx.quadraticCurveTo(-115,-156,-104,-165); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-97,-168);
+    ctx.quadraticCurveTo(-82,-162,-85,-141); ctx.stroke();
+    ctx.fillStyle='rgba(205,196,226,0.85)'; ctx.beginPath();   // face crescent OVER the hood shadow, lantern side
+    ctx.ellipse(-104.5,-148,3.8,8.6,0.18,0,7); ctx.fill();
+    ctx.fillStyle='rgba(14,8,24,0.92)'; ctx.beginPath();
+    ctx.ellipse(-105.5,-152,2.1,0.95,0.15,0,7); ctx.fill();       // hollow eye slit
+    ctx.strokeStyle='rgba(235,245,255,0.95)'; ctx.lineWidth=3.2; // moon rim whole round the silhouette
     ctx.beginPath(); ctx.moveTo(-84,-134); ctx.quadraticCurveTo(-78,-112,-80,-86); ctx.stroke();
-    const glx=-124+Math.sin(animT*1.7)*4, gly=-104;           // ghost lantern on the stern rail
+    const glx=-138+Math.sin(animT*1.7)*3, gly=-96;            // ghost lantern swinging from his extended hand, clear of the cloak
     const gg=ctx.createRadialGradient(glx,gly,2,glx,gly,58);
     gg.addColorStop(0,'rgba(230,242,255,0.95)'); gg.addColorStop(0.4,'rgba(170,195,225,0.42)');
     gg.addColorStop(1,'rgba(120,80,220,0)');
@@ -3326,7 +3397,7 @@ function drawBoat(x,y,w,dir,opts){
     ctx.fillStyle='#0a0812'; ctx.fillRect(glx-5,gly-16,10,5);   // cap
     ctx.beginPath(); ctx.arc(glx,gly-18,3.4,Math.PI,0); ctx.stroke();
     ctx.strokeStyle='rgba(10,8,18,0.9)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(glx,gly-11); ctx.lineTo(-118,-126); ctx.stroke(); // chain to the rail
+    ctx.beginPath(); ctx.moveTo(glx,gly-11); ctx.lineTo(-137,-112); ctx.stroke(); // bail chain up to his fist
     ctx.restore(); // end shrunken Warden figure
   } else {
     ctx.fillStyle='rgba(146,90,60,0.75)'; ctx.fillRect(38,-132,26,22); // patch
@@ -4420,8 +4491,11 @@ function drawPaidRoadTag(){
    its edges at three depths (dome FG west, pillars MG, lighthouse
    BG east) — the road is the focal mass, the captain a guide on it.
    Polygon area ~370k px = 36% of frame, 72% of the lower half. */
-const CHASE_L=[[-80,812],[30,700],[165,585],[305,492],[475,438],[645,416],[738,406]];
-const CHASE_R=[[846,406],[978,422],[1108,468],[1188,548],[1252,650],[1330,812]];
+/* narrowed carriageway: strong perspective taper to the Bell gate
+   (108px at the door, ~775px under camera) with grass/reed verges
+   owning both frame sides — a road through marsh, not a plaza */
+const CHASE_L=[[298,812],[338,700],[408,585],[498,492],[598,438],[678,416],[738,406]];
+const CHASE_R=[[846,406],[916,422],[966,468],[1012,548],[1046,650],[1074,812]];
 function chaseEdgeX(edge,y){
   for(let i=1;i<edge.length;i++){ const a=edge[i-1],b=edge[i];
     if(y>=Math.min(a[1],b[1])&&y<=Math.max(a[1],b[1])){
@@ -4436,17 +4510,26 @@ function drawChaseCauseway(){
      low-tide law reads as water threading land — never one flat
      gold-green shelf. Everything skips the road polygon. */
   { const inRoad=(x,y,m)=>y>398&&x>chaseEdgeX(CHASE_L,y)-(m||0)&&x<chaseEdgeX(CHASE_R,y)+(m||0);
-    // BG: rolling headland silhouette, cool haze on its crest
-    ctx.fillStyle='rgba(70,84,60,0.82)'; ctx.beginPath(); ctx.moveTo(-10,318);
-    for(let x=-10;x<=1290;x+=86){ const hy=252+hash2(x,1201)*46+Math.sin(x*0.006)*16;
-      ctx.quadraticCurveTo(x+43,hy-24,x+86,hy+8); }
-    for(let x=1290;x>=-10;x-=86){ const by2=306+hash2(x,1207)*44; // irregular foot: no straight shelf edge
-      ctx.quadraticCurveTo(x-43,by2+18,x-86,by2); }
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(196,228,210,0.40)'; ctx.lineWidth=3; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(-10,300);
-    for(let x=-10;x<=1290;x+=86){ const hy=252+hash2(x,1201)*46+Math.sin(x*0.006)*16;
-      ctx.quadraticCurveTo(x+43,hy-24,x+86,hy+8); } ctx.stroke();
+    // BG: two headland planes — far ridge hazed cool, near ridge deep
+    // olive-teal with strata strokes + warm dawn rim on east crests
+    for(const [lift,col,rim,seed] of [[0,'rgba(74,96,88,0.62)','rgba(214,232,214,0.34)',1201],
+                                      [26,'rgba(40,66,52,0.88)','rgba(255,214,150,0.5)',1219]]){
+      ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(-10,318+lift);
+      for(let x=-10;x<=1290;x+=86){ const hy=252+lift+hash2(x,seed)*46+Math.sin(x*0.006+lift)*16;
+        ctx.quadraticCurveTo(x+43,hy-24,x+86,hy+8); }
+      for(let x=1290;x>=-10;x-=86){ const by2=306+lift+hash2(x,seed+6)*44;
+        ctx.quadraticCurveTo(x-43,by2+18,x-86,by2); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle=rim; ctx.lineWidth=2.6; ctx.lineCap='round';
+      for(let x=330;x<=1290;x+=86){ const hy=252+lift+hash2(x,seed)*46+Math.sin(x*0.006+lift)*16;
+        ctx.beginPath(); ctx.moveTo(x+20,hy-14); // rim only where dawn (east) strikes the crest
+        ctx.quadraticCurveTo(x+52,hy-22,x+86,hy+6); ctx.stroke(); }
+      if(lift){ ctx.lineWidth=1.6; // broken strata / grass texture down the near face
+        for(let i=0;i<70;i++){ const sx=hash2(i,1229)*VW, sy=292+hash2(i,1231)*66;
+          if(inRoad(sx,sy,6)) continue;
+          ctx.strokeStyle=i%3?'rgba(16,38,32,0.5)':'rgba(140,160,96,0.42)';
+          ctx.beginPath(); ctx.moveTo(sx,sy);
+          ctx.quadraticCurveTo(sx+16,sy+3,sx+30+hash2(i,1233)*26,sy+7); ctx.stroke(); } } }
     // inlet channels: winding teal water cutting the shelf to the pools
     const inlet=(pts,w0)=>{ /* tapered, smoothed, deep-toned: a tidal
        thread widening toward camera, never a uniform blue slide */
@@ -4475,18 +4558,37 @@ function drawChaseCauseway(){
       ctx.fillStyle=sg3; ctx.beginPath();
       ctx.ellipse(x,y,60+hash2(i,1283)*90,(60+hash2(i,1283)*90)*0.36,0,0,7); ctx.fill(); } // cloud-shadow masses break the bright shelf into lit/shaded planes
     // MG masses: clustered dark canopies with moonlit tops + trunks
-    const canopy=(x,y,s,seed)=>{
-      ctx.fillStyle='rgba(6,20,18,0.45)'; ctx.beginPath();
-      ctx.ellipse(x,y+4,s*1.15,s*0.30,0,0,7); ctx.fill();
-      for(let k=0;k<8;k++){ const bx=x+(hash2(seed,k)-0.5)*s*1.9,
-          by=y-hash2(k,seed)*s*0.5, br=s*(0.30+hash2(seed+k,k)*0.34);
-        const cg2=ctx.createRadialGradient(bx-br*0.35,by-br*0.5,2,bx,by,br);
-        cg2.addColorStop(0,'#6d8a50'); cg2.addColorStop(0.55,'#425e36'); cg2.addColorStop(1,'#243c28');
-        ctx.fillStyle=cg2; ctx.beginPath(); ctx.ellipse(bx,by,br*1.25,br*0.62,hash2(k,seed)*0.5-0.25,0,7); ctx.fill(); }
-      ctx.strokeStyle='rgba(255,224,160,0.38)'; ctx.lineWidth=1.8; ctx.beginPath();
-      ctx.ellipse(x+s*0.22,y-s*0.46,s*0.66,s*0.34,-0.12,Math.PI*1.15,Math.PI*1.8); ctx.stroke(); // dawn rim, east top
-      ctx.strokeStyle='#2c2114'; ctx.lineWidth=Math.max(2.4,s*0.09); ctx.beginPath();
-      ctx.moveTo(x,y+3); ctx.lineTo(x+s*0.06,y-s*0.34); ctx.stroke(); };
+    const canopy=(x,y,s,seed)=>{ /* painterly cluster: many small
+       overlapping crowns in three value layers over branching trunks,
+       sky holes between — never one round blob */
+      ctx.fillStyle='rgba(6,20,18,0.5)'; ctx.beginPath(); // cast shadow, raking west
+      ctx.ellipse(x-s*0.5,y+5,s*1.35,s*0.26,-0.08,0,7); ctx.fill();
+      ctx.strokeStyle='#241a10'; ctx.lineCap='round';
+      for(const [dx,dy,w2] of [[0,-0.52,0.10],[-0.42,-0.40,0.06],[0.40,-0.44,0.06],[-0.72,-0.26,0.045],[0.74,-0.30,0.045]]){
+        ctx.lineWidth=Math.max(1.8,s*w2); ctx.beginPath();
+        ctx.moveTo(x,y+3); ctx.quadraticCurveTo(x+dx*s*0.4,y+dy*s*0.55,x+dx*s,y+dy*s); ctx.stroke(); }
+      const dab=(bx,by,br,col)=>{ ctx.fillStyle=col; ctx.beginPath();
+        for(let i=0;i<=9;i++){ const a=i/9*Math.PI*2;
+          const rr2=br*(0.72+hash2(seed*13+i,bx|0)*0.5);
+          const px=bx+Math.cos(a)*rr2*1.22, py=by+Math.sin(a)*rr2*0.82;
+          i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath(); ctx.fill(); };
+      for(let k=0;k<13;k++){ const bx=x+(hash2(seed,k)-0.5)*s*2.1, // under-canopy, deep teal
+          by=y-s*0.30-hash2(k,seed)*s*0.34;
+        dab(bx,by,s*(0.20+hash2(seed+k,k)*0.17),'rgba(22,48,36,0.96)'); }
+      for(let k=0;k<15;k++){ const bx=x+(hash2(seed+40,k)-0.5)*s*2.0, // mid leaf, olive
+          by=y-s*0.44-hash2(k,seed+40)*s*0.42;
+        if(hash2(k,seed+80)>0.86) continue; // sky holes
+        dab(bx,by,s*(0.16+hash2(seed+k,k+40)*0.15),k%3?'rgba(52,84,48,0.96)':'rgba(66,96,52,0.96)'); }
+      for(let k=0;k<10;k++){ const bx=x+s*0.18+(hash2(seed+90,k)-0.5)*s*1.5, // dawn-lit crowns, east/top
+          by=y-s*0.62-hash2(k,seed+90)*s*0.36;
+        dab(bx,by,s*(0.12+hash2(seed+k,k+90)*0.12),k%2?'rgba(112,132,70,0.95)':'rgba(88,116,60,0.95)'); }
+      ctx.strokeStyle='rgba(255,220,158,0.75)'; ctx.lineWidth=1.9; // warm rim flecks on lit crowns
+      for(let k=0;k<6;k++){ const bx=x+s*(0.25+hash2(seed+120,k)*0.75), by=y-s*(0.66+hash2(k,seed+120)*0.34);
+        ctx.beginPath(); ctx.moveTo(bx-s*0.16,by);
+        ctx.quadraticCurveTo(bx,by-s*0.12,bx+s*0.18,by-s*0.03); ctx.stroke(); }
+      ctx.strokeStyle='rgba(14,34,28,0.8)'; ctx.lineWidth=1.5; // shade-side leaf strokes, west
+      for(let k=0;k<6;k++){ const bx=x-s*(0.3+hash2(seed+140,k)*0.7), by=y-s*(0.4+hash2(k,seed+140)*0.4);
+        ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+s*0.2,by+s*0.07); ctx.stroke(); } };
     for(let i=0;i<34;i++){ const x=36+hash2(i,1213)*1210, y=292+Math.pow(hash2(i,1217),1.25)*168;
       if(inRoad(x,y,26)) continue;
       if(x>672&&x<922&&y<440) continue;          // Bell Temple clearing
@@ -4592,8 +4694,8 @@ function drawChaseCauseway(){
   /* wet grey-blue stone under moon + first dawn: the old warm-brown
      ramp owned the whole foreground (parent eye, 25/12) — brown now
      survives only as lamp/dawn accents on a grey carriageway */
-  rg.addColorStop(0,'#77755f'); rg.addColorStop(0.35,'#85836c');
-  rg.addColorStop(0.72,'#8d8b74'); rg.addColorStop(1,'#66685a'); // dawn-wet warm stone catching first light, reflections streaking ON it, never grey facet slab
+  rg.addColorStop(0,'#7a7258'); rg.addColorStop(0.35,'#8a8164');
+  rg.addColorStop(0.72,'#948a6a'); rg.addColorStop(1,'#6b6a56'); // dawn-wet warm stone, centre lit, edges fall to verge shadow
   ctx.fillStyle=rg; roadPath(); ctx.fill();
   ctx.save(); roadPath(); ctx.clip();
   /* large broken slabs: perspective rows, each row split at jittered
@@ -4650,8 +4752,24 @@ function drawChaseCauseway(){
       ctx.strokeStyle='rgba(238,226,194,'+alpha+')';     // pale polished rut
       ctx.lineWidth=w0*(1-t0*0.86);
       ctx.beginPath(); ctx.moveTo(px(t0),py(t0)); ctx.lineTo(px(t1),py(t1)); ctx.stroke(); } };
-  track(372,762,40,0.33); track(688,824,40,0.33);   // twin cart/foot tracks, unmistakable
-  track(530,793,24,0.26);                            // centre walking polish under the captain
+  track(448,762,38,0.36); track(786,824,38,0.36);   // twin cart/foot tracks inside the narrowed carriageway
+  track(618,793,24,0.30);                            // centre walking polish under the captain
+  /* puddle chain down the road axis: sky+dawn reflected in standing
+     water, shrinking to the gate — the wet law reads along the route */
+  for(let i=0;i<8;i++){ const t=i/8, py2=752-t*308, px2=628+(792-628)*Math.pow(t,1.3)+(hash2(i,951)-0.5)*36*(1-t);
+    const pw=(150-108*t)*(0.8+hash2(i,953)*0.45), ph=pw*0.085;
+    const pg3=ctx.createLinearGradient(px2-pw/2,0,px2+pw/2,0);
+    pg3.addColorStop(0,'rgba(52,104,118,0)');
+    pg3.addColorStop(0.38,'rgba(158,214,220,'+(0.34-0.14*t)+')');
+    pg3.addColorStop(0.62,'rgba(255,216,152,'+(0.40-0.16*t)+')');
+    pg3.addColorStop(1,'rgba(52,104,118,0)');
+    ctx.fillStyle=pg3; ctx.beginPath(); // irregular shore, never a disc
+    for(let k=0;k<=12;k++){ const a=k/12*Math.PI*2, rr3=0.78+hash2(i*7+k,955)*0.4;
+      const bx=px2+Math.cos(a)*pw/2*rr3, by=py2+Math.sin(a)*ph*rr3;
+      k?ctx.lineTo(bx,by):ctx.moveTo(bx,by); } ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(255,240,204,'+(0.55-0.3*t)+')'; ctx.lineWidth=2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(px2-pw*0.3,py2-ph*0.6);
+    ctx.quadraticCurveTo(px2,py2-ph*1.05,px2+pw*0.32,py2-ph*0.55); ctx.stroke(); }
   /* wet sheen: sky-reflecting streaks stretched ALONG the road
      direction, irregular puddle smears — not ellipse discs */
   for(let i=0;i<34;i++){ const sy=430+Math.pow(hash2(i,61),1.35)*368;
@@ -4680,9 +4798,11 @@ function drawChaseCauseway(){
     ctx.strokeStyle=hash2(i,47)>0.5?'rgba(14,16,12,0.4)':'rgba(240,232,205,0.16)';
     ctx.lineWidth=1.6*sc+0.6; ctx.lineCap='round'; ctx.beginPath();
     ctx.moveTo(sx,sy); ctx.lineTo(sx+(hash2(i,49)-0.5)*64*sc,sy+(hash2(i,51)-0.5)*12*sc); ctx.stroke(); }
-  // grass + reef encroachment along both curbs breaks the straight edge
-  for(let i=0;i<64;i++){ const sy=438+hash2(i,71)*356, side=i%2;
-    const ex=side?chaseEdgeX(CHASE_R,sy)-6-hash2(i,73)*36:chaseEdgeX(CHASE_L,sy)+6+hash2(i,73)*36;
+  // grass + reef encroachment along both curbs breaks the straight edge,
+  // reaching further into the carriageway the nearer the camera stands
+  for(let i=0;i<124;i++){ const sy=438+Math.pow(hash2(i,71),1.2)*356, side=i%2;
+    const reach=8+hash2(i,73)*(26+Math.max(0,sy-560)*0.24);
+    const ex=side?chaseEdgeX(CHASE_R,sy)-reach:chaseEdgeX(CHASE_L,sy)+reach;
     const sc=0.5+(sy-404)/420;
     if(i%3===0){ ctx.fillStyle='rgba(62,74,68,0.95)'; ctx.beginPath();
       ctx.moveTo(ex-14*sc,sy+4*sc); ctx.lineTo(ex-3*sc,sy-13*sc); ctx.lineTo(ex+12*sc,sy+4*sc);
@@ -4784,15 +4904,15 @@ function drawChaseCauseway(){
       ctx.closePath(); ctx.fill(); } }
   { /* captain's long dawn shadow toward camera-left, lantern pool
        warm on his right — the hero stands IN the light, not on it */
-    const shG2=ctx.createLinearGradient(512,690,372,792);
-    shG2.addColorStop(0,'rgba(8,10,8,0.50)'); shG2.addColorStop(1,'rgba(8,10,8,0)');
+    const shG2=ctx.createLinearGradient(575,698,408,800); // long dawn shadow raking west toward camera
+    shG2.addColorStop(0,'rgba(8,12,10,0.55)'); shG2.addColorStop(1,'rgba(8,12,10,0)');
     ctx.fillStyle=shG2; ctx.beginPath();
-    ctx.moveTo(488,688); ctx.lineTo(540,688); ctx.lineTo(452,796); ctx.lineTo(352,796);
+    ctx.moveTo(548,696); ctx.lineTo(604,696); ctx.lineTo(508,800); ctx.lineTo(396,800);
     ctx.closePath(); ctx.fill();
-    const poolG=ctx.createRadialGradient(566,676,4,566,676,120);
-    poolG.addColorStop(0,'rgba(255,205,120,0.30)'); poolG.addColorStop(1,'rgba(255,205,120,0)');
+    const poolG=ctx.createRadialGradient(632,682,4,632,682,124);
+    poolG.addColorStop(0,'rgba(255,205,120,0.32)'); poolG.addColorStop(1,'rgba(255,205,120,0)');
     ctx.fillStyle=poolG; ctx.beginPath();
-    ctx.ellipse(566,690,120,34,-0.06,0,7); ctx.fill(); }
+    ctx.ellipse(632,696,124,34,-0.06,0,7); ctx.fill(); }
   ctx.restore();
   /* grass + reef teeth INVADING over the curb stones in the near
      foreground: the marsh is taking the causeway back at its edges,
@@ -4817,9 +4937,9 @@ function drawChaseCauseway(){
           ex+b*9.5*sc-side*17*sc,sy-(20+hash2(i,b+13)*13)*sc); ctx.stroke(); } } }
   // gold guide dashes under the captain's feet to the door
   ctx.strokeStyle='rgba(255,214,130,0.85)'; ctx.lineCap='round';
-  for(let i=0;i<9;i++){ const t=i/9, gy=700-t*286, gx=512+(792-512)*Math.pow(t,1.35);
+  for(let i=0;i<9;i++){ const t=i/9, gy=708-t*294, gx=575+(792-575)*Math.pow(t,1.35);
     ctx.lineWidth=6-t*4.2; ctx.beginPath();
-    ctx.moveTo(gx,gy); ctx.lineTo(gx+(792-512)*0.028,gy-15+t*9); ctx.stroke(); }
+    ctx.moveTo(gx,gy); ctx.lineTo(gx+(792-575)*0.028,gy-15+t*9); ctx.stroke(); }
   /* FOREGROUND wet stone (parent eye: empty brown apron): large
      facet patches, sky/lamp puddle reflections stretched toward the
      camera and lamp columns mirrored inside each curb — the near
@@ -4920,28 +5040,56 @@ function drawChaseCauseway(){
     ctx.lineTo(rx+rw*0.08,ry-30-hash2(seed,2)*16); ctx.lineTo(rx+rw/2,ry+8); ctx.stroke();
     ctx.strokeStyle='rgba(240,252,246,0.75)'; ctx.lineWidth=2.2; ctx.beginPath();
     ctx.ellipse(rx,ry+30,rw*0.52,9,0,Math.PI*0.08,Math.PI*0.92); ctx.stroke(); } // foam at the rock foot
+  /* CHASE-CAM FOREGROUND GRASS: dense dark blade clusters owning both
+     bottom corners and biting along the verges, warm dawn rim on the
+     east edge of each blade — camera stands IN the marsh grass.
+     Centre stays low (fork cards + hero own it; HUD draws after). */
+  ctx.lineCap='round';
+  const fgCluster=(cx,baseY,spread,hMax,seed,n)=>{
+    for(let i=0;i<n;i++){ const bx=cx+(hash2(i,seed)-0.5)*spread;
+      const bh=hMax*(0.45+hash2(i,seed+1)*0.65);
+      const lean=(hash2(i,seed+2)-0.38)*44; // blades bow east, dawn wind
+      const dark=hash2(i,seed+3);
+      ctx.strokeStyle=dark>0.62?'rgba(38,74,46,0.97)':dark>0.3?'rgba(20,52,40,0.97)':'rgba(10,36,32,0.98)';
+      ctx.lineWidth=3.2+hash2(i,seed+4)*3.4; ctx.beginPath();
+      ctx.moveTo(bx,baseY);
+      ctx.quadraticCurveTo(bx+lean*0.25,baseY-bh*0.6,bx+lean,baseY-bh); ctx.stroke();
+      ctx.strokeStyle='rgba(255,214,150,'+(0.28+hash2(i,seed+5)*0.34)+')'; // dawn rim, east edge
+      ctx.lineWidth=1.3; ctx.beginPath();
+      ctx.moveTo(bx+2.4,baseY-4);
+      ctx.quadraticCurveTo(bx+lean*0.25+2.4,baseY-bh*0.6,bx+lean+1.6,baseY-bh+3); ctx.stroke();
+      if(hash2(i,seed+6)>0.78){ ctx.fillStyle='rgba(128,92,52,0.97)'; // seed head
+        ctx.beginPath(); ctx.ellipse(bx+lean,baseY-bh-7,3.6,11,lean*0.014,0,7); ctx.fill();
+        ctx.strokeStyle='rgba(255,226,170,0.6)'; ctx.lineWidth=1.2; ctx.beginPath();
+        ctx.moveTo(bx+lean+2,baseY-bh-15); ctx.lineTo(bx+lean+2,baseY-bh+1); ctx.stroke(); } } };
+  fgCluster(120,816,300,196,1301,64);   // west corner wall of grass
+  fgCluster(1168,816,300,204,1401,64);  // east corner, taller into dawn
+  fgCluster(318,816,150,118,1501,34);   // verge bite west of the carriageway
+  fgCluster(1002,816,140,124,1601,34);  // verge bite east
+  fgCluster(640,818,520,54,1701,30);    // low centre fringe behind fork cards only
 }
 /* the captain from behind, chase-cam guide: sou'wester back, coat
    centre seam, scarf tail, lantern arm out, stride legs — 88px =
    11% of frame, subordinate to the road he walks */
 function drawCaptainBack(x,y,h){
-  const u=h/240, bob=Math.sin(animT*5.2)*2.2*u;
+  const u=h/240, ph0=animT*5.2+1.15, bob=Math.abs(Math.sin(ph0))*3.4*u; // stride phase: one boot planted, one swinging through
   shadow(x,y+3,h*0.34,h*0.07,0.45);
   const lg=ctx.createRadialGradient(x+52*u,y-118*u,2,x+52*u,y-118*u,86*u);
   lg.addColorStop(0,'rgba(255,214,140,0.5)'); lg.addColorStop(1,'rgba(255,190,96,0)');
   ctx.fillStyle=lg; ctx.beginPath(); ctx.arc(x+52*u,y-118*u,86*u,0,7); ctx.fill();
-  ctx.save(); ctx.translate(x,y+bob); ctx.scale(u*1.3,u); // broad back, not a narrow doll
+  ctx.save(); ctx.translate(x,y+bob); ctx.rotate(-0.028); ctx.scale(u*1.3,u); // broad back, shoulders rolled into the stride (3/4, not a stiff doll)
   ctx.lineCap='round';
-  for(const s of [-1,1]){ // stride legs + sea-boots
-    const ph=Math.sin(animT*5.2)*s;
-    ctx.strokeStyle=s>0?'#26343e':'#1a262e'; ctx.lineWidth=17;
+  for(const s of [-1,1]){ // stride legs + sea-boots, counter-swinging
+    const ph=Math.sin(ph0)*s;
+    ctx.strokeStyle=s>0?'#2c3e48':'#18242c'; ctx.lineWidth=17;
     ctx.beginPath(); ctx.moveTo(s*13,-102);
-    ctx.quadraticCurveTo(s*18+ph*10,-58,s*20+ph*22,-16); ctx.stroke();
+    ctx.quadraticCurveTo(s*18+ph*15,-58,s*20+ph*31,-16-Math.max(0,ph)*13); ctx.stroke();
+    const bx=s*20+ph*31, by=-16-Math.max(0,ph)*13; // boot at the leg's end, toe up mid-swing
     ctx.fillStyle='#12181e'; ctx.beginPath();
-    ctx.moveTo(s*20+ph*22-10,-20); ctx.lineTo(s*20+ph*22+11,-20);
-    ctx.lineTo(s*20+ph*22+16,-4); ctx.lineTo(s*20+ph*22-11,-4); ctx.closePath(); ctx.fill();
+    ctx.moveTo(bx-10,by-4); ctx.lineTo(bx+11,by-4-Math.max(0,ph)*5);
+    ctx.lineTo(bx+17,by+11-Math.max(0,ph)*7); ctx.lineTo(bx-11,by+12); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(201,164,92,0.85)'; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(s*20+ph*22-10,-19); ctx.lineTo(s*20+ph*22+11,-19); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(bx-10,by-3); ctx.lineTo(bx+11,by-3-Math.max(0,ph)*5); ctx.stroke(); }
   const coat=ctx.createLinearGradient(-52,0,52,0);
   coat.addColorStop(0,'#22302a'); coat.addColorStop(0.5,'#3d5244'); coat.addColorStop(1,'#5c7260'); // dark oilskin coat: ochre sou'wester reads against it
   ctx.fillStyle=coat; ctx.beginPath(); // SHORT oilskin jacket back: hem at the hips, sea-boots whole below
@@ -4965,32 +5113,38 @@ function drawCaptainBack(x,y,h){
   ctx.moveTo(-38,-196); ctx.quadraticCurveTo(0,-212,38,-196);
   ctx.quadraticCurveTo(30,-172,0,-168); ctx.quadraticCurveTo(-30,-172,-38,-196);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle='rgba(124,54,46,0.96)'; ctx.beginPath(); // scarf tail down the back
-  ctx.moveTo(-8,-196); ctx.quadraticCurveTo(-20,-160,-14,-124);
-  ctx.quadraticCurveTo(-4,-132,2,-124); ctx.quadraticCurveTo(2,-162,6,-194);
+  { const sw2=Math.sin(ph0)*7; // scarf tail streaming against the stride
+  ctx.fillStyle='rgba(140,60,50,0.96)'; ctx.beginPath();
+  ctx.moveTo(-8,-196); ctx.quadraticCurveTo(-22-sw2,-158,-18-sw2*1.5,-118);
+  ctx.quadraticCurveTo(-7-sw2,-128,-1-sw2*1.2,-118);
+  ctx.quadraticCurveTo(0-sw2*0.5,-160,6,-194);
   ctx.closePath(); ctx.fill();
-  // arms: left swinging, right out with the lantern
-  const swing=Math.sin(animT*5.2)*10;
+  ctx.strokeStyle='rgba(255,190,150,0.5)'; ctx.lineWidth=2; ctx.beginPath();
+  ctx.moveTo(-4,-192); ctx.quadraticCurveTo(-14-sw2,-156,-12-sw2*1.4,-122); ctx.stroke(); }
+  // arms counter-swing against the legs: left arm thrown back, right
+  // arm carrying the lantern forward — the walk reads in silhouette
+  const swing=Math.sin(ph0)*17, lsw=Math.sin(ph0+0.6)*9;
   ctx.strokeStyle='#2c4034'; ctx.lineWidth=17; // dark oilskin sleeves, hands + lantern pop
   ctx.beginPath(); ctx.moveTo(-36,-184);
-  ctx.quadraticCurveTo(-54,-148,-48+swing,-112); ctx.stroke();
+  ctx.quadraticCurveTo(-56,-150,-50-swing,-110+Math.abs(swing)*0.35); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(36,-184);
-  ctx.quadraticCurveTo(58,-162,66,-132); ctx.stroke();
-  ctx.strokeStyle='rgba(255,205,130,0.55)'; ctx.lineWidth=4;
-  ctx.beginPath(); ctx.moveTo(40,-188); ctx.quadraticCurveTo(60,-166,67,-138); ctx.stroke();
+  ctx.quadraticCurveTo(58,-164,66+lsw,-130); ctx.stroke();
+  ctx.strokeStyle='rgba(255,205,130,0.6)'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(40,-188); ctx.quadraticCurveTo(60,-166,67+lsw,-136); ctx.stroke();
   ctx.fillStyle='rgba(228,186,142,0.98)'; ctx.beginPath();
-  ctx.ellipse(-48+swing,-106,8,10,0.3,0,7); ctx.fill();
-  ctx.ellipse(67,-126,8,7,0.3,0,7); ctx.fill();
-  // lantern hanging from the right fist, round glass globe
+  ctx.ellipse(-50-swing,-104+Math.abs(swing)*0.35,8,10,0.3,0,7); ctx.fill();
+  ctx.ellipse(67+lsw,-124,8,7,0.3,0,7); ctx.fill();
+  // lantern swinging from the right fist, round glass globe, lagging the arm
+  const lx2=72+lsw*1.5;
   ctx.strokeStyle='#1c140c'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(67,-126); ctx.lineTo(72,-112); ctx.stroke();
-  const gl=ctx.createRadialGradient(72,-94,2,72,-94,30);
+  ctx.beginPath(); ctx.moveTo(67+lsw,-124); ctx.lineTo(lx2,-110); ctx.stroke();
+  const gl=ctx.createRadialGradient(lx2,-92,2,lx2,-92,32);
   gl.addColorStop(0,'#fff6d8'); gl.addColorStop(0.5,'#ffd98a'); gl.addColorStop(1,'#c97a2e');
-  ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(72,-94,17,0,7); ctx.fill();
+  ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(lx2,-92,17,0,7); ctx.fill();
   ctx.strokeStyle='#1c140c'; ctx.lineWidth=2.6;
-  ctx.beginPath(); ctx.arc(72,-94,18,0,7); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(72,-94,8,18,0,0,7); ctx.stroke();
-  ctx.fillStyle='#241a10'; ctx.fillRect(61,-116,22,7); ctx.fillRect(63,-79,18,6);
+  ctx.beginPath(); ctx.arc(lx2,-92,18,0,7); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(lx2,-92,8,18,0,0,7); ctx.stroke();
+  ctx.fillStyle='#241a10'; ctx.fillRect(lx2-11,-114,22,7); ctx.fillRect(lx2-9,-77,18,6);
   /* sou'wester from behind — NOT a cowboy ellipse: a close oilskin
      hood-dome, short peak toward the gate, and the long back flap
      falling over neck and shoulders to shed the rain, ochre waxed
@@ -5211,8 +5365,8 @@ function drawTempleInterior(){
     ctx.quadraticCurveTo(cx-w/2,top,cx,top-34);
     ctx.quadraticCurveTo(cx+w/2,top,cx+w/2,top+w*0.42);
     ctx.lineTo(cx+w/2,base); ctx.closePath(); };
-  ctx.fillStyle='#6e4a22'; arch(ax,352,86,612); ctx.fill();   // outer architrave
-  ctx.fillStyle='#8a5f2c'; arch(ax,322,98,612); ctx.fill();
+  ctx.fillStyle='#6e4a22'; arch(ax,382,86,612); ctx.fill();   // outer architrave, widened into the freed panel width
+  ctx.fillStyle='#8a5f2c'; arch(ax,352,98,612); ctx.fill();
   const dawnG=ctx.createLinearGradient(0,112,0,612);
   /* dawn through the gate is a place, not a cream wash: cold teal zenith
      warming to amber at the horizon, the sea and far isles silhouetted
@@ -5222,8 +5376,8 @@ function drawTempleInterior(){
   dawnG.addColorStop(0.62,'rgba(244,128,44,'+(0.94+0.06*I.dawnLight)+')');
   dawnG.addColorStop(0.84,'rgba(255,196,96,0.97)');
   dawnG.addColorStop(1,'rgba(150,64,28,0.97)');
-  ctx.fillStyle=dawnG; arch(ax,292,112,612); ctx.fill();      // dawn flooding the gate
-  ctx.save(); arch(ax,292,112,612); ctx.clip();
+  ctx.fillStyle=dawnG; arch(ax,320,112,612); ctx.fill();      // dawn flooding the widened gate
+  ctx.save(); arch(ax,320,112,612); ctx.clip();
   const sunG=ctx.createRadialGradient(ax,492,4,ax,492,150);
   sunG.addColorStop(0,'rgba(255,250,230,0.98)'); sunG.addColorStop(0.24,'rgba(255,226,160,0.85)');
   sunG.addColorStop(1,'rgba(255,190,110,0)');
@@ -5231,15 +5385,15 @@ function drawTempleInterior(){
   ctx.fillStyle='rgba(255,252,240,0.95)'; ctx.beginPath();    // sun disc low over the water
   ctx.arc(ax,492,30,0,7); ctx.fill();
   ctx.fillStyle='rgba(70,72,84,0.55)';                        // far isle ridge in haze
-  ctx.beginPath(); ctx.moveTo(ax-146,470);
+  ctx.beginPath(); ctx.moveTo(ax-160,470);
   ctx.quadraticCurveTo(ax-96,428,ax-52,458);
   ctx.quadraticCurveTo(ax-16,436,ax+26,456);
-  ctx.quadraticCurveTo(ax+84,430,ax+146,466);
-  ctx.lineTo(ax+146,492); ctx.lineTo(ax-146,492); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(ax+84,430,ax+160,466);
+  ctx.lineTo(ax+160,492); ctx.lineTo(ax-160,492); ctx.closePath(); ctx.fill();
   ctx.fillStyle='rgba(52,44,52,0.72)';                        // a sister temple + dead light on the skyline
   ctx.beginPath(); ctx.moveTo(ax-104,472); ctx.lineTo(ax-96,420); ctx.lineTo(ax-88,472); ctx.closePath(); ctx.fill();
   ctx.fillRect(ax+92,428,9,44); ctx.fillRect(ax+88,420,17,9);
-  ctx.fillStyle='rgba(38,64,78,0.88)'; ctx.fillRect(ax-146,492,292,44);  // the sea inside the gate
+  ctx.fillStyle='rgba(38,64,78,0.88)'; ctx.fillRect(ax-160,492,320,44);  // the sea inside the gate
   ctx.strokeStyle='rgba(255,232,180,0.75)'; ctx.lineCap='round';
   for(let i=0;i<16;i++){ const wy=498+i*2.6, wl=14+hash2(i,61)*44*(1-i/22);
     ctx.lineWidth=1.6; ctx.beginPath();
@@ -5249,8 +5403,8 @@ function drawTempleInterior(){
     ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(wx,wy);
     ctx.quadraticCurveTo(wx+10,wy-2.4,wx+22,wy); ctx.stroke(); }
   ctx.fillStyle='rgba(96,52,28,0.78)';                        // temple steps silhouetted in the glare
-  ctx.beginPath(); ctx.moveTo(ax-146,612); ctx.lineTo(ax-74,536);
-  ctx.lineTo(ax+74,536); ctx.lineTo(ax+146,612); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ax-160,612); ctx.lineTo(ax-74,536);
+  ctx.lineTo(ax+74,536); ctx.lineTo(ax+160,612); ctx.closePath(); ctx.fill();
   for(let i=0;i<5;i++){ ctx.fillStyle='rgba(64,34,18,'+(0.4+i*0.11)+')';
     ctx.fillRect(ax-122+i*17,560+i*13,244-i*34,6); }          // step edges
   ctx.strokeStyle='rgba(255,226,170,0.5)'; ctx.lineWidth=1.6; // gulls crossing the dawn
@@ -5263,7 +5417,7 @@ function drawTempleInterior(){
   ctx.fillStyle='rgba(44,38,46,0.85)';
   ctx.beginPath(); ctx.moveTo(ax+62,536);
   ctx.quadraticCurveTo(ax+96,468,ax+128,452);
-  ctx.quadraticCurveTo(ax+146,470,ax+146,536); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(ax+160,470,ax+160,536); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='rgba(255,214,150,0.55)'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(ax+128,452); ctx.quadraticCurveTo(ax+96,468,ax+62,536); ctx.stroke();
   for(let i=0;i<11;i++){ const wy2=498+i*3.4, wl2=8+i*4.4+hash2(i,103)*10;
@@ -5279,7 +5433,7 @@ function drawTempleInterior(){
   ctx.strokeStyle='rgba(74,44,20,0.88)'; ctx.lineWidth=9; ctx.lineCap='round';
   for(const mx of [ax-72,ax+72]){ ctx.beginPath();
     ctx.moveTo(mx,612); ctx.lineTo(mx,238); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(ax-146,338); ctx.lineTo(ax+146,338); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax-160,338); ctx.lineTo(ax+160,338); ctx.stroke();
   ctx.lineWidth=6; // inner arch rib following the point, no sunburst spokes
   ctx.beginPath(); ctx.moveTo(ax-118,338);
   ctx.quadraticCurveTo(ax-118,196,ax,158);
@@ -5289,7 +5443,7 @@ function drawTempleInterior(){
     ctx.moveTo(mx,612); ctx.lineTo(mx,244); ctx.stroke(); }
   ctx.restore();
   ctx.strokeStyle='rgba(255,224,160,0.85)'; ctx.lineWidth=3;  // arch rim light
-  arch(ax,322,98,612); ctx.stroke();
+  arch(ax,352,98,612); ctx.stroke();
   /* voussoir joints + keystone: cut-stone arch, each wedge catching
      dawn on its lower edge — masonry, not a painted outline */
   ctx.strokeStyle='rgba(40,22,8,0.65)'; ctx.lineWidth=2.2;
@@ -5326,22 +5480,22 @@ function drawTempleInterior(){
   carved.forEach((e,i)=>{
     /* left wall, clear of HUD above and the captain's silhouette:
        every carved name fully readable, nothing clipped by cast */
-    const tx=36, ty=compact?232+i*68:238+i*102, th=compact?62:98;
+    const tx=30, ty=compact?232+i*68:238+i*102, th=compact?62:98; // tablets narrowed ~8%: hall breathes west
     if(compact){
-      const tg3=ctx.createLinearGradient(tx,ty,tx+152,ty+th);
+      const tg3=ctx.createLinearGradient(tx,ty,tx+140,ty+th);
       tg3.addColorStop(0,'#54371a'); tg3.addColorStop(0.6,'#3d2712'); tg3.addColorStop(1,'#2a1a0c');
-      ctx.fillStyle=tg3; rr(tx,ty,152,th,5); ctx.fill();
-      ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.8; rr(tx,ty,152,th,5); ctx.stroke();
-      ctx.fillStyle='rgba(255,214,140,0.16)'; ctx.fillRect(tx+6,ty+5,140,8);
-      text('✓ PAID',tx+12,ty+22,11.5,'#9fe8df','left','800','system-ui,sans-serif');
+      ctx.fillStyle=tg3; rr(tx,ty,140,th,5); ctx.fill();
+      ctx.strokeStyle='rgba(232,178,90,0.8)'; ctx.lineWidth=1.8; rr(tx,ty,140,th,5); ctx.stroke();
+      ctx.fillStyle='rgba(255,214,140,0.16)'; ctx.fillRect(tx+6,ty+5,128,8);
+      text('✓ PAID',tx+11,ty+22,11.5,'#9fe8df','left','800','system-ui,sans-serif');
       ctx.strokeStyle='rgba(159,232,223,0.75)'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(tx+130,ty+16,8,Math.PI*0.12,Math.PI*1.28); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(tx+122,ty+24);
-      ctx.quadraticCurveTo(tx+130,ty+18,tx+138,ty+24); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx+119,ty+16,8,Math.PI*0.12,Math.PI*1.28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx+111,ty+24);
+      ctx.quadraticCurveTo(tx+119,ty+18,tx+127,ty+24); ctx.stroke();
       const condense=(str,yy,size,col,weight,font)=>{
         ctx.font=weight+' '+size+'px '+font;
-        ctx.save(); ctx.translate(tx+12,yy);
-        ctx.scale(Math.min(1,128/ctx.measureText(str).width),1);
+        ctx.save(); ctx.translate(tx+11,yy);
+        ctx.scale(Math.min(1,118/ctx.measureText(str).width),1);
         text(str,0,0,size,col,'left',weight,font); ctx.restore(); };
       condense(e.relic,ty+40,13.5,'#ffe2a0','700','Georgia,serif');
       condense(e.line,ty+55,11,'rgba(226,208,172,0.95)','italic 500','Georgia,serif');
@@ -5372,11 +5526,11 @@ function drawTempleInterior(){
      (market price / garden sites / rebate credit from regionSummary) */
   const drawRegionPlaques=()=>{ const open=S.regionSummary(st).filter(r=>r.unlocked);
     open.slice(0,3).forEach((r,i)=>{
-      const px2=30, py2=584+i*56;
-      const pg3=ctx.createLinearGradient(px2,py2,px2+222,py2+52);
+      const px2=26, py2=584+i*56; // plaques narrowed ~8% with the epitaph wall
+      const pg3=ctx.createLinearGradient(px2,py2,px2+204,py2+52);
       pg3.addColorStop(0,'#4c3319'); pg3.addColorStop(1,'#2a1a0c');
-      ctx.fillStyle=pg3; rr(px2,py2,222,52,6); ctx.fill();
-      ctx.strokeStyle=r.color; ctx.lineWidth=2.2; rr(px2,py2,222,52,6); ctx.stroke();
+      ctx.fillStyle=pg3; rr(px2,py2,204,52,6); ctx.fill();
+      ctx.strokeStyle=r.color; ctx.lineWidth=2.2; rr(px2,py2,204,52,6); ctx.stroke();
       ctx.fillStyle=r.color; ctx.beginPath(); // system diamond sigil
       ctx.moveTo(px2+18,py2+12); ctx.lineTo(px2+28,py2+26);
       ctx.lineTo(px2+18,py2+40); ctx.lineTo(px2+8,py2+26); ctx.closePath(); ctx.fill();
@@ -5384,8 +5538,8 @@ function drawTempleInterior(){
          by hero, floor steps or frame edge (plaques draw after floor) */
       const chipTitle=r.system+' OPEN · '+r.done+'/4 SITES';
       ctx.font='800 15px system-ui,sans-serif';
-      ctx.save(); ctx.translate(px2+36,py2+23);
-      ctx.scale(Math.min(1,176/ctx.measureText(chipTitle).width),1);
+      ctx.save(); ctx.translate(px2+34,py2+23);
+      ctx.scale(Math.min(1,160/ctx.measureText(chipTitle).width),1);
       text(chipTitle,0,0,15,'#ffe2a0','left','800','system-ui,sans-serif');
       ctx.restore();
       const eff=r.templeId===0?'oil '+S.marketOilPrice(st)+'m/+14 · falls as roads light'
@@ -5393,8 +5547,8 @@ function drawTempleInterior(){
         :r.templeId===4?'rebate '+(st.codexRebate||0)+'m · chart +'+(r.done*120)+'m reveal'
         :r.effect;
       ctx.font='600 13px system-ui,sans-serif';
-      ctx.save(); ctx.translate(px2+36,py2+42);
-      ctx.scale(Math.min(1,176/ctx.measureText(eff).width),1);
+      ctx.save(); ctx.translate(px2+34,py2+42);
+      ctx.scale(Math.min(1,160/ctx.measureText(eff).width),1);
       text(eff,0,0,13,'rgba(226,208,172,0.95)','left','600','system-ui,sans-serif');
       ctx.restore();
     });
@@ -5403,10 +5557,10 @@ function drawTempleInterior(){
          two short lines clear of the FG column at x263 */
       const rest1='+'+(open.length-3)+' more regions open:';
       const rest2=open.slice(3).map(r=>r.system+' '+r.done+'/4').join(' · ');
-      text(rest1,36,584+3*56+15,12,'#ffd682','left','700','system-ui,sans-serif');
+      text(rest1,32,584+3*56+15,12,'#ffd682','left','700','system-ui,sans-serif');
       ctx.font='700 12px system-ui,sans-serif';
-      ctx.save(); ctx.translate(36,584+3*56+31);
-      ctx.scale(Math.min(1,218/ctx.measureText(rest2).width),1);
+      ctx.save(); ctx.translate(32,584+3*56+31);
+      ctx.scale(Math.min(1,198/ctx.measureText(rest2).width),1);
       text(rest2,0,0,12,'#ffd682','left','700','system-ui,sans-serif');
       ctx.restore(); }
   };
@@ -5424,10 +5578,10 @@ function drawTempleInterior(){
     ctx.fillStyle='rgba(255,214,140,0.5)'; ctx.fillRect(cx-w/2-9,top-20,w+18,4);
     ctx.strokeStyle='rgba(255,206,130,0.75)'; ctx.lineWidth=2.6;          // warm rim toward the arch
     ctx.beginPath(); ctx.moveTo(cx+(lit?w/2:-w/2),top); ctx.lineTo(cx+(lit?w/2:-w/2),base); ctx.stroke(); };
-  column(448,66,132,626,true); column(924,34,214,600,false); // FG west column cropped big + BG east sliver by the ledger: hard depth asymmetry, no mirrored pair
+  column(438,60,132,626,true); column(920,30,214,600,false); // MG west column + BG east sliver, both slimmed so the hall/altar widen
   // ONE hall banner in THIS temple's colour (profile), gold tide sigil —
   // a matched pair read as poster symmetry; the east column stands bare
-  for(const bx of [448]){ const sway=Math.sin(animT*0.9+bx)*5;
+  for(const bx of [438]){ const sway=Math.sin(animT*0.9+bx)*5;
     ctx.fillStyle=I.banner; ctx.globalAlpha=0.96; ctx.beginPath();
     ctx.moveTo(bx-24,196); ctx.lineTo(bx+24,196);
     ctx.quadraticCurveTo(bx+26+sway,300,bx+sway,392);
@@ -5458,17 +5612,17 @@ function drawTempleInterior(){
   ctx.fillStyle=pool; ctx.beginPath(); ctx.ellipse(ax,664,330,86,0,0,7); ctx.fill();
   drawRegionPlaques(); // AFTER floor steps + pool: chip text whole, no step line cuts it
   // the altar: stepped plinth, slab, glowing relic slot, carved tide glyphs
-  shadow(ax,646,190,26,0.5);
+  shadow(ax,646,208,26,0.5);
   /* altar as cut stone: three facet planes, stepped plinth tiers with lit
      nosings, ashlar seams and a worn top slab — mass, not a trapezoid */
   const facetA=(pts2,col)=>{ ctx.fillStyle=col; ctx.beginPath();
     pts2.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
     ctx.closePath(); ctx.fill(); };
-  facetA([[ax-150,640],[ax-118,512],[ax-30,512],[ax-44,640]],'#4c3319');   // shadow face
-  facetA([[ax-30,512],[ax+58,512],[ax+66,640],[ax-44,640]],'#7a5527');     // mid face
-  facetA([[ax+58,512],[ax+118,512],[ax+150,640],[ax+66,640]],'#96682f');   // dawn-lit face
+  facetA([[ax-166,640],[ax-132,512],[ax-32,512],[ax-48,640]],'#4c3319');   // shadow face, altar widened ~10%
+  facetA([[ax-32,512],[ax+64,512],[ax+72,640],[ax-48,640]],'#7a5527');     // mid face
+  facetA([[ax+64,512],[ax+132,512],[ax+166,640],[ax+72,640]],'#96682f');   // dawn-lit face
   ctx.save(); ctx.beginPath();
-  ctx.moveTo(ax-118,512); ctx.lineTo(ax+118,512); ctx.lineTo(ax+150,640); ctx.lineTo(ax-150,640);
+  ctx.moveTo(ax-132,512); ctx.lineTo(ax+132,512); ctx.lineTo(ax+166,640); ctx.lineTo(ax-166,640);
   ctx.closePath(); ctx.clip();
   ctx.strokeStyle='rgba(26,14,4,0.55)'; ctx.lineWidth=1.8;                 // ashlar seams
   for(let yy=540;yy<640;yy+=26){ ctx.beginPath(); ctx.moveTo(ax-160,yy); ctx.lineTo(ax+160,yy); ctx.stroke();
@@ -5478,19 +5632,19 @@ function drawTempleInterior(){
     ctx.fillRect(ax-140+hash2(i,89)*280,518+hash2(i,97)*114,10+hash2(i,101)*30,2.4); }
   ctx.restore();
   ctx.strokeStyle='rgba(255,232,190,0.65)'; ctx.lineWidth=2.4;             // facet edges catch dawn
-  ctx.beginPath(); ctx.moveTo(ax-30,512); ctx.lineTo(ax-44,640);
-  ctx.moveTo(ax+58,512); ctx.lineTo(ax+66,640); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ax-32,512); ctx.lineTo(ax-48,640);
+  ctx.moveTo(ax+64,512); ctx.lineTo(ax+72,640); ctx.stroke();
   ctx.fillStyle='#b8894a'; ctx.beginPath();                                // top slab, bevelled
-  ctx.moveTo(ax-142,514); ctx.lineTo(ax-128,486); ctx.lineTo(ax+128,486); ctx.lineTo(ax+142,514);
+  ctx.moveTo(ax-158,514); ctx.lineTo(ax-144,486); ctx.lineTo(ax+144,486); ctx.lineTo(ax+158,514);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle='rgba(255,240,200,0.85)'; ctx.fillRect(ax-128,486,256,4.4);
-  ctx.fillStyle='rgba(70,44,18,0.9)'; ctx.fillRect(ax-142,510,284,5);
+  ctx.fillStyle='rgba(255,240,200,0.85)'; ctx.fillRect(ax-144,486,288,4.4);
+  ctx.fillStyle='rgba(70,44,18,0.9)'; ctx.fillRect(ax-158,510,316,5);
   for(let i=0;i<3;i++){                                                    // plinth tiers, lit nosing each
-    const tw2=324+i*36, ty2=640+i*17;
+    const tw2=358+i*38, ty2=640+i*17;
     ctx.fillStyle=['#5e3f1c','#4c3319','#3a2712'][i]; ctx.fillRect(ax-tw2/2,ty2,tw2,17);
     ctx.fillStyle='rgba(255,222,160,'+(0.5-i*0.13)+')'; ctx.fillRect(ax-tw2/2,ty2,tw2,3); }
   ctx.strokeStyle='rgba(255,214,140,0.8)'; ctx.lineWidth=2.6; // carved tide glyphs on the face
-  for(let i=0;i<5;i++){ const gx=ax-84+i*42;
+  for(let i=0;i<5;i++){ const gx=ax-92+i*46;
     ctx.beginPath(); ctx.arc(gx,586,13,Math.PI*0.1,Math.PI*1.3); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(gx-13,600); ctx.quadraticCurveTo(gx,592,gx+13,600); ctx.stroke(); }
   const slotPulse=0.75+0.25*Math.sin(animT*2.6);
@@ -5586,8 +5740,8 @@ function drawTempleInterior(){
   drawGhost(430,714,132,{dir:1,carry:st.carrying>=0,offer:true,lantern:st.lantern,moving:false}); // 16.5% frame, whole clear of plaques: altar+gate lead, hall breathes
   // near column silhouettes frame the POV (foreground, out of focus dark)
   column(10,38,-10,820,true); // foreground sliver only: never over the epitaph wall
-  column(300,74,-10,820,true); // big FG column west of the captain: camera stands between columns, hall recedes east
-  column(934,46,-10,820,false); // FG right column before the ledger: FG(300/934)/MG(470)/BG(862) depth, axis off-centre
+  column(284,62,-10,820,true); // FG column west of the captain, slimmed: camera between columns, hall recedes east
+  column(928,38,-10,820,false); // FG right column before the narrowed ledger: hall window widened both sides
   ctx.fillStyle='rgba(16,8,2,0.4)'; ctx.fillRect(0,0,6,VH);
   tileTexture(TEX.grain,0,0,VW,VH,0.05,0,0);
   const vg=ctx.createRadialGradient(470,VH/2,VH*0.4,470,VH/2,VH*0.98);
@@ -6307,7 +6461,7 @@ function drawWorld(){
      but no barrel, label or hull ever swallows the player */
   { const [hx,hy]=w2s(st.x,st.y);
     if(st.mounted) drawGhost(hx-st.dir*72,hy-22,112,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:false});
-    else if(SHOT==='1') drawCaptainBack(512,694,104); // chase guide from behind: 104px = 13% frame, road/landmarks own the rest
+    else if(SHOT==='1') drawCaptainBack(575,702,120); // chase guide from behind: 120px = 15% frame on the narrowed road axis, stride + lantern swing
     else drawGhost(hx,hy,112,{dir:st.dir,carry:st.carrying>=0,lantern:st.lantern,moving:st.moving}); }
   drawRoute(); drawPaidRoadTag();
   // landmark name labels (nearest few, never under the right ledger panel)
@@ -6658,12 +6812,14 @@ function drawLedgerPanel(x,y,w,h,withFork){
     /* whole label, shrunk to fit — a ledger that truncates its own
        entries cannot be audited by eye (ellipsis audit = 0) */
     let labSize=labBase; ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif';
-    while(ctx.measureText(e.label).width>w-134&&labSize>9.5){ labSize-=0.5;
+    while(ctx.measureText(e.label).width>w-142&&labSize>9.5){ labSize-=0.5;
       ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif'; }
     ctx.fillStyle=e.count?'#a8c8cc':'#e8f2ee'; ctx.textAlign='left';
-    ctx.fillText(e.label,x+18,yy);
-    text(e.dawn+'m',x+w-76,yy,rows.length>6?15:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
-    text(e.oil+' oil',x+w-14,yy,rows.length>6?13.5:13,'#ffb84d','right','700','system-ui,sans-serif');
+    ctx.save(); ctx.translate(x+14,yy);
+    ctx.scale(Math.min(1,(w-146)/ctx.measureText(e.label).width),1); // condense whole label, never touch the dawn column
+    ctx.fillText(e.label,0,0); ctx.restore();
+    text(e.dawn+'m',x+w-66,yy,rows.length>6?15:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
+    text(e.oil+' oil',x+w-10,yy,rows.length>6?13.5:13,'#ffb84d','right','700','system-ui,sans-serif');
     yy+=rowH;
   }
   const tot=view.total, gr=S.grade(st);
@@ -6728,23 +6884,23 @@ function drawLedgerPanel(x,y,w,h,withFork){
     const leg=nextLegFork();
     if(leg){
       let fy=Math.max(yy+36,formulaEnd+18);   // fork never overprints the formula; completion icons above, last row still inside the 572 panel
-      text('NEXT LEG FORK',x+18,fy,14,'#ffe2a0','left','800','system-ui,sans-serif');
+      text('NEXT LEG FORK',x+14,fy,13.5,'#ffe2a0','left','800','system-ui,sans-serif');
       /* gross prices stay in the rows; the B line says banked yield
          can pay the chosen leg, net appears in the row once armed */
       const balL=S.bankedBalance(st);
       text(balL>0?(st.bankedArmed?'B ARMED · pays first'
           :'B banked +'+balL+' pays')
         :'1·2·3 · '+S.TEMPLES[leg.relic.id].relic,
-        x+w-18,fy,11.5,balL>0?'#9fe8df':'#a8c8cc','right','700','system-ui,sans-serif');
+        x+w-14,fy,11,balL>0?'#9fe8df':'#a8c8cc','right','700','system-ui,sans-serif');
       const cheapest=Math.min(...leg.opts.map(o=>o.dawn));
       leg.opts.forEach((o,i)=>{ fy+=8; const ry=fy;
         ctx.fillStyle=o.dawn===cheapest?'rgba(46,110,104,0.62)':'rgba(20,44,64,0.72)';
         rr(x+14,ry,w-28,40,9); ctx.fill();
         if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2; rr(x+14,ry,w-28,40,9); ctx.stroke(); }
-        let labSize2=14.5; ctx.font='800 '+labSize2+'px system-ui,sans-serif';
-        while(ctx.measureText((i+1)+" "+o.label).width>w-152&&labSize2>10.5){ labSize2-=0.5;
+        let labSize2=13; ctx.font='800 '+labSize2+'px system-ui,sans-serif';
+        while(ctx.measureText((i+1)+" "+o.label).width>w-146&&labSize2>9.5){ labSize2-=0.5;
           ctx.font='800 '+labSize2+'px system-ui,sans-serif'; }
-        text((i+1)+' '+o.label,x+26,ry+18,labSize2,'#ffffff','left','800','system-ui,sans-serif');
+        text((i+1)+' '+o.label,x+24,ry+18,labSize2,'#ffffff','left','800','system-ui,sans-serif');
         const fmlL=o.formula+(st.bankedArmed&&S.bankedBalance(st)>0
           ?' · net −'+o.netDawn+'m':'');
         /* formula condensed at 12px height into the space left of
@@ -6754,8 +6910,8 @@ function drawLedgerPanel(x,y,w,h,withFork){
         ctx.scale(Math.min(1,(w-142)/ctx.measureText(fmlL).width),1);
         text(fmlL,0,0,12,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
         ctx.restore();
-        text('−'+o.dawn+'m',x+w-26,ry+23,28,'#ffd682','right','800','system-ui,sans-serif');
-        text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+37,13,'#ffb84d','right','800','system-ui,sans-serif');
+        text('−'+o.dawn+'m',x+w-22,ry+23,25,'#ffd682','right','800','system-ui,sans-serif');
+        text('−'+o.oil.toFixed(1)+' oil',x+w-22,ry+37,12.5,'#ffb84d','right','800','system-ui,sans-serif');
         hitRegions.push({x:x+14,y:ry,w:w-28,h:40,fn:()=>chooseForkOpt(o)});
         fy+=40; });
     } else if(st.carrying>=0){
@@ -7812,7 +7968,7 @@ function render(){
   if(st.mode==='lose'){ drawEnd(false); return; }
   if(st.interior>=0) drawTempleInterior(); else drawWorld();
   drawDebtHUD(); drawTideHUD(); drawClockOil(); drawTask(); if(SHOT!=='3') drawMinimap();
-  if(SHOT==='3') drawLedgerPanel(VW-300,128,284,586,true); // tall enough that fork card 3 sits whole inside the panel // edge panel 22% width; panels total ~23% area, hall/altar scene >=65%
+  if(SHOT==='3') drawLedgerPanel(VW-274,128,258,586,true); // panel narrowed ~9%: hall/altar own the freed width, ledger type keeps its size via tighter inner padding
   else if(SHOT!=='2') drawForkStrip();
   if(SHOT!=='1'&&SHOT!=='3') drawControlsHint();
   drawBanner();
