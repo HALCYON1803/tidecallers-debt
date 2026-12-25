@@ -22,11 +22,13 @@ const S = TIDE;
 ok(S.WORLD >= 3500, 'world is at least 3500x3500', S.WORLD);
 const c = S.claimed();
 ok(Math.abs(c.km2 - 17.64) < 0.01, 'charted sea 4.2x4.2 = 17.64 km2', c.km2);
-ok(c.named === 62 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6,
-  '62 named places = 10 landmarks + 46 generated isles + 6 road shrines');
+ok(c.named === 86 && S.world.isles.length === 46 && S.ROAD_SHRINES.length === 6 &&
+   S.REGION_SITES.length === 24,
+  '86 named places = 10 landmarks + 46 generated isles + 6 road shrines + 24 region sites');
 ok(new Set(S.world.isles.map(i => i.name)).size === 46, 'all 46 isle names unique');
-ok(c.routes === 1086 && c.pairs === 45, '1086 routes = 45 pairs x 4 phases x 2 modes x 3 forks + 6 lit-road edges');
-ok(c.tasks === 101, '101 tasks = 6+6+54+10+7+18 road');
+ok(c.routes === 1158 && c.pairs === 45,
+  '1158 routes = 45 pairs x 4 phases x 2 modes x 3 forks + 6 lit-road + 72 region edges');
+ok(c.tasks === 125, '125 tasks = 6+6+54+10+7+18 road+24 region');
 ok(c.things > 600, 'placed things counted from generator arrays', c.things + ' things, ' + c.props + ' props');
 ok(c.codexScale === 2268, 'codex scale 54x6x7 = 2268');
 ok(S.world.reefs.length === 38 && S.world.ruins.length === 24, '38 reefs + 24 sunken ruins generated');
@@ -237,11 +239,11 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
 }
 {
   const tasks = S.buildTasks();
-  ok(tasks.length === 101, 'buildTasks enumerates 101 tasks');
+  ok(tasks.length === 125, 'buildTasks enumerates 125 tasks');
   const kinds = {}; for (const t of tasks) kinds[t.kind] = (kinds[t.kind] || 0) + 1;
   ok(kinds.return === 6 && kinds.retrieve === 6 && kinds.codex === 54 && kinds.chart === 10 && kinds.night === 7 &&
-     kinds['road-lamp'] === 6 && kinds['road-escort'] === 6 && kinds['road-berth'] === 6,
-    'task kinds 6 returns + 6 retrievals + 54 codex + 10 chart + 7 nights + 18 road (lamp/escort/berth per temple)');
+     kinds['road-lamp'] === 6 && kinds['road-escort'] === 6 && kinds['road-berth'] === 6 && kinds.region === 24,
+    'task kinds 6 returns + 6 retrievals + 54 codex + 10 chart + 7 nights + 18 road + 24 region (4 sites per temple)');
   ok(tasks.every(t => t.name.length > 8), 'every task is named, none is a bare count');
   const v = S.validateCodex();
   ok(v.ok && v.pricePairs >= 40, 'validateCodex passes (' + v.pricePairs + '/54 price pairs, ' +
@@ -272,15 +274,15 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     { label:'wade the reef now', dawn:-34, oil:-9.4 },
     { label:'sail the long channel', dawn:-41, oil:-5.1 },
     { label:'repaid Her Wedding Ring', dawn:30, oil:4 },
-    { label:'wait for the ebb', dawn:-58, oil:-3.2 },
-    { label:'offered Brine Cake', dawn:-17, oil:-5 },
+    { label:'Tollmarket Quay oil (market 6m)', dawn:-6, oil:14 },
+    { label:'pearl float garden harvest', dawn:-4, oil:10 },
     { label:'repaid The Captain’s Log', dawn:30, oil:4 }];
   const v6 = S.ledgerView(staged6, 6);
   ok(v6.rows.length === 6 && !v6.earlier && v6.rows[0].dawn === -34 &&
-     v6.total.dawn === -90 && v6.total.oil === -14.7 &&
-     v6.rows.reduce((a,e) => a + e.dawn, 0) === -90 &&
-     Math.abs(v6.rows.reduce((a,e) => a + e.oil, 0) + 14.7) < 1e-9,
-    'ledgerView shot3 staging: all 6 entries shown, rows sum to TOTAL -90 dawn-min / -14.7 oil');
+     v6.total.dawn === -25 && v6.total.oil === 17.5 &&
+     v6.rows.reduce((a,e) => a + e.dawn, 0) === -25 &&
+     Math.abs(v6.rows.reduce((a,e) => a + e.oil, 0) - 17.5) < 1e-9,
+    'ledgerView shot3 staging: all 6 entries shown, rows sum to TOTAL -25 dawn-min / +17.5 oil (market+garden refilled her)');
   const long13 = staged6.concat(staged6, [{ label:'wade the reef now', dawn:-34, oil:-9.4 }]);
   const v13 = S.ledgerView(long13, 6);
   ok(v13.rows.length === 7 && v13.earlier.count === 7 &&
@@ -454,8 +456,8 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   qs.codexOwned = new Set([0, 1, 2]); qs.visited = new Set(['GREAT WRECK']);
   qs.echoes = new Set(['GREAT WRECK']); qs.night = 3; qs.x = 2100; qs.y = 1160;
   const q1 = S.questChain(qs);
-  ok(q0.total === 101 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
-    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/101), next=' +
+  ok(q0.total === 125 && q1.done > q0.done && q1.next && q1.next.name.length > 4,
+    'quest chain: status moves with state (' + q0.done + '->' + q1.done + '/125), next=' +
     (q1.next && q1.next.name));
   ok(q1.tasks.filter(t => t.kind === 'chart').every(t => t.dist !== null),
     'quest chain: landmark quests carry real distances');
@@ -653,14 +655,17 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   sRoad.codexOwned = new Set([0,1,2,3,4,5,6,7,18,19,20,21,36,37,38,39,40]);
   sRoad.visited = new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME','STEPPED TEMPLE']);
   sRoad.echoes = new Set(['GREAT WRECK','BELL TEMPLE']);
+  sRoad.regionDone = new Set(['0:0','0:1','1:0','1:1','4:0']); // shot3/4 staging: 5/24 sites
+  sRoad.codexRebate = 8;
   const rqShot4 = S.questChain(sRoad);
-  ok(rqShot4.done === 33 && rqShot4.total === 101 &&
+  ok(rqShot4.done === 38 && rqShot4.total === 125 &&
      rqShot4.next.kind === 'road-lamp' && rqShot4.next.where === 'BELL TEMPLE ROAD',
-    'road tasks: shot4 staging quests 33/101, next = ' + rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
+    'road+region tasks: shot4 staging quests 38/125 (33 + 5 region sites), next = ' +
+    rqShot4.next.name + ' ' + rqShot4.next.dist + 'm');
   sRoad.roadDone.add('0:lamp');
   const rqDone = S.questChain(sRoad);
-  ok(rqDone.done === 34 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 0).done,
-    'road tasks: roadDone completes the lamp task, quests 34/101');
+  ok(rqDone.done === 39 && rqDone.tasks.find(t => t.kind === 'road-lamp' && t.templeId === 0).done,
+    'road tasks: roadDone completes the lamp task, quests 39/125');
   // Warden hunts lit roads from paid>=2, drain x1.45 at paid3, L still works
   ok(S.wardenHuntTarget(paidState([0], 3, [2])) === null &&
      Math.abs(S.wardenDrainRate(s3) - 2.6 * 1.45) < 0.001,
@@ -707,6 +712,155 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   migrated.night = 5;
   ok(S.bankedBalance(migrated) === 60,
     'save migration: migrated roads yield from the next dawn (2 roads x 1 night x30 = 60)');
+}
+
+// regions: six systems gated on PAID, 24 named sites, priced edges,
+// each mechanic a real state/ledger/fork consequence
+{
+  const paidState = (ids, night, paidNights) => { const s = S.newState();
+    s.night = night; s.returned = ids.length;
+    ids.forEach((id, k) => { s.relics[id].state = 'returned'; s.paidNight[id] = paidNights[k]; });
+    return s; };
+  ok(S.REGIONS.length === 6 && S.REGION_SITES.length === 24 &&
+     new Set(S.REGION_SITES.map(s => s.name)).size === 24 &&
+     new Set(S.REGION_SITES.map(s => s.id)).size === 24 &&
+     S.REGIONS.every(R => S.REGION_SITES.filter(s => s.templeId === R.templeId).length === 4),
+    'regions: 6 systems x 4 named sites = 24 unique sites (' +
+    S.REGIONS.map(R => R.system).join(' · ') + ')');
+  ok(S.REGION_SITES.every(s => s.x > 150 && s.x < 4050 && s.y > 150 && s.y < 4050 &&
+     s.verb.length > 12 && s.task.length > 12 && s.kind.length > 3) &&
+     new Set(S.REGION_SITES.map(s => s.kind)).size === 24,
+    'regions: every site has coordinates in-world, own silhouette kind, F verb and task');
+  // gating: locked site refuses and names its temple; paid opens it
+  const locked = S.newState(); locked.oil = 50;
+  const market = S.REGION_SITES[0];
+  const rLocked = S.interactRegionSite(locked, market);
+  ok(!rLocked.ok && /dark/.test(rLocked.msg) && /BELL TEMPLE/.test(rLocked.msg) &&
+     locked.oil === 50 && locked.regionDone.size === 0,
+    'regions: Tollmarket dark before Bell is paid, refusal names the gate');
+  const qDark = S.questChain(Object.assign(S.newState(), { x: market.x, y: market.y }));
+  ok(qDark.tasks.filter(t => t.kind === 'region').every(t => !t.active && !t.done) &&
+     qDark.next.kind !== 'region',
+    'regions: all 24 region tasks dark before repayment, quest pointer never aims at one');
+  // Bell market: price falls as paid roads rise, repeatable, ledger-traced
+  const m1 = paidState([0], 3, [2]); m1.oil = 50;
+  ok(S.marketOilPrice(m1) === 8 && S.marketOilPrice(paidState([0,1,4], 5, [2,3,4])) === 6 &&
+     S.marketOilPrice(paidState([0,1,2,3,4,5], 7, [1,2,3,4,5,6])) === 3,
+    'Tollmarket: oil price 8m at paid1 -> 6m at paid3 -> 3m at paid6 (paid roads cheapen oil)');
+  const rM = S.interactRegionSite(m1, market);
+  ok(rM.ok && rM.first && m1.oil === 64 && m1.regionDone.has('0:0') &&
+     m1.ledger[0].dawn === -8 && m1.ledger[0].oil === 14,
+    'Tollmarket: F buys +14 oil for 8 dawn-min, ledger-traced, site task done');
+  m1.oil = 50;
+  const rM2 = S.interactRegionSite(m1, market);
+  ok(rM2.ok && !rM2.first && m1.oil === 64 && m1.ledger.length === 2,
+    'Tollmarket: trade repeats after its task is done');
+  const customs = S.REGION_SITES[1];
+  const rC = S.interactRegionSite(m1, customs);
+  const rC2 = S.interactRegionSite(m1, customs);
+  ok(rC.ok && !rC2.ok && /already taken/.test(rC2.msg),
+    'Tollmarket: Customs Scale oil is one-time, second F refuses');
+  // Dome garden: tide-gated harvest, respawn next cycle
+  const g = paidState([1], 3, [3]); g.oil = 40;
+  const pearl = S.REGION_SITES.find(s => s.name === 'Pearl Float Garden');
+  g.time = S.TIDE_PERIOD * 0.5; // high water: bed drowned
+  const rG0 = S.interactRegionSite(g, pearl);
+  ok(!rG0.ok && /drowned/.test(rG0.msg) && g.oil === 40,
+    'Reef Garden: harvest refused while the bed is drowned at high tide');
+  g.time = S.TIDE_PERIOD * 0.97; // ebb bares it
+  const rG = S.interactRegionSite(g, pearl);
+  ok(rG.ok && g.oil === 50 && S.gardenReady(g, pearl) === false,
+    'Reef Garden: ebb harvest +10 oil, bed spent for this tide cycle');
+  const rG2 = S.interactRegionSite(g, pearl);
+  g.time += S.TIDE_PERIOD; // next cycle respawns
+  ok(!rG2.ok && S.gardenReady(g, pearl) === true,
+    'Reef Garden: same-cycle re-harvest refused, next tide cycle respawns the bed');
+  // Pillars ferry: pass cuts the sail fork and is consumed by applyFork
+  const f = paidState([2], 4, [3]); f.x = 2050; f.y = 1220; f.time = S.TIDE_PERIOD * 0.6;
+  const pylon = S.REGION_SITES.find(s => s.name === 'Cable Pylon');
+  const sailBefore = S.forkOptions(f, 3480, 2180)[2];
+  const rF = S.interactRegionSite(f, pylon);
+  const sailAfter = S.forkOptions(f, 3480, 2180)[2];
+  ok(rF.ok && f.ferryPasses === 1 && sailAfter.ferry === true &&
+     sailAfter.label === 'FERRY THE CABLE CUT' &&
+     sailAfter.dawn < sailBefore.dawn && /ferry pass/.test(sailAfter.formula),
+    'Cable Crossing: pass re-prices sail fork ' + sailBefore.dawn + 'm -> ' +
+    sailAfter.dawn + 'm (' + sailAfter.formula + ')');
+  S.applyFork(f, sailAfter);
+  ok(f.ferryPasses === 0 && S.forkOptions(f, 3480, 2180)[2].label === 'SAIL THE LONG CHANNEL' &&
+     S.auditLedger(f.ledger).forks >= 1,
+    'Cable Crossing: applyFork consumes the pass, next sail is full price, ledger audits it as a fork');
+  // Returning yield: tolls add to banked balance in the same unit B spends
+  const y = paidState([0,1,3], 5, [2,3,4]); // road yield (3+2+1)x30=180
+  const arch = S.REGION_SITES.find(s => s.name === 'Lantern Arch Rest');
+  const bal0 = S.bankedBalance(y);
+  const rY = S.interactRegionSite(y, arch);
+  ok(rY.ok && bal0 === 180 && S.bankedBalance(y) === 195 && y.yieldBonus === 15 &&
+     y.ledger[y.ledger.length-1].dawn === 15,
+    'Walker Yield: tolls +15 banked on top of road yield (180 -> 195), ledger-traced');
+  ok(!S.interactRegionSite(y, arch).ok && S.bankedBalance(y) === 195,
+    'Walker Yield: tolls are one-time per site');
+  // Stepped rebate + chart reveal, credit spent off a codex price
+  const rb = paidState([4], 5, [4]);
+  const chartStone = S.REGION_SITES.find(s => s.name === 'Chart Stone Terrace');
+  const reveal0 = S.discovery(rb).revealRadius;
+  const rR = S.interactRegionSite(rb, chartStone);
+  ok(rR.ok && rb.codexRebate === 8 && S.discovery(rb).revealRadius === reveal0 + 120,
+    'Ledger Rebate: chart stone grants 8m rebate credit + 120m chart reveal (' +
+    reveal0 + ' -> ' + S.discovery(rb).revealRadius + 'm)');
+  ok(S.spendRebate(rb, 20) === 8 && rb.codexRebate === 0 && S.spendRebate(rb, 20) === 0,
+    'Ledger Rebate: credit spends off a codex dawn price, never below zero');
+  // Dawn grace + oil reserve consequences
+  const dg = paidState([5], 7, [6]); dg.nightT = S.NIGHT_SEC - 1;
+  const mirror = S.REGION_SITES.find(s => s.name === 'Dawn Mirror');
+  const vault = S.REGION_SITES.find(s => s.name === 'Oil Reserve Vault');
+  ok(S.interactRegionSite(dg, mirror).ok && dg.dawnGrace === 1 &&
+     S.interactRegionSite(dg, vault).ok && dg.oilReserve === 14,
+    'Dawn Grace: mirror grants a grace charge, vault fills 14 oil reserve');
+  ok(S.applyDawnGrace(dg) === true && dg.dawnGrace === 0 &&
+     dg.nightT === S.NIGHT_SEC * 0.5 && S.applyDawnGrace(dg) === false,
+    'Dawn Grace: seventh dawn buys half the night back once, then grace is spent');
+  dg.oil = 0;
+  ok(S.pourOilReserve(dg) === 14 && dg.oil === 14 && dg.oilReserve === 0 &&
+     S.pourOilReserve(dg) === 0,
+    'Dawn Grace: reserve auto-pours into a starving lantern, ledger oil credit');
+  // region route edges: 72 priced, unique pairs, tide moves the price
+  const edges = S.regionRoutes();
+  const kinds2 = {}; for (const e of edges) kinds2[e.kind] = (kinds2[e.kind] || 0) + 1;
+  ok(edges.length === 72 && kinds2['site-temple'] === 24 &&
+     kinds2['site-village'] === 24 && kinds2['site-neighbour'] === 24 &&
+     new Set(edges.map(e => e.from + '>' + e.to)).size === 72,
+    'region routes: 72 unique priced edges (24 site-temple + 24 site-village + 24 neighbour)');
+  ok(edges.every(e => e.dawn > 0 && e.oil > 0 && e.metres > 80 && e.formula.length > 8),
+    'region routes: every edge carries dawn-min + oil + metres + formula from the fork pricer');
+  const eLow = S.regionRoutePrice(market, S.TEMPLES[0], 0);
+  const eHigh = S.regionRoutePrice(market, S.TEMPLES[0], 0.5);
+  ok(eLow.dawn !== eHigh.dawn || eLow.fork !== eHigh.fork,
+    'region routes: same edge re-prices with the tide (' + eLow.fork + ' -' + eLow.dawn +
+    'm low vs ' + eHigh.fork + ' -' + eHigh.dawn + 'm high)');
+  // summary + save round-trip of the whole region state
+  const sum = S.regionSummary(paidState([0,1,4], 5, [2,3,4]));
+  ok(sum.filter(r => r.unlocked).length === 3 && sum.every(r => r.total === 4 && r.effect.length > 12),
+    'regionSummary: 3/6 open at paid3, every system prints a live effect (' +
+    sum.filter(r => r.unlocked).map(r => r.system).join(' · ') + ')');
+  const sv = paidState([0,1,4], 5, [2,3,4]);
+  sv.regionDone = new Set(['0:0','0:1','1:0','1:1','4:0']);
+  sv.codexRebate = 8; sv.ferryPasses = 1; sv.yieldBonus = 15;
+  sv.dawnGrace = 1; sv.oilReserve = 14; sv.gardenCycle = { '1:0': 3 };
+  sv.ledger = [{ label:'Tollmarket Quay oil (market 6m)', dawn:-6, oil:14 }];
+  const back = S.deserialize(S.serialize(sv));
+  ok(back.regionDone.size === 5 && back.codexRebate === 8 && back.ferryPasses === 1 &&
+     back.yieldBonus === 15 && back.dawnGrace === 1 && back.oilReserve === 14 &&
+     back.gardenCycle['1:0'] === 3 && S.bankedBalance(back) === 195,
+    'save: regionDone/rebate/ferry/yield/grace/reserve/gardenCycle round-trip, balance 180+15=195');
+  const oldSave2 = JSON.stringify({ v:1, night:4, time:30, x:1700, y:1500,
+    boatX:1740, boatY:1500, oil:60, carrying:-1, returned:1, steals:0,
+    relics:paidState([0], 4, [2]).relics,
+    ledger:[{ label:'sail the long channel', dawn:-37, oil:-3.6 }], codex:[0], visited:[] });
+  const mig2 = S.deserialize(oldSave2);
+  ok(mig2.regionDone.size === 0 && mig2.ferryPasses === 0 && mig2.dawnGrace === 0 &&
+     S.regionUnlocked(mig2, 0) === true,
+    'save migration: pre-region save opens Bell by its paid relic, no free site goods');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');

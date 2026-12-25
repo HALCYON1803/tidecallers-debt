@@ -95,3 +95,47 @@ Catalogue 54 pictured with distinct price+stat and a generator test; fork
 rival Warden moves, drains, steals a relic to another ruin, with counterplay;
 ledger sums every decision to the total and grades S/A/B/C/D; claimed counts
 are generated and printed with their arithmetic; tide drives >=5 systems.
+
+## DEPTH+WORLD restructure (25/12, before code)
+Gap vs kiencx WOOLGATHER v3 (Counting 229, 144 landmarks, 216 tasks,
+28,790 lines, chase-cam road 65-75%): we are NOT_WINNING — banked +180
+(gap -49), 62 named / 101 tasks / 1,086 routes / 5,236 code lines.
+Weakness is structure, not polish: repayment lit a road but opened no
+new playable country. Fix is one heavy restructure, no number padding:
+- Six region systems, one per temple, dark until that temple is PAID,
+  each with 4 named sites at real coordinates with own silhouettes and
+  F verbs (24 sites: named 62->86), each site one gated task
+  (tasks 101->125), each site priced route edges to its temple, the
+  village and its neighbour site through the fork pricer at tide/current
+  (72 edges: routes 1,086->1,158). Claimed counts only from generator.
+  Bell=TOLLMARKET (oil price falls as paid roads rise, repeatable trade);
+  Dome=REEF GARDEN (salvage beds exposed/respawn by tide cycle);
+  Pillars=CABLE CROSSING (ferry pass cuts the sail fork -38%, consumed);
+  Returning=WALKER YIELD (sites bank +15 dawn-min yield, walkers thicken);
+  Stepped=LEDGER REBATE (chart reveal + codex rebate credit spent on
+  fittings/offerings); Dawn=DAWN GRACE (grace charge buys half the
+  seventh night, oil reserve auto-pours when the lantern starves).
+  State/save/interact/ledger/fork consequences are sim functions with
+  tests; shot2 shows Tollmarket open between the sails (stalls clear of
+  both sails, price board readable), shot3 interior carries region
+  plaques + ledger entries for three open systems, shot4 chart draws
+  region sites/edges with label hierarchy (temple/region major, site
+  minor with leader, clamped, no overlap) and a region strip whose
+  numbers come from regionSummary().
+- Terrain/rock anti-slab: cliff strata bands on slope, scree/talus
+  aprons, directional slope shading (light upper-right everywhere),
+  foam on the waterline, FG rocks/reeds, MG headland/tree clusters of
+  mixed silhouette, BG isles in haze. Shot1 world/landmark/route >=75%
+  of frame, hero 80px = 10% height. Walker lanterns are round glass
+  globes with glow and a cap ring, never square boxes.
+- Four states, four palettes, MAD min >40 every pair by real state:
+  shot1 dawn low gold/teal exploration, shot2 storm-ink high-tide
+  sailing/Warden, shot3 warm amber dark temple interior/ledger,
+  shot4 bright parchment chart/codex. Palette/camera/staging/state
+  differ; no banner trick.
+- Chart label hierarchy + codex: major labels large, minor site labels
+  small with leaders and collision placement; codex 54 pictured names
+  >=15px readable at thumb25, price poster >=25px, oil whole in cell,
+  overlap/cut/ellipsis = 0. Cross-shot numbers audited by hand:
+  paid/night/oil/fork gross-net-banked/ledger rows sum to TOTAL/grade/
+  quests/claimed named-tasks-routes-things/region counts.

@@ -284,9 +284,30 @@ ok(w.st().mode === 'play' && w.st().night === 1, 'Enter starts night 1: ' + w.st
   ok(st.roadDone.has('0:lamp') && st.oil > 53.9 && st.oil <= 54 &&
      S.questChain(st).done === questsBefore + 1,
     'F at lit shrine: lamp road task done (+4 oil, quests ' +
-    questsBefore + '->' + S.questChain(st).done + '/101)');
+    questsBefore + '->' + S.questChain(st).done + '/125)');
+  // F at Tollmarket Quay: Bell is PAID, so its region verb trades oil
+  const quay = S.REGION_SITES[0];
+  S.world.isles.forEach(i => st.visited.add(i.name)); // no charted-toast overwrite
+  st.x = quay.x; st.y = quay.y; st.oil = 40; st.lantern = false;
+  const qBefore2 = S.questChain(st).done;
+  wB.tap('f'); wB.step(1);
+  const trade = st.ledger.find(e => /Tollmarket Quay oil \(market 6m\)/.test(e.label));
+  ok(st.regionDone.has('0:0') && st.oil > 53.9 && st.oil <= 54 && !!trade &&
+     trade.dawn === -6 && trade.oil === 14 &&
+     S.questChain(st).done === qBefore2 + 1 && /TOLLMARKET/.test(st.toast),
+    'F at Tollmarket Quay: market verb +14 oil for 6m at paid3, region task done (quests ' +
+    qBefore2 + '->' + S.questChain(st).done + '/125)',
+    'regionDone=' + [...st.regionDone].join(',') + ' oil=' + st.oil +
+    ' toast=' + st.toast + ' ledgerTail=' +
+    JSON.stringify(st.ledger[st.ledger.length - 1]));
+  // F at a dark region site refuses: Cable Pylon, Pillars unpaid
+  const pylon = S.REGION_SITES.find(s => s.name === 'Cable Pylon');
+  st.x = pylon.x; st.y = pylon.y; st.ferryPasses = 0;
+  wB.tap('f'); wB.step(1);
+  ok(!st.regionDone.has(pylon.id) && st.ferryPasses === 0 && /dark/.test(st.toast),
+    'F at Cable Pylon: dark until Pillars is paid, no free ferry pass');
   wB.renderOnce();
-  ok(true, 'banked/road-work state renders (HUD, fork strip, sign path)');
+  ok(true, 'banked/road-work/region state renders (HUD, fork strip, sign path)');
 }
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
