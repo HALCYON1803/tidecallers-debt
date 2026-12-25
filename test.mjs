@@ -1026,5 +1026,39 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
     'save: soundingDone round-trips, toll audit still sums 18');
 }
 
+// --- completion: sighted/visited/paid over the 163 named world ---
+{
+  const st = S.newState();
+  st.visited = new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME','STEPPED TEMPLE']);
+  st.regionDone = new Set(['0:0','0:1','1:0','1:1','4:0']);
+  st.confluenceDone = new Set(['0:1','0:4','1:4']);
+  st.soundingDone = new Set(['reef:0','ruin:15']);
+  st.postDone = new Set([0,5]);
+  st.paidNight = [2,3,null,null,4,null]; st.returned = 3;
+  st.sighted = new Set(['lm:TWIN PILLARS','lm:DEAD LIGHTHOUSE',
+    'isle:1','isle:2','isle:3','isle:4','isle:6','isle:7','isle:8','isle:9',
+    'isle:10','isle:11','isle:12','isle:13',
+    'site:0:2','site:0:3','site:1:2','site:4:1',
+    'confl:0:3','confl:1:2','confl:2:4',
+    'snd:reef:1','snd:reef:2','snd:reef:5','snd:ruin:3','snd:ruin:9','snd:ruin:20']);
+  const comp = S.completion(st);
+  ok(comp.sighted === 46 && comp.named === 163 && comp.paid === 3 && comp.visited === 4,
+    'completion night-5 staging: sighted 46/163 (27 seen + 19 derived), paid 3/6, visited 4',
+    JSON.stringify(comp.byKind));
+  ok(comp.byKind.lm === 6 && comp.byKind.isle === 14 && comp.byKind.shrine === 3 &&
+     comp.byKind.site === 9 && comp.byKind.confl === 6 && comp.byKind.snd === 8,
+    'sighted by kind sums to 46: 6 lm + 14 isle + 3 shrine + 9 site + 6 confl + 8 snd');
+  const fresh = S.newState();
+  const added = S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760);
+  ok(added > 0 && S.completion(fresh).sighted === added &&
+     fresh.sighted.has('lm:BELL TEMPLE'),
+    'markSighted at Bell Temple sights nearby named places in real play (+' + added + ')');
+  ok(S.markSighted(fresh, S.TEMPLES[0].x, S.TEMPLES[0].y, 760) === 0,
+    'markSighted never double-counts a place already sighted');
+  st.ledger = [{ label: 'tolls', dawn: 56, oil: -5 }];
+  const back = S.deserialize(S.serialize(st));
+  ok(S.completion(back).sighted === 46, 'save: sighted set round-trips, completion still 46/163');
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

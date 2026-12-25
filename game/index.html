@@ -329,6 +329,7 @@ const TIDE = (() => {
       dir:1, moving:false, lantern:true, oil:82, carrying:-1, returned:0,
       relics: RELIC_SPOTS.map((s,i)=>({id:i,x:s.x,y:s.y,elev:s.elev,state:'lost'})), // lost|carried|returned
       ledger:[], steals:0, codexOwned:new Set(), visited:new Set(),
+      sighted:new Set(), // named places SEEN (keys lm:/isle:/shrine:/site:/confl:/snd:) — completion pictured on chart+ledger
       echoes:new Set(), salvaged:new Set(), // ghost echoes heard + place rewards taken, once each
       paidNight:[null,null,null,null,null,null], // night each relic was repaid: road yield accrues from it
       bankedSpent:0, bankedArmed:false, // dawn-min of road yield already spent / B-key toggle
@@ -1543,6 +1544,45 @@ const TIDE = (() => {
       revealRadius: 620+charted*95+chartSites*120+posts*15+sounds*8,
       pct: Math.round(charted/LANDMARKS.length*100) };
   }
+  /* ---- MODULE completion: sighted / visited / paid over the whole
+     named world (163), derived from state, never typed into a panel.
+     A place counts sighted if it was seen (st.sighted, marked by
+     markSighted in play) OR worked/visited/paid — the union, each
+     named place once, grouped by kind for the pictured icon row. */
+  function sightedKeys(st){
+    const keys=new Set(st.sighted||[]);
+    for(const v of (st.visited||[])){ // visited holds shorts in staging, names in play: normalise to short
+      const L=LANDMARKS.find(l=>l.short===v||l.name===v);
+      keys.add('lm:'+(L?L.short:v)); }
+    for(const r of (st.regionDone||[])) keys.add('site:'+r);
+    for(const c of (st.confluenceDone||[])) keys.add('confl:'+c);
+    for(const s of (st.soundingDone||[])) keys.add('snd:'+s);
+    for(const p of (st.postDone||[])) keys.add('isle:'+p); // a raised post stands on its isle
+    (st.paidNight||[]).forEach((n,i)=>{ if(n!=null) keys.add('shrine:'+i); }); // lit road shrine
+    return keys;
+  }
+  function markSighted(st,x,y,radius){
+    st.sighted=st.sighted||new Set();
+    const r=radius||760; let added=0;
+    const see=(key,px,py)=>{ if(Math.hypot(px-x,py-y)<r&&!st.sighted.has(key)){ st.sighted.add(key); added++; } };
+    for(const L of LANDMARKS) see('lm:'+L.short,L.x,L.y);
+    world.isles.forEach((s,i)=>see('isle:'+i,s.x,s.y));
+    ROAD_SHRINES.forEach((s,i)=>see('shrine:'+i,s.x,s.y));
+    for(const s of REGION_SITES) see('site:'+s.id,s.x,s.y);
+    for(const c of CONFLUENCES) see('confl:'+c.id,c.x,c.y);
+    for(const s of SOUNDINGS) see('snd:'+s.id,s.x,s.y);
+    return added;
+  }
+  function completion(st){
+    const keys=[...sightedKeys(st)];
+    const byKind={lm:0,isle:0,shrine:0,site:0,confl:0,snd:0};
+    for(const k of keys){ const kind=k.split(':')[0]; if(kind in byKind) byKind[kind]++; }
+    const qc=questChain(st);
+    return { sighted:keys.length, named:claimed().named, keys, byKind,
+      visited:st.visited?st.visited.size:0, paid:st.returned||0,
+      questsDone:qc.done, questsTotal:qc.total,
+      pct:Math.round(keys.length/claimed().named*100) };
+  }
   /* ---- MODULE voyage-forecast: the whole debt, priced ahead ----
      planVoyage orders the legs; the forecast prices each leg with
      the real fork pricer at the tide that leg will actually meet,
@@ -1695,6 +1735,7 @@ const TIDE = (() => {
       yieldBonus:st.yieldBonus||0, dawnGrace:st.dawnGrace||0,
       oilReserve:st.oilReserve||0,
       relics:st.relics, ledger:st.ledger, codex:[...st.codexOwned], visited:[...st.visited],
+      sighted:[...(st.sighted||[])],
       echoes:[...(st.echoes||[])], salvaged:[...(st.salvaged||[])], revealed:st.revealed,
       warden:{ x:st.warden.x, y:st.warden.y, wp:st.warden.wp, stealCd:st.warden.stealCd,
         lastStolen:st.warden.lastStolen, scentPeak:st.warden.scentPeak,
@@ -1718,6 +1759,7 @@ const TIDE = (() => {
     if (o.warden) Object.assign(st.warden, o.warden);
     if (!auditLedger(st.ledger).ok) throw new Error('save ledger corrupt');
     st.codexOwned = new Set(o.codex); st.visited = new Set(o.visited); st.mode = 'play';
+    st.sighted = new Set(o.sighted||[]);
     st.echoes = new Set(o.echoes||[]); st.salvaged = new Set(o.salvaged||[]);
     if (o.revealed) st.revealed = o.revealed;
     /* road-yield migration: saves from before paidNight existed stamp
@@ -1759,7 +1801,7 @@ const TIDE = (() => {
     CONFLUENCES,confluenceOpen,confluenceSummary,interactConfluence,confluenceRoutes,
     TIDE_POSTS,interactTidePost,tidePostRoutes,
     SOUNDINGS,interactSounding,soundingRoutes,soundingSummary,tollAudit,
-    wardenMemory,forecastVoyage,currentAt,weatherAt,discovery,harbourLedger,tideWindowSummary,templeWindowTable,expeditionLedger,harbourBerths,serialize,deserialize };
+    wardenMemory,forecastVoyage,currentAt,weatherAt,discovery,sightedKeys,markSighted,completion,harbourLedger,tideWindowSummary,templeWindowTable,expeditionLedger,harbourBerths,serialize,deserialize };
 })();
 //===SIM END===
 
@@ -3135,14 +3177,25 @@ function drawBoat(x,y,w,dir,opts){
     ctx.beginPath();                                          // beard wedge to the chest
     ctx.moveTo(-106,-142); ctx.quadraticCurveTo(-97,-124,-88,-142);
     ctx.quadraticCurveTo(-97,-136,-106,-142); ctx.closePath(); ctx.fill();
-    ctx.beginPath();                                          // low wide tricorn, flat crown
-    ctx.moveTo(-118,-152); ctx.quadraticCurveTo(-97,-159,-76,-151);
-    ctx.quadraticCurveTo(-88,-146,-97,-147);
-    ctx.quadraticCurveTo(-107,-146,-118,-152); ctx.closePath(); ctx.fill();
+    /* sou'wester HOOD, never a wide tricorn/umbrella brim: close
+       dome over the skull, short peak, long ghost flap falling
+       behind to the shoulders, violet-cold rim */
+    ctx.fillStyle='#10141e'; ctx.beginPath();
+    ctx.moveTo(-110,-138); ctx.quadraticCurveTo(-114,-162,-97,-166);
+    ctx.quadraticCurveTo(-80,-162,-84,-140);           // dome
+    ctx.quadraticCurveTo(-78,-124,-80,-108);           // back flap to the shoulder
+    ctx.quadraticCurveTo(-90,-114,-97,-112);
+    ctx.quadraticCurveTo(-106,-116,-112,-108);
+    ctx.quadraticCurveTo(-112,-124,-110,-138); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#1a2130'; ctx.beginPath();           // short front peak only
+    ctx.moveTo(-112,-146); ctx.quadraticCurveTo(-97,-152,-83,-147);
+    ctx.quadraticCurveTo(-90,-142,-97,-142);
+    ctx.quadraticCurveTo(-105,-142,-112,-146); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(190,170,235,0.85)'; ctx.lineWidth=2.4; // ghost-violet hood rim
+    ctx.beginPath(); ctx.moveTo(-110,-140); ctx.quadraticCurveTo(-113,-161,-97,-165);
+    ctx.quadraticCurveTo(-82,-161,-85,-141); ctx.stroke();
     ctx.strokeStyle='rgba(235,245,255,0.95)'; ctx.lineWidth=3.2; // moon rim whole round the silhouette, no face
     ctx.beginPath(); ctx.moveTo(-84,-134); ctx.quadraticCurveTo(-78,-112,-80,-86); ctx.stroke();
-    ctx.beginPath(); ctx.arc(-97,-146,10,-0.9,0.9); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-118,-152); ctx.quadraticCurveTo(-97,-159,-76,-151); ctx.stroke();
     const glx=-124+Math.sin(animT*1.7)*4, gly=-104;           // ghost lantern on the stern rail
     const gg=ctx.createRadialGradient(glx,gly,2,glx,gly,58);
     gg.addColorStop(0,'rgba(230,242,255,0.95)'); gg.addColorStop(0.4,'rgba(170,195,225,0.42)');
@@ -3493,7 +3546,7 @@ function drawGhost(x,y,h,opts){
     ctx.strokeStyle=s>0?'rgba(66,54,42,0.97)':'rgba(34,28,24,0.97)'; // wet hair: dark warm grey-brown
     ctx.lineWidth=(2.7-i*0.32)*u; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(hx,-228*u);
-    ctx.quadraticCurveTo(hx+s*4.5*u,-208*u,hx+s*2*u+sway2,(-188-hash2(i,s+9)*14)*u); ctx.stroke();
+    ctx.quadraticCurveTo(hx+s*4.5*u,-212*u,hx+s*2*u+sway2,(-200-hash2(i,s+9)*6)*u); ctx.stroke(); // sideburns end at the jaw, no long hair
     if(s>0){ ctx.strokeStyle='rgba(255,206,140,0.5)'; ctx.lineWidth=1.2*u;
       ctx.beginPath(); ctx.moveTo(hx+1.6*u,-226*u);
       ctx.quadraticCurveTo(hx+s*5.4*u,-208*u,hx+s*3*u+sway2,-192*u); ctx.stroke(); }
@@ -3589,23 +3642,25 @@ function drawGhost(x,y,h,opts){
      uneven, ending at the chest. Never a white waterfall slab. A deep
      root mass sits behind the strands so the jaw reads as hair volume,
      not strings on a pale face, even at thumbnail distance. */
-  ctx.fillStyle='rgba(14,34,46,0.88)'; ctx.beginPath();
-  /* SHORT salt beard ending at the throat — a sea-captain's beard, never
-     the long wizard waterfall to the sternum (user eye, 25/12) */
-  ctx.moveTo(-15*u,-196*u);
-  ctx.quadraticCurveTo(-15*u,-186*u,-9*u,-181*u);
-  ctx.quadraticCurveTo(-4*u,-178*u,0,-181*u);
-  ctx.quadraticCurveTo(5*u,-177*u,10*u,-181*u); // cropped jaw beard: throat clear, no wizard fall
-  ctx.quadraticCurveTo(15*u,-186*u,15*u,-196*u);
-  ctx.quadraticCurveTo(0,-188*u,-15*u,-196*u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(20,30,34,0.82)'; ctx.beginPath();
+  /* jaw STUBBLE only: a thin salt-dark band hugging the jawline,
+     chin and throat bare skin — no beard mass at all, so nothing
+     on this face can read wizard at thumbnail size */
+  ctx.moveTo(-15*u,-198*u);
+  ctx.quadraticCurveTo(-15*u,-189*u,-9*u,-185.5*u);
+  ctx.quadraticCurveTo(-4*u,-183.5*u,0,-185*u);
+  ctx.quadraticCurveTo(5*u,-183*u,10*u,-185.5*u);
+  ctx.quadraticCurveTo(15*u,-189*u,15*u,-198*u);
+  ctx.quadraticCurveTo(8*u,-191*u,0,-190.5*u);
+  ctx.quadraticCurveTo(-8*u,-191*u,-15*u,-198*u); ctx.closePath(); ctx.fill();
   for(let layer=0;layer<3;layer++){
     /* strand values deepened for saturation: ink-teal roots, slate mid,
        sparse verdigris tips; lantern-side strands get a warm pass below */
     ctx.strokeStyle=['rgba(12,18,22,0.98)','rgba(38,42,40,0.97)','rgba(96,88,72,0.75)'][layer]; // dark cropped beard, sparse salt only
     for(let i=0;i<13;i++){
       if(layer===2&&i%2===0) continue;                 // pale tips are sparse, gaps show coat
-      const bx=(-13+i*2.2+(layer-1)*1.1)*u, by=(-190+Math.abs(i-6)*1.5)*u;
-      const bl=(3+hash2(i,layer*7+3)*3.4-Math.abs(i-6)*0.4)*u; // cropped salt beard, jaw only — no wizard fall
+      const bx=(-13+i*2.2+(layer-1)*1.1)*u, by=(-192+Math.abs(i-6)*1.2)*u;
+      const bl=(1.2+hash2(i,layer*7+3)*1.6)*u; // stubble flecks inside the jaw band, never strands hanging
       const fork=(i<6?-1:1)*(2+hash2(i,layer+9)*5)*u;  // strands part around the waistcoat
       ctx.lineWidth=(3.9-layer*1.1)*u;
       ctx.beginPath(); ctx.moveTo(bx,by);
@@ -3619,14 +3674,14 @@ function drawGhost(x,y,h,opts){
      never a flat white/dark slab at any distance */
   for(let i=0;i<7;i++){
     const bx=(2+i*1.9)*u, by=(-188+Math.abs(i-3)*1.2)*u;
-    const bl=(4+hash2(i,307)*3.6)*u; // lantern pass stays inside the cropped beard
+    const bl=(1+hash2(i,307)*1.4)*u; // lantern pass: stubble flecks only
     ctx.strokeStyle='rgba(255,196,116,'+(0.26+hash2(i,311)*0.22)+')';
     ctx.lineWidth=1.5*u; ctx.beginPath(); ctx.moveTo(bx,by);
     ctx.quadraticCurveTo(bx+3*u,by+bl*0.55,bx+(4+hash2(i,313)*5)*u,by+bl); ctx.stroke();
   }
   /* cold moon pass on the far strands, opposite temperature */
   for(let i=0;i<5;i++){
-    const bx=(-12+i*2.1)*u, by=(-187+i)*u, bl=(6+hash2(i,317)*5)*u;
+    const bx=(-12+i*2.1)*u, by=(-192+i*0.7)*u, bl=(1+hash2(i,317)*1.3)*u;
     ctx.strokeStyle='rgba(178,228,232,'+(0.22+hash2(i,319)*0.18)+')';
     ctx.lineWidth=1.3*u; ctx.beginPath(); ctx.moveTo(bx,by);
     ctx.quadraticCurveTo(bx-2.4*u,by+bl*0.55,bx-(3+hash2(i,321)*4)*u,by+bl); ctx.stroke();
@@ -3635,10 +3690,10 @@ function drawGhost(x,y,h,opts){
   ctx.strokeStyle='rgba(104,82,66,0.97)'; ctx.lineWidth=2.7*u; // moustache: trimmed grey-brown, warm-lit
   for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(s*1*u,-190*u);
     ctx.quadraticCurveTo(s*7*u,-192.4*u,s*12*u,-187*u); ctx.stroke(); }
-  ctx.lineWidth=2.2*u; ctx.strokeStyle='rgba(150,132,108,0.9)'; // grey strands escaping the hat, warm
+  ctx.lineWidth=2.2*u; ctx.strokeStyle='rgba(150,132,108,0.9)'; // short grey sideburns under the sou'wester flap
   for(const s of [-1,1]) for(let i=0;i<4;i++){ ctx.beginPath();
     ctx.moveTo(s*(15+i*1.6)*u,-226*u);
-    ctx.quadraticCurveTo(s*(19+i*2)*u,-208*u,s*(16+i*2.4+Math.sin(t*2+i)*2)*u,-192*u); ctx.stroke(); }
+    ctx.quadraticCurveTo(s*(18+i*2)*u,-214*u,s*(16+i*2.2+Math.sin(t*2+i)*2)*u,-204*u); ctx.stroke(); }
   /* captain's tricorn: brim cocked up at the sides, gold braid, cockade */
   const hatG=ctx.createLinearGradient(-26*u,-246*u,26*u,-218*u);
   hatG.addColorStop(0,'#7a683c'); hatG.addColorStop(0.55,'#57482a'); hatG.addColorStop(1,'#332a18'); // dark waxed oilskin sou'wester, ochre band only — a working captain, never a wizard
@@ -4271,54 +4326,135 @@ function drawChaseCauseway(){
     ctx.ellipse(bx,by,15+hash2(i,39)*12,6,0.2,0,7); ctx.fill();
     ctx.strokeStyle='rgba(215,238,226,0.5)'; ctx.lineWidth=1.6; ctx.beginPath();
     ctx.ellipse(bx,by-2,12+hash2(i,39)*10,4,0.2,Math.PI*1.1,Math.PI*1.85); ctx.stroke(); }
-  // the paved ground-plane itself
+  /* irregular tide pools BESIDE the road, on reef/grass beyond the
+     curbs — never discs set into the paving (plaza read, parent eye).
+     Jittered blob shore, reef teeth, foam only on the far lip. */
+  const pool=(px,py,prx,pry,seed)=>{
+    const blob=(k,dy)=>{ ctx.beginPath();
+      for(let i=0;i<=14;i++){ const a=i/14*Math.PI*2;
+        const rr2=k*(0.72+hash2(seed*7+i,seed)*0.5);
+        const bx=px+Math.cos(a)*prx*rr2, by=py+dy+Math.sin(a)*pry*rr2;
+        i?ctx.lineTo(bx,by):ctx.moveTo(bx,by); } ctx.closePath(); };
+    ctx.fillStyle='rgba(26,32,28,0.92)'; blob(1.14,pry*0.22); ctx.fill(); // wet reef shore
+    ctx.fillStyle='rgba(84,96,66,0.85)'; blob(1.05,pry*0.10); ctx.fill(); // algae rim
+    const pg=ctx.createRadialGradient(px-prx*0.3,py-pry*0.5,4,px,py,prx);
+    pg.addColorStop(0,'#46a8ae'); pg.addColorStop(0.55,'#1d6a7d'); pg.addColorStop(1,'#0c3c52');
+    ctx.fillStyle=pg; blob(0.94,0); ctx.fill();
+    ctx.strokeStyle='rgba(240,252,246,0.8)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+    for(let k=0;k<4;k++){ const a0=Math.PI*(1.02+k*0.24)+hash2(seed,k)*0.14;
+      ctx.beginPath(); // broken foam arcs, far shore only
+      for(let i=0;i<=5;i++){ const a=a0+i/5*0.34;
+        const bx=px+Math.cos(a)*prx*0.9, by=py+Math.sin(a)*pry*0.9;
+        i?ctx.lineTo(bx,by):ctx.moveTo(bx,by); } ctx.stroke(); }
+    ctx.fillStyle='rgba(255,226,170,0.32)'; ctx.beginPath(); // dawn glint, off-centre
+    ctx.ellipse(px+prx*0.3,py-pry*0.34,prx*0.26,pry*0.2,-0.14,0,7); ctx.fill();
+    for(let k=0;k<7;k++){ const a2=hash2(seed*3,k)*6.28; // reef teeth round the shore
+      const tx2=px+Math.cos(a2)*prx*(0.92+hash2(k,seed)*0.22), ty2=py+Math.sin(a2)*pry*1.05;
+      const th=7+hash2(k,seed*2)*13;
+      ctx.fillStyle=k%2?'rgba(58,70,64,0.97)':'rgba(84,96,88,0.97)'; ctx.beginPath();
+      ctx.moveTo(tx2-12,ty2+5); ctx.lineTo(tx2-3,ty2-th); ctx.lineTo(tx2+4,ty2-th*0.45);
+      ctx.lineTo(tx2+12,ty2+5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(225,244,234,0.55)'; ctx.lineWidth=1.3; ctx.beginPath();
+      ctx.moveTo(tx2-3,ty2-th); ctx.lineTo(tx2+12,ty2+5); ctx.stroke(); } };
+  pool(128,552,118,34,7);      // west reef pool, clear of the left curb
+  pool(1182,528,104,30,13);    // east shore pool beyond the right curb
+  pool(452,448,74,17,21);      // small pool lapping the west verge near the gate
+  /* THE ROAD: dark wet basalt causeway, far darker than the bright
+     grass verges either side — value alone must say ROAD at thumb25.
+     Warm brown-grey (dawn on wet stone), never pale plaza paving. */
   const roadPath=()=>{ ctx.beginPath();
     CHASE_L.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); // bottom->gate
     CHASE_R.forEach(p=>ctx.lineTo(p[0],p[1])); // gate->bottom: simple polygon, no bowtie
     ctx.closePath(); };
   const rg=ctx.createLinearGradient(0,400,0,812);
-  rg.addColorStop(0,'#7d7f62'); rg.addColorStop(0.35,'#9c9468');
-  rg.addColorStop(0.72,'#8d825c'); rg.addColorStop(1,'#655d44'); // dawn-lit stone: bright warm ground-plane separates from storm ink + red hall (MAD), setts/moss keep it stone not tile
+  rg.addColorStop(0,'#3a3d33'); rg.addColorStop(0.35,'#474234');
+  rg.addColorStop(0.72,'#4d4433'); rg.addColorStop(1,'#38301f'); // wet dark stone, warm where dawn/lamps rake it
   ctx.fillStyle=rg; roadPath(); ctx.fill();
   ctx.save(); roadPath(); ctx.clip();
-  // worn centre walking band, brightest where feet and lamps polish it
-  const band=ctx.createLinearGradient(0,404,0,812);
-  band.addColorStop(0,'rgba(238,230,196,0.20)'); band.addColorStop(1,'rgba(238,230,196,0.06)');
-  ctx.fillStyle=band; ctx.beginPath();
-  ctx.moveTo(742,406); ctx.lineTo(842,406); ctx.lineTo(1010,812); ctx.lineTo(300,812);
-  ctx.closePath(); ctx.fill();
-  // wet sheen + moss: broad value patches so the paving is a place
-  // the tide just left, not a tiled floor
-  for(let i=0;i<46;i++){ const sy=420+Math.pow(hash2(i,61),1.4)*380;
+  /* large broken slabs: perspective rows, each row split at jittered
+     joints that slant toward the vanishing gate — no ruled grid, no
+     evenly spaced longitudinal lines (that grid WAS the plaza). */
+  const slabRows=[406,428,454,486,526,578,642,722,812];
+  for(let r=0;r<slabRows.length-1;r++){
+    const y0=slabRows[r], y1=slabRows[r+1];
+    const lx0=chaseEdgeX(CHASE_L,y0), rx0=chaseEdgeX(CHASE_R,y0);
+    const lx1=chaseEdgeX(CHASE_L,y1), rx1=chaseEdgeX(CHASE_R,y1);
+    const seg=3+Math.floor(hash2(r,91)*3); // 3-5 slabs per row, never a fixed count
+    let cuts=[0]; for(let k=1;k<seg;k++) cuts.push(k/seg+(hash2(r*9,k)-0.5)*0.16);
+    cuts.push(1);
+    for(let k=0;k<seg;k++){
+      const a=cuts[k], b=cuts[k+1], tone=hash2(r*13,k*7);
+      ctx.fillStyle=tone>0.66?'rgba(112,102,78,0.34)':tone>0.33?'rgba(70,66,52,0.30)':'rgba(30,34,30,0.34)';
+      ctx.beginPath();
+      ctx.moveTo(lx0+(rx0-lx0)*a,y0+(hash2(k,r)-0.5)*5);
+      ctx.lineTo(lx0+(rx0-lx0)*b,y0+(hash2(k+3,r)-0.5)*5);
+      ctx.lineTo(lx1+(rx1-lx1)*b,y1+(hash2(k+5,r)-0.5)*7);
+      ctx.lineTo(lx1+(rx1-lx1)*a,y1+(hash2(k+7,r)-0.5)*7);
+      ctx.closePath(); ctx.fill();
+      if(tone>0.8){ ctx.fillStyle='rgba(255,214,150,0.10)'; ctx.fill(); } // dawn-caught slab
+    }
+    // transverse joint: short broken cracks only, never a ruled line
+    // across the whole carriageway (that read as planks/plaza)
+    ctx.lineCap='round';
+    for(let k=0;k<seg;k++){ if(hash2(r,k+40)>0.42) continue;
+      const xa=lx0+(rx0-lx0)*cuts[k], xb=lx0+(rx0-lx0)*cuts[k+1];
+      const jx=xa+(xb-xa)*(0.2+hash2(k,r+40)*0.5), jl=(xb-xa)*(0.22+hash2(r,k+50)*0.3);
+      ctx.strokeStyle='rgba(16,18,14,0.66)'; ctx.lineWidth=1.6+(y0-404)/90;
+      ctx.beginPath(); ctx.moveTo(jx,y0+(hash2(k,r)-0.5)*6);
+      ctx.lineTo(jx+jl,y0+2+(hash2(k+2,r)-0.5)*6); ctx.stroke();
+      ctx.strokeStyle='rgba(246,232,196,0.18)'; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(jx,y0+4); ctx.lineTo(jx+jl,y0+6); ctx.stroke(); }
+    // slant joints between rows at the slab cuts, converging to the gate
+    ctx.strokeStyle='rgba(16,18,14,0.5)';
+    for(let k=1;k<seg;k++){ if(hash2(r+60,k)>0.8) continue;
+      ctx.lineWidth=1.4+(y0-404)/110; ctx.beginPath();
+      ctx.moveTo(lx0+(rx0-lx0)*cuts[k],y0);
+      ctx.lineTo(lx1+(rx1-lx1)*cuts[k],y1); ctx.stroke(); }
+  }
+  /* two worn walking tracks + centre polish, converging on the gate:
+     feet and cart wheels have ground twin pale lines into the wet
+     stone — the strongest ROAD cue there is, readable in grayscale. */
+  const track=(bx,tx,w0,alpha)=>{
+    ctx.lineCap='round';
+    for(let i=0;i<14;i++){ if(hash2(i,bx)>0.86) continue; // worn away in patches
+      const t0=i/14, t1=(i+0.82)/14;
+      const px=t=>bx+(tx-bx)*Math.pow(t,1.45), py=t=>812-404*Math.pow(t,1.12);
+      ctx.strokeStyle='rgba(24,22,16,'+(alpha*0.85)+')'; // dark rut edge first
+      ctx.lineWidth=w0*(1-t0*0.86)+7;
+      ctx.beginPath(); ctx.moveTo(px(t0),py(t0)); ctx.lineTo(px(t1),py(t1)); ctx.stroke();
+      ctx.strokeStyle='rgba(238,226,194,'+alpha+')';     // pale polished rut
+      ctx.lineWidth=w0*(1-t0*0.86);
+      ctx.beginPath(); ctx.moveTo(px(t0),py(t0)); ctx.lineTo(px(t1),py(t1)); ctx.stroke(); } };
+  track(372,762,40,0.42); track(688,824,40,0.42);   // twin cart/foot tracks, unmistakable
+  track(530,793,24,0.26);                            // centre walking polish under the captain
+  /* wet sheen: sky-reflecting streaks stretched ALONG the road
+     direction, irregular puddle smears — not ellipse discs */
+  for(let i=0;i<34;i++){ const sy=430+Math.pow(hash2(i,61),1.35)*368;
     const lx=chaseEdgeX(CHASE_L,sy), rx=chaseEdgeX(CHASE_R,sy);
     const sx=lx+hash2(i,63)*(rx-lx), sc=0.4+(sy-404)/400;
-    ctx.fillStyle=i%3?'rgba(24,44,48,'+(0.10+hash2(i,65)*0.16)+')'
-      :'rgba(74,104,62,'+(0.10+hash2(i,65)*0.18)+')';
-    ctx.beginPath(); ctx.ellipse(sx,sy,(60+hash2(i,67)*130)*sc,(10+hash2(i,69)*16)*sc,0.05,0,7); ctx.fill(); }
-  // individual setts: hash-placed stone ellipses, denser/larger near camera
-  for(let i=0;i<420;i++){ const sy=414+Math.pow(hash2(i,41),1.6)*392;
+    const len=(46+hash2(i,67)*110)*sc, wid=(5+hash2(i,69)*9)*sc;
+    const lean=(792-sx)*0.10; // streaks lean toward the vanishing point
+    ctx.fillStyle=i%3?'rgba(120,178,186,'+(0.05+hash2(i,65)*0.08)+')'
+      :'rgba(255,206,140,'+(0.04+hash2(i,65)*0.07)+')'; // faint sheen, never glass shards
+    ctx.beginPath();
+    ctx.moveTo(sx-wid,sy+len*0.16); ctx.lineTo(sx+lean,sy-len*0.5);
+    ctx.lineTo(sx+wid+lean*0.4,sy-len*0.08); ctx.lineTo(sx+wid*0.4,sy+len*0.34);
+    ctx.closePath(); ctx.fill(); }
+  /* moss + algae creeping from the joints near the curbs */
+  for(let i=0;i<52;i++){ const sy=424+hash2(i,71)*372, side=i%2;
+    const ex=side?chaseEdgeX(CHASE_R,sy)-8-hash2(i,73)*64:chaseEdgeX(CHASE_L,sy)+8+hash2(i,73)*64;
+    const sc=0.4+(sy-404)/400;
+    ctx.fillStyle='rgba(70,112,58,'+(0.22+hash2(i,75)*0.3)+')'; ctx.beginPath();
+    for(let k=0;k<=7;k++){ const a=k/7*Math.PI*2, rr3=(0.6+hash2(i,k)*0.7)*30*sc;
+      const bx=ex+Math.cos(a)*rr3, by=sy+Math.sin(a)*rr3*0.32;
+      k?ctx.lineTo(bx,by):ctx.moveTo(bx,by); } ctx.closePath(); ctx.fill(); }
+  // scattered setts/cracks: sparse, dark, no regular spacing
+  for(let i=0;i<150;i++){ const sy=418+Math.pow(hash2(i,41),1.6)*386;
     const lx=chaseEdgeX(CHASE_L,sy), rx=chaseEdgeX(CHASE_R,sy);
     const sx=lx+hash2(i,43)*(rx-lx), sc=0.35+(sy-404)/408;
-    ctx.fillStyle=hash2(i,47)>0.5?'rgba(34,40,34,0.18)':'rgba(236,230,200,0.13)';
-    ctx.beginPath(); ctx.ellipse(sx,sy,(18+hash2(i,49)*36)*sc,(4.5+hash2(i,51)*7)*sc,0.06,0,7); ctx.fill();
-    if(hash2(i,53)>0.72){ ctx.strokeStyle='rgba(240,236,210,0.18)'; ctx.lineWidth=1.4;
-      ctx.beginPath(); ctx.ellipse(sx,sy-2,(16+hash2(i,49)*32)*sc,(4+hash2(i,51)*6)*sc,0.06,Math.PI*1.1,Math.PI*1.85); ctx.stroke(); } }
-  // slab rows: perspective spacing, broken into offset segments —
-  // a ruled grid reads as bathroom tile, broken joints read as stone
-  for(const ry of [424,444,470,502,542,592,652,724]){
-    const lx=chaseEdgeX(CHASE_L,ry), rx=chaseEdgeX(CHASE_R,ry), seg=5;
-    for(let k=0;k<seg;k++){ if(hash2(ry,k)>0.86) continue; // missing joint: worn away
-      const x0=lx+(rx-lx)*k/seg, x1=lx+(rx-lx)*(k+0.94)/seg;
-      const sag=7+(ry-404)/36, y0=ry+sag*Math.sin(Math.PI*k/seg), y1=ry+sag*Math.sin(Math.PI*(k+1)/seg);
-      ctx.strokeStyle='rgba(32,38,34,0.5)'; ctx.lineWidth=1.4+(ry-404)/140;
-      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
-      ctx.strokeStyle='rgba(244,238,210,0.26)'; ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.moveTo(x0,y0+3.2); ctx.lineTo(x1,y1+3.2); ctx.stroke(); } }
-  // longitudinal joints converging on the temple door, sparse + broken
-  ctx.strokeStyle='rgba(36,42,38,0.34)';
-  for(let i=0;i<=6;i++){ const bx=-20+i*220; ctx.lineWidth=1.3+Math.abs(i-3)*0.24;
-    ctx.beginPath(); ctx.moveTo(bx,812);
-    ctx.quadraticCurveTo(512+(bx-512)*0.42,600,792+(bx-640)*0.055,408); ctx.stroke(); }
+    ctx.strokeStyle=hash2(i,47)>0.5?'rgba(14,16,12,0.4)':'rgba(240,232,205,0.16)';
+    ctx.lineWidth=1.6*sc+0.6; ctx.lineCap='round'; ctx.beginPath();
+    ctx.moveTo(sx,sy); ctx.lineTo(sx+(hash2(i,49)-0.5)*64*sc,sy+(hash2(i,51)-0.5)*12*sc); ctx.stroke(); }
   // grass + reef encroachment along both curbs breaks the straight edge
   for(let i=0;i<64;i++){ const sy=438+hash2(i,71)*356, side=i%2;
     const ex=side?chaseEdgeX(CHASE_R,sy)-6-hash2(i,73)*36:chaseEdgeX(CHASE_L,sy)+6+hash2(i,73)*36;
@@ -4332,48 +4468,76 @@ function drawChaseCauseway(){
       ctx.lineWidth=2*sc; ctx.lineCap='round';
       for(let b=-2;b<=2;b++){ ctx.beginPath(); ctx.moveTo(ex+b*4*sc,sy);
         ctx.quadraticCurveTo(ex+b*6*sc,sy-12*sc,ex+b*9*sc,sy-(17+hash2(i,b+9)*10)*sc); ctx.stroke(); } } }
-  // tide pools in the paving: the ebb left them full either side of
-  // the walking line — reef bare, water kept, law visible in the road
-  const pool=(px,py,prx,pry,seed)=>{
-    ctx.fillStyle='rgba(30,34,30,0.85)'; ctx.beginPath();
-    ctx.ellipse(px,py+pry*0.30,prx*1.05,pry*1.08,0,0,7); ctx.fill(); // wet stone lip
-    const pg=ctx.createRadialGradient(px-prx*0.3,py-pry*0.4,4,px,py,prx);
-    pg.addColorStop(0,'#3f9aa4'); pg.addColorStop(0.55,'#1d6a7d'); pg.addColorStop(1,'#0e4258');
-    ctx.fillStyle=pg; ctx.beginPath(); ctx.ellipse(px,py,prx,pry,0,0,7); ctx.fill();
-    ctx.strokeStyle='rgba(240,252,246,0.85)'; ctx.lineWidth=2.4; ctx.beginPath();
-    ctx.ellipse(px,py-1,prx*0.97,pry*0.94,0,Math.PI*1.04,Math.PI*1.92); ctx.stroke(); // foam rim, far side
-    ctx.strokeStyle='rgba(190,240,238,0.4)'; ctx.lineWidth=1.6;
-    for(let k=0;k<3;k++){ ctx.beginPath();
-      ctx.ellipse(px+(hash2(seed,k)-0.5)*prx*0.7,py+(hash2(k,seed)-0.5)*pry,
-        prx*(0.24+k*0.13),pry*(0.3+k*0.16),0,Math.PI*1.08,Math.PI*1.8); ctx.stroke(); }
-    ctx.fillStyle='rgba(255,226,170,0.35)'; ctx.beginPath(); // dawn glint
-    ctx.ellipse(px+prx*0.34,py-pry*0.3,prx*0.3,pry*0.2,-0.12,0,7); ctx.fill();
-    for(let k=0;k<4;k++){ const a2=hash2(seed*3,k)*6.28; // reef teeth round the rim
-      const tx2=px+Math.cos(a2)*prx*0.98, ty2=py+Math.sin(a2)*pry*1.02;
-      ctx.fillStyle='rgba(70,80,74,0.95)'; ctx.beginPath();
-      ctx.moveTo(tx2-11,ty2+4); ctx.lineTo(tx2-2,ty2-9-hash2(k,seed)*7);
-      ctx.lineTo(tx2+10,ty2+4); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='rgba(225,244,234,0.6)'; ctx.lineWidth=1.4; ctx.beginPath();
-      ctx.moveTo(tx2-2,ty2-9-hash2(k,seed)*7); ctx.lineTo(tx2+10,ty2+4); ctx.stroke(); } };
-  pool(196,634,158,35,7); pool(1086,646,150,33,13);
-  pool(392,508,84,18,21); pool(992,502,80,17,29);
-  pool(640,452,52,11,37);
-  ctx.restore();
-  // curbs: dark stone edge + lit top line down both sides
-  for(const edge of [CHASE_L,CHASE_R]){
-    ctx.strokeStyle='rgba(30,36,34,0.9)'; ctx.lineWidth=7; ctx.lineCap='round';
-    ctx.beginPath(); edge.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); }); ctx.stroke();
-    ctx.strokeStyle='rgba(246,238,208,0.75)'; ctx.lineWidth=2.6;
-    ctx.beginPath(); edge.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]-3):ctx.moveTo(p[0],p[1]-3); }); ctx.stroke(); }
-  // lamp rows on both curbs, shrinking to the gate
+  ctx.restore(); // road clip ends: pools live beside the curbs now, drawn before the road
+  /* village aprons on the grass verges (houses/market themselves are
+     placed by drawWorld on these spots, facing the road): dirt yard,
+     a worn path crossing the curb to each door, fence posts — nobody
+     lives in the middle of the carriageway any more */
+  const apron=(ax,ay,aw,dir)=>{
+    ctx.fillStyle='rgba(96,78,50,0.92)'; ctx.beginPath();
+    ctx.ellipse(ax,ay,aw,aw*0.30,0,0,7); ctx.fill();
+    ctx.fillStyle='rgba(128,106,66,0.85)'; ctx.beginPath();
+    ctx.ellipse(ax-dir*aw*0.2,ay-2,aw*0.72,aw*0.20,0,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(150,128,84,0.95)'; ctx.lineCap='round';
+    ctx.lineWidth=Math.max(5,aw*0.16); ctx.beginPath(); // door path to the curb
+    ctx.moveTo(ax-dir*aw*0.5,ay+2);
+    ctx.quadraticCurveTo(ax-dir*aw*1.15,ay+8,ax-dir*aw*1.75,ay+16); ctx.stroke();
+    ctx.strokeStyle='rgba(58,44,26,0.95)'; ctx.lineWidth=3;
+    for(let i=0;i<4;i++){ const fx=ax-dir*(aw*0.55+i*aw*0.34), fy=ay+12+i*3;
+      ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx,fy-13-aw*0.08); ctx.stroke(); }
+    ctx.lineWidth=2; ctx.beginPath();
+    ctx.moveTo(ax-dir*aw*0.55,ay+2); ctx.lineTo(ax-dir*aw*1.57,ay+11); ctx.stroke(); };
+  apron(1158,482,52,1); apron(1196,526,56,1); // east houses on the grass verge
+  apron(196,442,46,-1);                      // west house, north verge
+  apron(232,506,54,-1);                      // west market stall, clear of pool + price tag
+  /* stone-block curbs: individual kerb blocks stepping down both
+     edges, alternating tone, lit top face — a built road edge the
+     grass cannot blur, shrinking to the gate */
+  for(const [edge,dir] of [[CHASE_L,-1],[CHASE_R,1]]){
+    for(let y=812;y>412;y-=14){
+      const sc=0.35+(y-404)/408, bh=13*sc+3, bw=(26*sc+6);
+      const ex=chaseEdgeX(edge,y), ex2=chaseEdgeX(edge,y-bh*1.7);
+      const tone=hash2(y,dir*7);
+      ctx.fillStyle=tone>0.5?'rgba(168,160,138,0.98)':'rgba(116,112,94,0.98)'; // pale kerb stone against dark wet road
+      ctx.beginPath();
+      ctx.moveTo(ex-dir*2,y); ctx.lineTo(ex2-dir*2,y-bh*1.7);
+      ctx.lineTo(ex2+dir*bw*0.42,y-bh*1.7-3*sc); ctx.lineTo(ex+dir*bw*0.42,y-3*sc);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(246,238,208,0.55)'; ctx.lineWidth=1.6; ctx.beginPath();
+      ctx.moveTo(ex2+dir*bw*0.42,y-bh*1.7-3*sc); ctx.lineTo(ex+dir*bw*0.42,y-3*sc); ctx.stroke();
+      ctx.strokeStyle='rgba(12,14,10,0.6)'; ctx.lineWidth=1.4; ctx.beginPath();
+      ctx.moveTo(ex-dir*2,y); ctx.lineTo(ex+dir*bw*0.42,y-3*sc); ctx.stroke(); } }
+  // lamp rows standing on the grass verge OUTSIDE each curb, shrinking to the gate
   for(const [ly,lh] of [[692,66],[596,50],[518,38],[464,28],[432,21]]){
-    lampPost(chaseEdgeX(CHASE_L,ly)+16,ly,lh,0.85);
-    lampPost(chaseEdgeX(CHASE_R,ly)-16,ly,lh,0.85); }
+    lampPost(chaseEdgeX(CHASE_L,ly)-20,ly,lh,0.85);
+    lampPost(chaseEdgeX(CHASE_R,ly)+20,ly,lh,0.85); }
   // gold guide dashes under the captain's feet to the door
-  ctx.strokeStyle='rgba(255,214,130,0.8)'; ctx.lineCap='round';
+  ctx.strokeStyle='rgba(255,214,130,0.85)'; ctx.lineCap='round';
   for(let i=0;i<9;i++){ const t=i/9, gy=700-t*286, gx=512+(792-512)*Math.pow(t,1.35);
     ctx.lineWidth=6-t*4.2; ctx.beginPath();
     ctx.moveTo(gx,gy); ctx.lineTo(gx+(792-512)*0.028,gy-15+t*9); ctx.stroke(); }
+  /* FOREGROUND crop: reed beds + reef rocks bite into both frame
+     edges, nearer and darker than anything else — the camera stands
+     IN the marsh, the road runs out of it (depth, not diorama) */
+  const reedBed=(x0,dir,seed)=>{
+    for(let i=0;i<30;i++){ const rx=x0+dir*hash2(i,seed)*52, ry=800-hash2(i,seed+1)*230;
+      const rh=70+hash2(i,seed+2)*130, lean=dir*(6+hash2(i,seed+3)*22);
+      ctx.strokeStyle=i%3?'rgba(24,42,30,0.96)':'rgba(52,84,48,0.96)';
+      ctx.lineWidth=3.4+hash2(i,seed+4)*3; ctx.lineCap='round'; ctx.beginPath();
+      ctx.moveTo(rx,ry+60); ctx.quadraticCurveTo(rx+lean*0.3,ry-rh*0.55,rx+lean,ry-rh); ctx.stroke();
+      if(i%5===0){ ctx.fillStyle='rgba(92,64,36,0.98)'; ctx.beginPath();
+        ctx.ellipse(rx+lean,ry-rh-8,4.6,15,lean*0.012,0,7); ctx.fill(); } } };
+  reedBed(-14,1,601); reedBed(1294,-1,701);
+  for(const [rx,ry,rw,seed] of [[26,742,120,3],[1252,726,132,5],[64,640,64,7],[1224,618,72,9]]){
+    ctx.fillStyle='rgba(40,52,50,0.98)'; ctx.beginPath();
+    ctx.moveTo(rx-rw/2,ry+26); ctx.lineTo(rx-rw*0.28,ry-16-hash2(seed,1)*18);
+    ctx.lineTo(rx+rw*0.08,ry-30-hash2(seed,2)*16); ctx.lineTo(rx+rw/2,ry+8);
+    ctx.lineTo(rx+rw*0.3,ry+28); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(214,238,226,0.6)'; ctx.lineWidth=2.4; ctx.beginPath();
+    ctx.moveTo(rx-rw*0.28,ry-16-hash2(seed,1)*18);
+    ctx.lineTo(rx+rw*0.08,ry-30-hash2(seed,2)*16); ctx.lineTo(rx+rw/2,ry+8); ctx.stroke();
+    ctx.strokeStyle='rgba(240,252,246,0.75)'; ctx.lineWidth=2.2; ctx.beginPath();
+    ctx.ellipse(rx,ry+30,rw*0.52,9,0,Math.PI*0.08,Math.PI*0.92); ctx.stroke(); } // foam at the rock foot
 }
 /* the captain from behind, chase-cam guide: sou'wester back, coat
    centre seam, scarf tail, lantern arm out, stride legs — 88px =
@@ -4397,13 +4561,16 @@ function drawCaptainBack(x,y,h){
     ctx.strokeStyle='rgba(201,164,92,0.85)'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(s*20+ph*22-10,-19); ctx.lineTo(s*20+ph*22+11,-19); ctx.stroke(); }
   const coat=ctx.createLinearGradient(-52,0,52,0);
-  coat.addColorStop(0,'#1e2a24'); coat.addColorStop(0.5,'#3d4f42'); coat.addColorStop(1,'#5c6e5a');
-  ctx.fillStyle=coat; ctx.beginPath(); // coat back: shoulders to split hem
+  coat.addColorStop(0,'#22302a'); coat.addColorStop(0.5,'#3d5244'); coat.addColorStop(1,'#5c7260'); // dark oilskin coat: ochre sou'wester reads against it
+  ctx.fillStyle=coat; ctx.beginPath(); // SHORT oilskin jacket back: hem at the hips, sea-boots whole below
   ctx.moveTo(-34,-192); ctx.quadraticCurveTo(0,-206,34,-192);
-  ctx.quadraticCurveTo(46,-150,42,-104); ctx.lineTo(48,-58);
-  ctx.quadraticCurveTo(24,-70,4,-60); ctx.lineTo(0,-84); ctx.lineTo(-6,-60);
-  ctx.quadraticCurveTo(-28,-72,-48,-58); ctx.lineTo(-42,-104);
-  ctx.quadraticCurveTo(-46,-150,-34,-192); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(46,-152,43,-112); ctx.lineTo(47,-84);
+  ctx.quadraticCurveTo(24,-94,4,-86); ctx.lineTo(0,-104); ctx.lineTo(-6,-86);
+  ctx.quadraticCurveTo(-28,-96,-47,-84); ctx.lineTo(-43,-112);
+  ctx.quadraticCurveTo(-46,-152,-34,-192); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(255,232,180,0.35)'; ctx.lineWidth=2.2; // wet oilskin sheen streaks down the back
+  for(const sx of [-24,-8,10,26]){ ctx.beginPath();
+    ctx.moveTo(sx,-186); ctx.quadraticCurveTo(sx+3,-140,sx-2,-96); ctx.stroke(); }
   ctx.strokeStyle='rgba(10,18,14,0.7)'; ctx.lineWidth=3; // centre back seam
   ctx.beginPath(); ctx.moveTo(0,-198); ctx.quadraticCurveTo(2,-140,0,-86); ctx.stroke();
   ctx.strokeStyle='rgba(255,214,150,0.4)'; ctx.lineWidth=2.4; // lantern rim, right edge
@@ -4412,7 +4579,7 @@ function drawCaptainBack(x,y,h){
   ctx.beginPath(); ctx.moveTo(-36,-188); ctx.quadraticCurveTo(-46,-140,-44,-70); ctx.stroke();
   ctx.fillStyle='rgba(20,16,12,0.95)'; ctx.fillRect(-40,-108,80,12); // belt from behind
   ctx.strokeStyle='#c9a45c'; ctx.lineWidth=2.6; ctx.strokeRect(-10,-107,20,10);
-  ctx.fillStyle='#8a6a42'; ctx.beginPath(); // shoulder cape / yoke
+  ctx.fillStyle='#4e3428'; ctx.beginPath(); // shoulder cape / yoke, dark leather against the flap
   ctx.moveTo(-38,-196); ctx.quadraticCurveTo(0,-212,38,-196);
   ctx.quadraticCurveTo(30,-172,0,-168); ctx.quadraticCurveTo(-30,-172,-38,-196);
   ctx.closePath(); ctx.fill();
@@ -4422,7 +4589,7 @@ function drawCaptainBack(x,y,h){
   ctx.closePath(); ctx.fill();
   // arms: left swinging, right out with the lantern
   const swing=Math.sin(animT*5.2)*10;
-  ctx.strokeStyle='#2c3c32'; ctx.lineWidth=17;
+  ctx.strokeStyle='#2c4034'; ctx.lineWidth=17; // dark oilskin sleeves, hands + lantern pop
   ctx.beginPath(); ctx.moveTo(-36,-184);
   ctx.quadraticCurveTo(-54,-148,-48+swing,-112); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(36,-184);
@@ -4442,23 +4609,37 @@ function drawCaptainBack(x,y,h){
   ctx.beginPath(); ctx.arc(72,-94,18,0,7); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(72,-94,8,18,0,0,7); ctx.stroke();
   ctx.fillStyle='#241a10'; ctx.fillRect(61,-116,22,7); ctx.fillRect(63,-79,18,6);
-  // sou'wester from behind: drooping brim ellipse + low crown, ochre band
-  ctx.fillStyle='#4c3f24'; ctx.beginPath();
-  ctx.ellipse(0,-212,54,17,0,0,7); ctx.fill();
-  ctx.fillStyle='#6a5a34'; ctx.beginPath();
-  ctx.ellipse(0,-216,54,16,0,Math.PI,0); ctx.quadraticCurveTo(0,-202,-54,-216);
+  /* sou'wester from behind — NOT a cowboy ellipse: a close oilskin
+     hood-dome, short peak toward the gate, and the long back flap
+     falling over neck and shoulders to shed the rain, ochre waxed
+     canvas with wet sheen and a chin strap */
+  ctx.fillStyle='#a87f34'; ctx.beginPath(); // back flap to the SHOULDER line only, coat clear below
+  ctx.moveTo(-25,-224); ctx.quadraticCurveTo(-36,-204,-38,-188);
+  ctx.quadraticCurveTo(-19,-180,0,-184); ctx.quadraticCurveTo(19,-180,38,-188);
+  ctx.quadraticCurveTo(36,-204,25,-224);
+  ctx.quadraticCurveTo(0,-215,-25,-224); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(52,38,14,0.65)'; ctx.lineWidth=2.4; // flap fold lines
+  for(const fx of [-24,-8,8,24]){ ctx.beginPath();
+    ctx.moveTo(fx*0.72,-218); ctx.quadraticCurveTo(fx,-200,fx*1.25,-189); ctx.stroke(); }
+  ctx.strokeStyle='rgba(255,236,190,0.65)'; ctx.lineWidth=2.6; // wet rim along the flap hem
+  ctx.beginPath(); ctx.moveTo(-38,-188); ctx.quadraticCurveTo(0,-178,38,-188); ctx.stroke();
+  ctx.fillStyle='rgba(12,16,12,0.85)'; ctx.beginPath(); // neck shadow gap under the flap
+  ctx.ellipse(0,-182,17,5,0,0,7); ctx.fill();
+  const crown=ctx.createLinearGradient(-30,-254,30,-214);
+  crown.addColorStop(0,'#c9973f'); crown.addColorStop(0.55,'#9a742e'); crown.addColorStop(1,'#5e471a');
+  ctx.fillStyle=crown; ctx.beginPath(); // close dome crown, no flat wide brim anywhere
+  ctx.moveTo(-28,-220); ctx.quadraticCurveTo(-30,-250,-6,-255);
+  ctx.quadraticCurveTo(20,-258,28,-238); ctx.quadraticCurveTo(31,-226,27,-219);
+  ctx.quadraticCurveTo(0,-211,-28,-220); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#6e541f'; ctx.beginPath(); // short front peak toward the gate (up-screen)
+  ctx.moveTo(-20,-224); ctx.quadraticCurveTo(0,-234,22,-225);
+  ctx.quadraticCurveTo(10,-218,0,-218); ctx.quadraticCurveTo(-12,-218,-20,-224);
   ctx.closePath(); ctx.fill();
-  const crown=ctx.createLinearGradient(-30,-252,30,-214);
-  crown.addColorStop(0,'#7a683c'); crown.addColorStop(1,'#3a3018');
-  ctx.fillStyle=crown; ctx.beginPath();
-  ctx.moveTo(-27,-216); ctx.quadraticCurveTo(-28,-248,0,-252);
-  ctx.quadraticCurveTo(28,-248,27,-216); ctx.quadraticCurveTo(0,-208,-27,-216);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#8a6a34'; ctx.beginPath();
-  ctx.moveTo(-28,-226); ctx.quadraticCurveTo(0,-218,28,-226);
-  ctx.lineTo(28,-216); ctx.quadraticCurveTo(0,-208,-28,-216); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='rgba(255,226,170,0.55)'; ctx.lineWidth=2.4; // brim rim, dawn side
-  ctx.beginPath(); ctx.ellipse(0,-214,54,16,0,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
+  ctx.strokeStyle='rgba(255,240,200,0.75)'; ctx.lineWidth=2.6; // crown sheen, dawn side
+  ctx.beginPath(); ctx.moveTo(-22,-238); ctx.quadraticCurveTo(-12,-252,6,-254); ctx.stroke();
+  ctx.strokeStyle='rgba(40,30,12,0.9)'; ctx.lineWidth=2.6; // chin strap under the flap
+  ctx.beginPath(); ctx.moveTo(-27,-220); ctx.quadraticCurveTo(-34,-196,-30,-176); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(27,-220); ctx.quadraticCurveTo(34,-196,30,-176); ctx.stroke();
   ctx.restore();
 }
 function drawGroundRoutes(){
@@ -4583,7 +4764,7 @@ function labelLandmark(name,x,y,d,accent){
    dawn shaft from the night clock, tablets from the ledger. */
 function drawTempleInterior(){
   const I=S.templeInterior(st), T=I.temple;
-  const ax=648; // altar / gate axis OFF-CENTRE right: FG column + epitaph wall west, ledger x>980 — no symmetric poster
+  const ax=716; // altar / gate axis hard OFF-CENTRE right of the 320-980 hall window: hero + epitaph west, ledger x>980 — diagonal offering, no symmetric poster
   // back wall: warm ashlar stone, courses darkening toward the floor
   const wall=ctx.createLinearGradient(0,0,0,VH);
   wall.addColorStop(0,'#240701'); wall.addColorStop(0.42,'#5e1803');
@@ -4808,10 +4989,10 @@ function drawTempleInterior(){
     ctx.fillStyle='rgba(255,214,140,0.5)'; ctx.fillRect(cx-w/2-9,top-20,w+18,4);
     ctx.strokeStyle='rgba(255,206,130,0.75)'; ctx.lineWidth=2.6;          // warm rim toward the arch
     ctx.beginPath(); ctx.moveTo(cx+(lit?w/2:-w/2),top); ctx.lineTo(cx+(lit?w/2:-w/2),base); ctx.stroke(); };
-  column(470,58,150,612,true); column(862,40,196,612,false); // MG west + BG east at different depths/scales: no mirrored pair
+  column(448,66,132,626,true); column(924,34,214,600,false); // FG west column cropped big + BG east sliver by the ledger: hard depth asymmetry, no mirrored pair
   // ONE hall banner in THIS temple's colour (profile), gold tide sigil —
   // a matched pair read as poster symmetry; the east column stands bare
-  for(const bx of [470]){ const sway=Math.sin(animT*0.9+bx)*5;
+  for(const bx of [448]){ const sway=Math.sin(animT*0.9+bx)*5;
     ctx.fillStyle=I.banner; ctx.globalAlpha=0.96; ctx.beginPath();
     ctx.moveTo(bx-24,196); ctx.lineTo(bx+24,196);
     ctx.quadraticCurveTo(bx+26+sway,300,bx+sway,392);
@@ -4943,10 +5124,10 @@ function drawTempleInterior(){
       ctx.quadraticCurveTo(bx+6,532,bx+7,560); ctx.closePath(); ctx.fill(); }
     else { ctx.fillStyle='rgba(120,110,100,0.5)';
       ctx.beginPath(); ctx.ellipse(bx,556,22,6,0,0,7); ctx.fill(); } };
-  brazier(ax-216,I.braziersLit>=2,1.7); brazier(892,I.braziersLit>=4,4.2); // uneven distances: west near, east far by the ledger wall
+  brazier(ax-252,I.braziersLit>=2,1.7); brazier(912,I.braziersLit>=4,4.2); // uneven distances: west near the hero, east far, clear of column + ledger
   // hanging oil lamps on chains before the arch, lit from the same oil,
   // at uneven heights so the hall never mirrors itself
-  for(const [cx,cy,lit] of [[392,148,I.braziersLit>=1],[888,222,I.braziersLit>=3]]){
+  for(const [cx,cy,lit] of [[366,136,I.braziersLit>=1],[906,240,I.braziersLit>=3]]){
     ctx.strokeStyle='rgba(30,20,12,0.92)'; ctx.lineWidth=2.6;
     ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,cy-34); ctx.stroke();
     ctx.lineWidth=1.5; for(let y=8;y<cy-38;y+=13){ ctx.beginPath();
@@ -5524,17 +5705,22 @@ function drawWorld(){
      The market stall is exempt: its OIL plate is a priced system. */
   const inChase=(x,y)=>{ if(SHOT!=='1') return false; const [sx,sy]=w2s(x,y);
     return sy>432&&sx>chaseEdgeX(CHASE_L,sy)+26&&sx<chaseEdgeX(CHASE_R,sy)-26; };
+  /* shot2 west corridor: the captain's boat owns the west water —
+     minor props there are thinned hard so posts/columns stop
+     cluttering the hull and sail (parent eye) */
+  const westClutter=(x,y,seed)=>{ if(SHOT!=='2') return false; const [sx,sy]=w2s(x,y);
+    return sx<380&&sy>340&&hash2(seed,x+y)<0.72; };
   /* WORLD MASSES, NOT CONFETTI (R1 #332 parent eye): a third of the
      props, each half again larger — clustered groves and boulder
      groups with breathing room between, so elevation and shoreline
      read as landforms instead of grey-green noise. Hash-thinned in
      world space, so the same grove stands in every frame. */
   for(const p of S.world.props.pines) if(!inChase(p.x,p.y)&&hash2(p.x,p.y)<0.17&&inView(p.x,p.y,110)&&S.world.elevation(p.x,p.y)>w-0.15&&dist(p.x,p.y,st.x,st.y)>540&&!S.TEMPLES.some(T=>dist(p.x,p.y,T.x,T.y)<300)&&!S.REGION_SITES.some(s2=>dist(p.x,p.y,s2.x,s2.y)<300)&&!S.CONFLUENCES.some(cf=>dist(p.x,p.y,cf.x,cf.y)<240)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPine(x,y,p.s*(1.16+cam.zoom*0.55),p.seed);}});
-  for(const p of S.world.props.rocks) if(!inChase(p.x,p.y)&&hash2(p.y,p.x)<0.15&&inView(p.x,p.y,100)&&dist(p.x,p.y,st.x,st.y)>460&&w2s(p.x,p.y)[1]<610){ const e=S.world.elevation(p.x,p.y);
+  for(const p of S.world.props.rocks) if(!inChase(p.x,p.y)&&hash2(p.y,p.x)<0.15&&inView(p.x,p.y,100)&&dist(p.x,p.y,st.x,st.y)>460&&w2s(p.x,p.y)[1]<610&&!(SHOT==='1'&&w2s(p.x,p.y)[0]>90&&w2s(p.x,p.y)[0]<380&&w2s(p.x,p.y)[1]>430)){ const e=S.world.elevation(p.x,p.y); // shot1: no boulder swallowing the west market/pool verge
     if(e<w-0.75) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawRock(x,y,p.s*(1.65+cam.zoom*0.85),p.seed,Math.abs(w-e)<0.7);}}); }
-  for(const p of S.world.props.posts) if(!inChase(p.x,p.y)&&hash2(p.x*3,p.y)<0.22&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPost(x,y,p.seed);}});
-  for(const p of S.world.props.buoys) if(!inChase(p.x,p.y)&&p.seed>0.93&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawBuoy(x,y,p.seed);}});
-  for(const p of S.world.props.columns) if(!inChase(p.x,p.y)&&hash2(p.x,p.y*3)<0.34&&inView(p.x,p.y,70)){ const e=S.world.elevation(p.x,p.y);
+  for(const p of S.world.props.posts) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,11)&&hash2(p.x*3,p.y)<0.22&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawPost(x,y,p.seed);}});
+  for(const p of S.world.props.buoys) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,13)&&p.seed>0.93&&inView(p.x,p.y,60)) ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawBuoy(x,y,p.seed);}});
+  for(const p of S.world.props.columns) if(!inChase(p.x,p.y)&&!westClutter(p.x,p.y,17)&&hash2(p.x,p.y*3)<0.34&&inView(p.x,p.y,70)){ const e=S.world.elevation(p.x,p.y);
     if(e<w-1.5) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawColumn(x,y,p.h*(1.15+cam.zoom*0.55),p.seed);}}); }
   { const life=S.villageLife(S.paidCount(st));
     /* houses wake harbour-first as roads light: rank 0-4 outer harbour,
@@ -5543,8 +5729,18 @@ function drawWorld(){
        the brig's sail in shot2) first, so the first chimney smoke
        rises where it can be seen, not behind black canvas */
     const harbourOrder=[11,14,12,13,10];
+    /* shot1 village: three houses on the EAST grass verge aprons,
+       doors/windows facing the road, growing toward the camera —
+       never standing in the carriageway (parent eye: houses in the
+       paving made the road read as a plaza) */
+    const vergeHouses=[[1158,478,0.9],[1196,522,0.98],[196,438,0.72]];
+    let vergeIdx=0;
     S.world.props.houses.forEach((p,i)=>{ const rank=i>=10?harbourOrder.indexOf(i):5+i;
-      if(inView(p.x,p.y,120)&&dist(p.x,p.y,st.x,st.y)<2400)
+      if(SHOT==='1'&&vergeIdx<vergeHouses.length&&rank<life.housesLit+3){
+        const [hx,hy,hs]=vergeHouses[vergeIdx++];
+        ents.push({y:9000+hy,f:()=>drawHouse(hx,hy,hs,p.seed,true,vergeIdx===2)});
+        return; }
+      if(inView(p.x,p.y,120)&&dist(p.x,p.y,st.x,st.y)<2400&&!inChase(p.x,p.y))
         ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y);
           drawHouse(x,y,p.s*(0.52+cam.zoom*0.85),p.seed,
             rank<life.housesLit, rank<life.smoke);}}); });
@@ -5555,7 +5751,9 @@ function drawWorld(){
        never sail-covered; later stalls fill the outer harbour */
     const stallPts=[[3080,780],[3380,860],[3050,950],[3520,600],[3860,1180],[3980,1060],[3660,1320]];
     for(let i=0;i<life.stalls;i++){ const [px,py]=stallPts[i%stallPts.length];
-      if(inView(px,py,110)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
+      if(SHOT==='1'&&i===0){ // market on the west grass verge apron, awning facing the road
+        ents.push({y:9480,f:()=>drawStall(232,502,0.86,hash2(i,31))}); continue; }
+      if(inView(px,py,110)&&!inChase(px,py)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
         drawStall(x,y,0.66+cam.zoom*0.66,hash2(i,31));}}); }
     const boatPts=[[3980,1320],[4060,980],[3520,1420],[3260,920],[4120,1180],[3720,1480],[3180,1080]];
     for(let i=0;i<life.boats;i++){ const [px,py]=boatPts[i%boatPts.length];
@@ -5576,15 +5774,23 @@ function drawWorld(){
     // WORLD-FIRST scale: temples/places tower 320-430px, the captain is a
     // 118-172px guide inside his own archipelago, never the largest mass
     return {s:(0.86+cam.zoom*0.60)*clamp(1.18-d/3000,0.45,1.12), a:clamp(1.14-d/3400,0.55,1)}; };
+  /* shot1 depth hierarchy: Bell (destination) largest MG, dome FG
+     west, Twin Pillars pushed back smaller + hazed, lighthouse far
+     east smallest — never a same-size landmark row across the top */
+  const depthF=kind=>SHOT!=='1'?[1,1]
+    :kind==='bell'?[1.04,1]:kind==='dome'?[1.14,1]
+    :kind==='pillars'?[0.72,0.76]:kind==='lighthouse'?[0.74,0.78]:[0.88,0.9];
   for(const T of S.TEMPLES) if(inView(T.x,T.y,340))
     ents.push({y:T.y,f:()=>{const [x,y]=w2s(T.x,T.y),q=lmScale(T);
       /* a temple whose base sits behind the Warden's brig fades into the
          storm instead of poking an arch out from under his hull */
       const [wx,wy]=w2s(st.warden.x,st.warden.y);
       const occluded=st.warden.draining&&Math.abs(x-wx)<270&&y>wy-170;
-      ctx.globalAlpha=q.a*(occluded?0.10:1); drawTemple(T,x,y,q.s); ctx.globalAlpha=1;}});
+      const [ds,da]=depthF(T.kind);
+      ctx.globalAlpha=q.a*da*(occluded?0.10:1); drawTemple(T,x,y,q.s*ds); ctx.globalAlpha=1;}});
   for(const P of S.PLACES) if(inView(P.x,P.y,380))
     ents.push({y:P.y,f:()=>{const [x,y]=w2s(P.x,P.y),q=lmScale(P);
+      const [ds,da]=depthF(P.kind); q.s*=ds; q.a*=da;
       /* named places are world masses, but a place south of the captain
          must not become a foreground wall: wreck/village/rock at or
          under temple scale, hull and mast readable in the mid-ground */
@@ -5634,6 +5840,16 @@ function drawWorld(){
   drawGroundRoutes(); // roads lie on the ground: cast and hulls occlude them
   drawPaidShrines();
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  if(SHOT==='1'){ /* dawn haze band over the far shore: pillars and
+       lighthouse sit IN atmosphere, Bell + dome stay crisp MG/FG */
+    const hz=ctx.createLinearGradient(0,86,0,372);
+    hz.addColorStop(0,'rgba(244,196,150,0.30)');
+    hz.addColorStop(0.62,'rgba(238,205,170,0.16)');
+    hz.addColorStop(1,'rgba(238,205,170,0)');
+    ctx.fillStyle=hz; ctx.fillRect(0,86,VW,286);
+    const hz2=ctx.createLinearGradient(0,150,0,340); // second, cooler layer west = deeper air
+    hz2.addColorStop(0,'rgba(190,214,220,0.20)'); hz2.addColorStop(1,'rgba(190,214,220,0)');
+    ctx.fillStyle=hz2; ctx.fillRect(0,150,760,190); }
   drawPaidWalkers(); // causeway traffic walks the FOREGROUND road: whole silhouettes in front of hulls, never hidden behind one
   /* the captain last, chase-cam guide: 112px afoot = 14% of frame,
      96px mounted = 12% — world/route/tide own >=75% of the frame,
@@ -5917,6 +6133,40 @@ function nextLegFork(){
   if(!best) return null;
   return { relic:best, opts:S.forkOptions(st,best.x,best.y) };
 }
+/* pictured completion: one glyph per sighted named place, shape by
+   kind — temple, shrine lantern, isle, region site, confluence,
+   sounding — counted by eye against the printed sighted total */
+function drawSightedIcons(keys,x,y,perRow,cell){
+  const order={lm:0,shrine:1,isle:2,site:3,confl:4,snd:5};
+  const sorted=[...keys].sort((a,b)=>order[a.split(':')[0]]-order[b.split(':')[0]]);
+  sorted.forEach((k,i)=>{
+    const kind=k.split(':')[0], gx=x+(i%perRow)*cell+cell/2, gy=y+Math.floor(i/perRow)*(cell+3);
+    const s=cell/22; ctx.save(); ctx.translate(gx,gy); ctx.scale(s,s);
+    if(kind==='lm'){ ctx.fillStyle='#ffd682'; ctx.beginPath();
+      ctx.moveTo(0,-10); ctx.lineTo(8,6); ctx.lineTo(-8,6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#3a2a10'; ctx.fillRect(-2.4,-1,4.8,7); }
+    else if(kind==='shrine'){ ctx.strokeStyle='#c9a45c'; ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.moveTo(0,8); ctx.lineTo(0,-4); ctx.stroke();
+      ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(0,-7,4.4,0,7); ctx.fill();
+      ctx.strokeStyle='#7a5a22'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(0,-7,5.6,0,7); ctx.stroke(); }
+    else if(kind==='isle'){ ctx.fillStyle='#7fae6a'; ctx.beginPath();
+      ctx.moveTo(-9,6); ctx.quadraticCurveTo(-4,-7,1,-8);
+      ctx.quadraticCurveTo(7,-6,9,6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#c9ae76'; ctx.fillRect(-9,5,18,2.6); }
+    else if(kind==='site'){ ctx.fillStyle='#e88a5a'; ctx.beginPath();
+      ctx.moveTo(-8,-3); ctx.lineTo(8,-3); ctx.lineTo(5,-9); ctx.lineTo(-5,-9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#8a5a34'; ctx.fillRect(-6,-3,12,9);
+      ctx.fillStyle='#ffe2a0'; ctx.fillRect(-2,0,4,6); }
+    else if(kind==='confl'){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2.6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(-4,0,6,Math.PI*0.4,Math.PI*1.5); ctx.stroke();
+      ctx.strokeStyle='#cdb2ff'; ctx.beginPath(); ctx.arc(4,0,6,Math.PI*1.4,Math.PI*0.5); ctx.stroke(); }
+    else { ctx.strokeStyle='#7fd4de'; ctx.lineWidth=2.2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0,3); ctx.stroke();
+      ctx.fillStyle='#7fd4de'; ctx.beginPath();
+      ctx.moveTo(0,9); ctx.lineTo(5,2); ctx.lineTo(-5,2); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); });
+  return Math.ceil(sorted.length/perRow);
+}
 function drawLedgerPanel(x,y,w,h,withFork){
   panel(x,y,w,h,0.94);
   text('DEBT LEDGER',x+18,y+30,21,'#ffe2a0','left','700');
@@ -5961,8 +6211,8 @@ function drawLedgerPanel(x,y,w,h,withFork){
   const permLed=S.permanence(st,0);
   const bandG=ctx.createLinearGradient(x,yy+4,x,yy+72);
   bandG.addColorStop(0,'rgba(122,84,32,0.92)'); bandG.addColorStop(1,'rgba(66,44,16,0.92)');
-  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,72,10); ctx.fill();
-  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,72,10); ctx.stroke();
+  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,64,10); ctx.fill();
+  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,64,10); ctx.stroke();
   /* poster band, formula printed: ROAD BANKED +180 · 3 ROADS x
      6 ROAD-NIGHTS x30 — condensed so both lines stay whole in the
      band and read at thumb25; spent yield is subtracted in print */
@@ -5974,34 +6224,30 @@ function drawLedgerPanel(x,y,w,h,withFork){
     ctx.restore(); }
   { const fml=bankedFormula(permLed);
     ctx.font='800 21px system-ui,sans-serif';
-    ctx.save(); ctx.translate(x+w/2,yy+63);
+    ctx.save(); ctx.translate(x+w/2,yy+58);
     ctx.scale(Math.min(1,(w-40)/ctx.measureText(fml).width),1);
     text(fml,0,0,21,'#ffd682','center','800','system-ui,sans-serif');
     ctx.restore(); }
-  yy+=82;
-  /* region systems line: open count + sites + live goods, same
-     regionSummary the chart strip and interior plaques read */
-  { const regs=S.regionSummary(st);
-    const openN=regs.filter(r=>r.unlocked).length;
-    const sitesN=regs.reduce((a,r)=>a+r.done,0);
-    const cfL=S.confluenceSummary(st);
-    /* ONE condensed line: two half-lines overprinted each other in
-       the 284px panel (parent eye, shot3) */
-    const regLine='REGIONS '+openN+'/6 · sites '+sitesN+'/24 · confl '+cfL.done+'/'+cfL.open+
-      ' · posts '+(st.postDone?st.postDone.size:0)+'/46 · snd '+
-      (st.soundingDone?st.soundingDone.size:0)+'/62';
-    ctx.font='800 13px system-ui,sans-serif';
+  yy+=74;
+  /* completion pictured: sighted over the whole named world, quests
+     and paid beside it, one glyph per sighted place under the line
+     — S.completion(st), the same union the chart strip pictures */
+  { const comp=S.completion(st);
+    const compLine='SIGHTED '+comp.sighted+'/'+comp.named+' · quests '+
+      comp.questsDone+'/'+comp.questsTotal+' · paid '+comp.paid+'/6';
+    ctx.font='800 15px system-ui,sans-serif';
     ctx.save(); ctx.translate(x+18,yy+16);
-    ctx.scale(Math.min(1,(w-36)/ctx.measureText(regLine).width),1);
-    text(regLine,0,0,13,'#ffd682','left','800','system-ui,sans-serif');
-    ctx.restore(); }
-  yy+=22;
+    ctx.scale(Math.min(1,(w-36)/ctx.measureText(compLine).width),1);
+    text(compLine,0,0,15,'#9fe8df','left','800','system-ui,sans-serif');
+    ctx.restore();
+    drawSightedIcons(comp.keys,x+16,yy+30,23,(w-32)/23); }
+  yy+=52;
   /* grade hierarchy: small label + thresholds on the top line, the
      letter/score poster below — never three texts on one baseline */
   text('GRADE',x+18,yy+15,11.5,'#a8c8cc','left','800','system-ui,sans-serif');
   text('S≥90 · A≥80 · B≥68',x+w-18,yy+15,12,'#a8c8cc','right','800','system-ui,sans-serif');
-  text(gr.letter+'  '+gr.score+'/100',x+18,yy+43,34,gr.score>=80?'#9fe8df':'#ffd682','left','800','system-ui,sans-serif');
-  yy+=44;
+  text(gr.letter+'  '+gr.score+'/100',x+18,yy+41,32,gr.score>=80?'#9fe8df':'#ffd682','left','800','system-ui,sans-serif');
+  yy+=42;
   /* grade formula as ONE poster line, condensed at 16px height —
      the whole arithmetic reads at 768, never two small fragments */
   { const fl='score=100−7/night−dawn÷90−8/theft−9/unpaid+codex';
@@ -6014,7 +6260,7 @@ function drawLedgerPanel(x,y,w,h,withFork){
   if(withFork){
     const leg=nextLegFork();
     if(leg){
-      let fy=Math.max(yy+44,formulaEnd+18);   // fork never overprints the formula, any panel width; last row ends y+560, inside the 572 panel
+      let fy=Math.max(yy+36,formulaEnd+18);   // fork never overprints the formula; completion icons above, last row still inside the 572 panel
       text('NEXT LEG FORK',x+18,fy,14,'#ffe2a0','left','800','system-ui,sans-serif');
       /* gross prices stay in the rows; the B line says banked yield
          can pay the chosen leg, net appears in the row once armed */
@@ -6026,25 +6272,25 @@ function drawLedgerPanel(x,y,w,h,withFork){
       const cheapest=Math.min(...leg.opts.map(o=>o.dawn));
       leg.opts.forEach((o,i)=>{ fy+=8; const ry=fy;
         ctx.fillStyle=o.dawn===cheapest?'rgba(46,110,104,0.62)':'rgba(20,44,64,0.72)';
-        rr(x+14,ry,w-28,44,9); ctx.fill();
-        if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2; rr(x+14,ry,w-28,44,9); ctx.stroke(); }
+        rr(x+14,ry,w-28,40,9); ctx.fill();
+        if(o.dawn===cheapest){ ctx.strokeStyle='#9fe8df'; ctx.lineWidth=2; rr(x+14,ry,w-28,40,9); ctx.stroke(); }
         let labSize2=14.5; ctx.font='800 '+labSize2+'px system-ui,sans-serif';
         while(ctx.measureText((i+1)+" "+o.label).width>w-152&&labSize2>10.5){ labSize2-=0.5;
           ctx.font='800 '+labSize2+'px system-ui,sans-serif'; }
-        text((i+1)+' '+o.label,x+26,ry+20,labSize2,'#ffffff','left','800','system-ui,sans-serif');
+        text((i+1)+' '+o.label,x+26,ry+18,labSize2,'#ffffff','left','800','system-ui,sans-serif');
         const fmlL=o.formula+(st.bankedArmed&&S.bankedBalance(st)>0
           ?' · net −'+o.netDawn+'m':'');
         /* formula condensed at 12px height into the space left of
            the oil price — shrinking font alone ran it under the oil */
         ctx.font='500 12px system-ui,sans-serif';
-        ctx.save(); ctx.translate(x+26,ry+37);
+        ctx.save(); ctx.translate(x+26,ry+34);
         ctx.scale(Math.min(1,(w-142)/ctx.measureText(fmlL).width),1);
         text(fmlL,0,0,12,'rgba(190,220,222,0.95)','left','500','system-ui,sans-serif');
         ctx.restore();
-        text('−'+o.dawn+'m',x+w-26,ry+25,29,'#ffd682','right','800','system-ui,sans-serif');
-        text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+40,13.5,'#ffb84d','right','800','system-ui,sans-serif');
-        hitRegions.push({x:x+14,y:ry,w:w-28,h:44,fn:()=>chooseForkOpt(o)});
-        fy+=44; });
+        text('−'+o.dawn+'m',x+w-26,ry+23,28,'#ffd682','right','800','system-ui,sans-serif');
+        text('−'+o.oil.toFixed(1)+' oil',x+w-26,ry+37,13,'#ffb84d','right','800','system-ui,sans-serif');
+        hitRegions.push({x:x+14,y:ry,w:w-28,h:40,fn:()=>chooseForkOpt(o)});
+        fy+=40; });
     }
   }
 }
@@ -6219,8 +6465,9 @@ function drawChartScreen(){
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
   tileTexture(TEX.sand,0,0,VW,VH,0.16,0,0);
   text("THE TIDE CHART — what the sea has shown you",26,42,25,'#2e2110','left','700');
-  { const qc=S.questChain(st);
-    text('relics '+st.returned+'/6 · codex '+st.codexOwned.size+'/54 · quests '+qc.done+'/'+qc.total+
+  { const qc=S.questChain(st), comp=S.completion(st);
+    text('sighted '+comp.sighted+'/'+comp.named+' · paid '+comp.paid+'/6 · codex '+
+      st.codexOwned.size+'/54 · quests '+qc.done+'/'+qc.total+
       ' · next: '+(qc.next?qc.next.where+(qc.next.dist?' '+qc.next.dist+'m':''):'paid'),
       26,68,14,'#46351a','left','700','system-ui,sans-serif'); }
   const mx=26,my=86,ms=548;
@@ -6614,12 +6861,19 @@ function drawChartScreen(){
     ctx.restore(); };
   stripLine('COUNTED  '+c.km2.toFixed(2)+' km²  ·  '+c.named+' named  ·  '+
     c.routes.toLocaleString()+' routes  ·  '+c.tasks+' tasks  ·  '+
-    c.things.toLocaleString()+' things',sy+34,24,'#ffe9b8','800');
+    c.things.toLocaleString()+' things',sy+30,24,'#ffe9b8','800');
+  { /* completion pictured in the strip: SIGHTED total + one glyph
+       per sighted named place, kind-shaped, countable by eye */
+    const comp=S.completion(st);
+    text('SIGHTED '+comp.sighted+'/'+comp.named,44,sy+58,19,'#9fe8df','left','800','system-ui,sans-serif');
+    drawSightedIcons(comp.keys,196,sy+50,comp.sighted,Math.min(17.5,(VW-470)/Math.max(1,comp.sighted))); // icons end clear of the paid/quests text
+    text('paid '+comp.paid+'/6 · quests '+comp.questsDone+'/'+comp.questsTotal,
+      VW-44,sy+58,16,'#ffd682','right','800','system-ui,sans-serif'); }
   stripLine('named=10 landmarks+46 isles+6 shrines+24 region+15 confluences+62 soundings'+
     ' · routes=1,080+6 lit-road+72 region+30 confluence+46 posts+62 sounding',
-    sy+62,16,'#e2e2cc','600');
+    sy+82,15,'#e2e2cc','600');
   stripLine('tasks=6 returns+6 retrievals+54 codex+10 landmarks+7 nights+18 road'+
-    '+24 region+15 confluence+46 posts+62 soundings',sy+86,16,'#e2e2cc','600');
+    '+24 region+15 confluence+46 posts+62 soundings',sy+101,15,'#e2e2cc','600');
   { const regs=S.regionSummary(st);
     const openR=regs.filter(r=>r.unlocked);
     const sitesDone=regs.reduce((a,r)=>a+r.done,0);
@@ -6630,7 +6884,7 @@ function drawChartScreen(){
       ' · soundings '+(st.soundingDone?st.soundingDone.size:0)+'/62'+
       ' · gates open '+ex.gatesOpen+'/6'+
       (ex.nextGate?' · next '+ex.nextGate.temple+(ex.nextGate.open?' OPEN':' in '+ex.nextGate.opensInSec+'s'):''),
-      sy+110,15,'#ffd682','700'); }
+      sy+119,14,'#ffd682','700'); }
   tileTexture(TEX.grain,0,0,VW,VH,0.05,0,0);
 }
 function drawTitle(){
@@ -7026,6 +7280,7 @@ function update(dt){
   if(st.mounted&&animT>creakAt){ sfx.creak(); creakAt=animT+3+Math.random()*5; }
   for(const L of S.LANDMARKS) if(dist(st.x,st.y,L.x,L.y)<330&&!st.visited.has(L.name)){
     st.visited.add(L.name); toast(L.name+' — charted',4); }
+  S.markSighted(st,st.x,st.y,760); // completion: every named place within sight is pictured on chart+ledger
   cam.x=lerp(cam.x,st.x,0.08); cam.y=lerp(cam.y,st.y,0.08);
   cam.zoom=lerp(cam.zoom,st.mounted?0.40:0.42,0.04);
   cam.vs=lerp(cam.vs||0.62,st.mounted?0.74:0.92,0.04); // chase tilt: ground lays out to the horizon
@@ -7059,6 +7314,18 @@ function stageTolls(){
   const audit=S.tollAudit(st);
   st.yieldBonus=audit.gross;
   return audit;
+}
+/* night-5 completion in state: 27 named places sighted but not yet
+   worked (2 landmarks seen from the causeway, 12 isles, 4 sites,
+   3 confluences, 6 soundings) + 19 derived from visited/worked/
+   paid sets = sighted 46/163 pictured on ledger + chart */
+function stageSighted(){
+  st.sighted=new Set(['lm:TWIN PILLARS','lm:DEAD LIGHTHOUSE',
+    'isle:1','isle:2','isle:3','isle:4','isle:6','isle:7','isle:8','isle:9',
+    'isle:10','isle:11','isle:12','isle:13',
+    'site:0:2','site:0:3','site:1:2','site:4:1',
+    'confl:0:3','confl:1:2','confl:2:4',
+    'snd:reef:1','snd:reef:2','snd:reef:5','snd:ruin:3','snd:ruin:9','snd:ruin:20']);
 }
 function stageShot(n){
   st=S.newState(); st.mode='play'; animT=7.3;
@@ -7117,11 +7384,14 @@ function stageShot(n){
     const tolls3=stageTolls();
     st.x=1940; st.y=3470; st.dir=1; st.boatX=1720; st.boatY=3660;
     st.warden.x=800; st.warden.y=3900;
-    st.codexOwned=new Set([0,1,2,3,18,19,36,37,38]);
+    st.codexOwned=new Set([0,1,2,3,4,5,6,7,18,19,20,21,36,37,38,39,40]); // same 17 as shot4: quests 45/248 on both panels
     // three regions open (Bell/Dome/Stepped), 5/24 sites worked:
     // Tollmarket + Customs, Pearl Float + Shell Bed, Chart Stone
     // (rebate credit 8m unspent, market oil 6m at paid3 on plaques)
     st.regionDone=new Set(['0:0','0:1','1:0','1:1','4:0']);
+    st.visited=new Set(['GREAT WRECK','BELL TEMPLE','LOW-WATER DOME','STEPPED TEMPLE']); // same night-5 state as shot4
+    st.echoes=new Set(['GREAT WRECK','BELL TEMPLE']); st.salvaged=new Set(['GREAT WRECK']);
+    stageSighted(); // sighted 46/163 on the ledger, same union the chart pictures
     st.codexRebate=8;
     /* ledger rows sum by eye: earlier(-34-41) +30-6-4+30 +56 tolls net
        = +31 dawn-min; oil -14.5+4+14+10+4-5 = +12.5. Toll entry is
@@ -7150,6 +7420,7 @@ function stageShot(n){
     st.echoes=new Set(['GREAT WRECK','BELL TEMPLE']); st.salvaged=new Set(['GREAT WRECK']);
     st.codexOwned=new Set([0,1,2,3,4,5,6,7,18,19,20,21,36,37,38,39,40]);
     st.regionDone=new Set(['0:0','0:1','1:0','1:1','4:0']); // same 5/24 sites as shot3
+    stageSighted(); // sighted 46/163, icon row pictured in the counted strip
     st.codexRebate=8; // Chart Stone credit unspent, chart strip reads it
     st.wardenDrained=11.2; // two chases of drain, audited on the strip
     st.mode='map';

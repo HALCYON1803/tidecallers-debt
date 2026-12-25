@@ -66,7 +66,10 @@ it (Space). Pay all six before the seventh dawn.
   sign, header, ledger and chart from one formula), village
   waking tiers, Warden road-hunting with scaled, accounted drain
   (drained oil totalled in state, banner and chart strip), codex validator with
-  live aggregated effects (reach/windows/sail/burn), ledger audit + grade
+  live aggregated effects (reach/windows/sail/burn), completion tracking
+  (every named place sighted in play is unioned with visited/worked/paid
+  sets and pictured glyph-by-glyph on the ledger and chart — sighted
+  46/163, quests 45/248, paid 3/6 in the night-5 staging), ledger audit + grade
   breakdown, ending epitaphs, a five-state Warden machine
   (patrol/chase/drain/steal/lost-scent), and checksum save v2 with v1
   migration — every claimed count on the chart is generated, not typed.
