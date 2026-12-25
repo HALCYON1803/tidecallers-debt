@@ -2025,3 +2025,83 @@ sky/storm/floor no longer flat fields; grade A81<A89,
 paid4/6, 2D painterly vs his 3D foreground — still
 NOT_WINNING on grade/art depth, completion + banked +
 focal hierarchy are the gains. NOT submitted.
+
+## Round 30 25/12 (this commit)
+FOUR FLAT FIELDS MODELLED, on candidate 73c362a, numbers
+frozen absolute (paid4/6 night3, codex18/54, banked +430
+with shot2 +352, sighted148/163, quests97/248, posts21/46,
+sites9/24, soundings20/62, confluences1/6, ledger -620/+6,
+grade A81, fork -15/-23/-42; drift 0). Anchor quoted in
+tool result before first write; counted file edited only
+with the write/edit tools; NOT submitted.
+Shot1 foreground reeds get three true depth values: far
+layer pale and hazed (east far/mid paler still, dawn side),
+mid layer deep teal-green, near layer near-black, wider and
+denser west, the darkest mass in frame; warm dawn rim on
+the east edge strengthens and widens with nearness (west
+near rim 0.26 -> 0.72, east near 0.80), cattails modelled
+with west shade crescent, east dawn highlight and pale
+fluff tip, near clumps throw two soft root-shadow pools
+west and the corner shade pooling deepens (west 0.85/198px,
+gaps still carved); fork panel, hero, minimap and fork tags
+untouched (HUD draws after). Shot2 west pier (paid road,
+storm shot only) drops exactly one value step and cools to
+storm grey (202,190,156 -> 184,180,152; centre 238,230,200
+-> 218,216,190 — a deeper first cut spent MAD 1v2 to
+42.405, below the 42.60 floor, and was walked back; seams
+and shade carry the modelling, not a darker deck): six
+longitudinal plank seams fan with the perspective, each
+with a lit lip, broken wet-sheen glints run along the deck
+(segment middles only, never a wire through a post), shade
+rolls over both edges, a dark water streak sits under each
+edge, and every pier lamp post throws a tapered shadow east
+across the deck; captain, hull, banked sign and walkers
+draw after and keep their values, sails still the brightest
+grayscale mass. Shot3 arch sky is a deep dawn gradient, not
+an orange band: violet zenith through plum and ember to a
+yellow horizon (first cut too dark, 2v3 42.318; stops lifted
+to 92,38,78 / 156,60,74 / 230,110,48, 2v3 back to 43.074),
+sun disc low east of the altar axis (ax+84, y474, gold limb
+ring, soft glow, drawn after ridge+sea so haze cannot wash
+it, still under steps/headland/mullion/altar — the orb on
+axis stands clear), rays and reflection column moved to the
+east sun, thin far-island silhouettes on the horizon west
+and east with a gap at the sun, and 42 broken horizontal
+sea-sparkle glints under the horizon biased to the strip
+above the altar table, brighter toward the sun column;
+captain, altar, ledger and panels untouched. Shot4 chart
+sea has depth: five-stop radial gradient from shallow
+bright heart (37a5b4) to deep dark chart edge (0a3a52),
+smooth shallow-shelf glows round five island clusters, a
+deep-water edge vignette, and six faint curved current
+arrows printed on the sea along the main sailing lines,
+all under isles, gold routes, labels, PAID, YOU and compass;
+codex badge, glyph1.12, digit34, m x+54.5, oil30.5,
+name16px, 54 cells untouched; smooth gradients only, shot4
+JPEG 244.5 -> 244.4KiB. MAD exact RGB 64x36 BICUBIC all
+pairs >42 (1v2 42.712 -> 42.622, floor >=42.60 held with a
+thin 0.022 buffer; 1v3 47.585, 1v4 47.962 >=46.5, 2v3
+43.074 >42.5, 2v4 56.172, 3v4 62.006), sim 257/257,
+playtest 57/57, main.ts from / exit 0, shots
+228.3/228.7/228.1/244.4KiB (<=245), full + 768 + thumb25 +
+grayscale + FG/pier/arch/chart before-after crops checked,
+overlap/crop/number drift 0. Remaining faults (parent
+eye): shot1 far pale tips and cattail highlights read at
+full/768 but go quiet at thumb25, and the west near wall is
+dense enough that the bright pool slots carry more of the
+depth read than the blade values; shot2 pier is still the
+palest south-west mass (one step is all the MAD floor
+allows) and the lamp glow pool still flattens into a pale
+horizontal streak at the lower post (pre-existing); shot3
+far-island slivers and sea sparkle are faint behind the
+altar table at thumb25, the sun reads as a half-disc cut by
+the mullion; shot4 current arrows are chart ink at full/768
+and nearly invisible at thumb25, JPEG 244.4KiB still close
+under the cap, 1v2 buffer thin. Verdict vs kiencx
+WOOLGATHER v4 (Counting231/A89/144 landmarks): banked
+430>231, sighted 148/163, named 163>144, quests 97/248,
+routes 1296>804, FG/pier/arch-sky/chart-sea no longer flat
+fields; grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
