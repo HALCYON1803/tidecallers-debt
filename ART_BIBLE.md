@@ -2682,3 +2682,87 @@ their target sizes and every MAD floor held with wider
 painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy
 are the gains. NOT submitted.
+
+## Round 38 25/12 (this commit)
+Shot1 the wreck patch/stitch reads as one repair at
+wreck scale, not mottling: ONE large pale-canvas patch
+plane covering half the torn remnant with a clear
+quadrilateral shape a value step up from the ochre
+(bright west pays 1v2), six sparse oversized dark
+stitches round its edge, and the small seam row + salt
+stain (the mottling) removed. The reflection stops
+merging into one pool shadow at thumb25: the dark
+ellipse thins to a faint anchor, six dark streaks stand
+apart staggered, and bright pool water shows in the
+gaps between them, each streak reading on its own.
+Panel, dome, GREAT WRECK label and fork tags untouched,
+nothing covered. 1v2 43.394 after this change alone.
+Shot2 the diagonal jib stops swallowing the cloth read
+as a flat slab: shade follows its belly (radial crest
+bright NW, falling SE toward the foot), fold ribbons
+curve with the belly at irregular widths, seams fan
+unevenly and break, and the sagging foot gets a lit
+lower rim over a shade curl so the cloth reads curved
+under load. The patch dashed outline becomes one solid
+irregular line wandering in/out of the cloth edge
+(tear patches likewise), and the low mast-side seam
+segment drops to half alpha so it sinks into the cloth.
+Cloth stays bright overall, east leech rim untouched
+and still the brightest grayscale edge; drain, Warden,
+OIL plate and banked sign untouched. A centred belly
+crest cost 2v3 (43.274); moving the crest NW with shade
+deepening SE restored spatial contrast against shot3
+(1v2 43.555, 2v3 43.566 with shot3 done).
+Shot3 long diagonal shadows thrown by the two braziers
+fall across the tiers (warm brown, small area, tapering,
+hard core edge, stopping clear of the runner) breaking
+the horizontal tread rhythm, and the middle tier's warm
+spill falls off clearly toward its ends instead of
+washing the whole band. Tread lip at both ends of every
+tier one step brighter (warm tread pays 2v3). Runner,
+crescents, captain and ledger untouched, nothing
+covered. 2v3 43.575 >= 43.50 held.
+Shot4 CONFL channel widened (arc centres +-6.2, radius
+down) and arrowheads grown clear with tips clear of
+centre, so the pair stops merging into a () blob at
+thumb25; SND reads as a sounding lead, not speaker/
+wifi — vertical plumb line with alternating depth ticks
+and the bellied lead weight at its foot, side waves
+shrunk to small water marks at the line's head. Dark
+outline, top highlight and round 36-37 stroke weight
+kept; counts/labels/text untouched; codex badge,
+glyph1.12, digit34, m x+54.5, oil30.5, name16px and
+all 54 cells untouched. Shot4 JPEG 229.9KiB (<=238),
+1v4 48.400 (>=47.8 held).
+MAD exact RGB 64x36 BICUBIC all pairs >43 (1v2 43.555
+>=43.35, 1v3 46.906, 1v4 48.400, 2v3 43.575 >=43.50,
+2v4 56.229, 3v4 60.586), numbers frozen (paid4/6 night3
+codex18/54 banked+430 shot2+352 sighted148/163
+quests97/248 posts21/46 sites9/24 soundings20/62
+confluences1/6 ledger-620/+6 grade A81 fork-15/-23/-42
+drift0), sim 257/257, playtest 57/57, main.ts from /
+exit 0, shots 231.6/227.4/236.4/229.9KiB (<=245), full +
+768 + thumb25 + grayscale + wreck/Warden/tiers/icon
+before-after crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot1 the patch plane
+and stitch read at crop but the remnant is still tiny
+in frame and the reflection streaks compete with the
+foam collar at thumb25; shot2 the jib belly/foot rim
+read curved at 768 and the patch outline is no longer
+graphic, yet the jib still dominates the Warden cloth
+mass and the grime smear stays subtle; shot3 diagonal
+brazier shadows and middle-tier falloff read at crop,
+tread bands remain the brightest horizontal rhythm at
+thumb25; shot4 CONFL channel/arrowheads and SND plumb
+line/weight read without labels at banner size, depth
+ticks are a full-size read; 1v2 buffer over 43.35 is
+0.205, 2v3 buffer over 43.50 is 0.075. Verdict vs
+kiencx WOOLGATHER v4 (Counting231/A89/144 landmarks):
+banked 430>231, sighted 148/163, named 163>144, quests
+97/248, routes 1296>804, wreck patch/reflection, jib
+belly, tier shadows and CONFL/SND glyphs all read at
+their target sizes and every MAD floor held with wider
+buffers than round 37; grade A81<A89, paid4/6, 2D
+painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy
+are the gains. NOT submitted.
