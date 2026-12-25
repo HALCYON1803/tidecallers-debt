@@ -697,7 +697,10 @@ const TIDE = (() => {
         length:Math.round(len), bankedDawnMin:BANKED_PER_ROAD, lamps:9 };
       roads.push(road);
       for (let i=0;i<3;i++){ // three lantern walkers per road, spaced along it, moving with t
-        const u = Math.round((((0.29 + i*0.13 + t*22/len) % 1 + 1) % 1) * 1000) / 1000;
+        // phase 0.24: at shot2 staging (t=7.3, Bell road) the westernmost
+        // walker stands whole inside the left edge (centre x65, cloak
+        // from x40) instead of cropped by the frame at phase 0.29
+        const u = Math.round((((0.24 + i*0.13 + t*22/len) % 1 + 1) % 1) * 1000) / 1000;
         const p = roadPoint(road, u); // point from the rounded u: walker lies exactly on the curve
         walkers.push({ templeId:T.id, u, x:p.x, y:p.y, lantern:true });
       }
@@ -4318,14 +4321,21 @@ function drawChartScreen(){
     ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+15,y+58,11,3.4,0,0,7); ctx.fill();
     drawCodexIcon(e,x+15,y+48,0.52,owned);
     /* poster price: dawn-minutes at 25px on a dark band, oil droplet over
-       its number in the right column — both survive thumb25, never touching */
+       its number in the right column — both survive thumb25, never touching.
+       Cell is 110px: an uncondensed -39m measures 68.2px and ran into the
+       droplet, and a 2-digit oil centred at cw-9 crossed the cell border.
+       Price is condensed 0.84 horizontally (25px tall, ends by x+89) and
+       the oil column centres at cw-13.5: droplet x+93.5..99.5, 12px number
+       ends by x+103.5 — 4.5px clear of the cell border at x+108, every cell */
     ctx.fillStyle='rgba(4,12,20,0.72)'; rr(x+29,y+36,cw-33,23,6); ctx.fill();
-    text('−'+e.dawn+'m',x+32,y+56,25,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.save(); ctx.translate(x+31,y+56); ctx.scale(0.84,1);
+    text('−'+e.dawn+'m',0,0,25,'#ffd682','left','800','system-ui,sans-serif');
+    ctx.restore();
     ctx.fillStyle='#ffb84d'; ctx.beginPath(); // oil droplet above its number, clear of the price
-    ctx.moveTo(x+cw-11,y+38); ctx.quadraticCurveTo(x+cw-6,y+44,x+cw-6,y+46.5);
-    ctx.quadraticCurveTo(x+cw-6,y+49.5,x+cw-9,y+49.5); ctx.quadraticCurveTo(x+cw-12,y+49.5,x+cw-12,y+46.5);
-    ctx.quadraticCurveTo(x+cw-12,y+44,x+cw-11,y+38); ctx.fill();
-    text(e.oil+'',x+cw-9,y+59,12.5,'#ffb84d','center','800','system-ui,sans-serif');
+    ctx.moveTo(x+cw-15.5,y+38); ctx.quadraticCurveTo(x+cw-10.5,y+44,x+cw-10.5,y+46.5);
+    ctx.quadraticCurveTo(x+cw-10.5,y+49.5,x+cw-13.5,y+49.5); ctx.quadraticCurveTo(x+cw-16.5,y+49.5,x+cw-16.5,y+46.5);
+    ctx.quadraticCurveTo(x+cw-16.5,y+44,x+cw-15.5,y+38); ctx.fill();
+    text(e.oil+'',x+cw-13.5,y+59,12,'#ffb84d','center','800','system-ui,sans-serif');
   });
   const c=S.claimed(), sy=cy0+9*chh+16;
   panel(26,sy,VW-52,118,0.95);
