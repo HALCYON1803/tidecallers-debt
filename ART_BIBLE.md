@@ -842,3 +842,75 @@ frayed cloth tail + irregular sparkle; grade A81<A89, paid4/6,
 2D painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy are
 the gains. NOT submitted.
+
+## Round 13 25/12 (this commit)
+ART POLISH on candidate 9fa3440, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 west
+gap 52 now reads as a bright slot like 116/182: a dawn pool
+glint column behind it (teardrop channel x34..70, y514..724,
+narrow at the leaf tips widening toward camera, outer
+rgba(150,214,206,0.42) + core rgba(216,246,230,0.60) + five
+broken cream glints), drawn over the dark reef rock and under
+the leaf masses so the pushed lips frame it, clipped to the
+gap column — fork cards/hero/minimap/signpost uncovered.
+Measured MAD 1v2: shot1 edits alone 42.436 -> 42.468 (first
+ellipse slot), teardrop reshape settled 42.413 after widening
++ core alpha (narrow teardrop alone dipped to 42.385, bright
+west slot pays MAD as round 12 measured). Fat-pale seed heads
+one notch down in all three FG systems against thumb25
+confetti (painterly 7.4x20/0.97 -> 6.6x18/0.90 fluff
+0.98 -> 0.76, chase 6.0x18 -> 5.4x16.5/0.90 fluff capped
+0.74, meadow 5.4x16 -> 4.9x14.5/0.90 fluff capped 0.72);
+slim-dark/standard unchanged, three variants still separate
+at 768. Shot2 Warden cloak strands blunter: tips pulled ~5
+east (shorter), each strand thicker with a blunt rounded end
+(two curves per tip, ~6-7 tall), notches shallower, three
+strands per prong + wedge + three fold bands + lit fill
+(142,162,190) + lantern whole kept; fold ends/rim/lit fold
+lines pulled east with the tips so nothing pokes past a
+strand. Sparkle arch-foot exclusion: any dash landing in
+x<610, y640..725 (the off-axis dash at 588,692 cut the temple
+arch leg west of the foam) slides east into the foam
+(x652..688), satellite glints honour the same box; length/
+alpha unchanged so bright area does not grow, irregular
+spacing/offset/tilt kept, sails still brightest grayscale
+(main sail mean ~121 vs sea ~38, sky ~64 in the check boxes),
+storm dark, hull/OIL uncovered. Shot3 orb fingertip pads
+clearly bigger (3.1x3.9u -> 4.0x4.9u, thumb 3.2x4.0 ->
+4.0x5.0u, warm rim 1.1 -> 1.2u), light wedges between fingers
+widened 1.5 -> 1.7u so the slits still read at 768, skin core
++ dark under-stroke + palm/heel kept, orb clear of the
+brazier flame, lantern low west unchanged. Shot4 medallion
+glyph bigger/bolder inside the 0.40 disc: glyph group scaled
+1.07 (max extent ~22.5 < disc r23, fish tail 22 -> 20.5 so
+nothing touches price band x+19.5 or the name band), glyph
+stroke 3.2 -> 4.0, coin inner ring 1.6 -> 2.2, section sign
+19 -> 21px; digit auto-fit + serif m at x+53.5 column + name
+16px unmoved, 54 cells no overflow/cut. MAD 42.4-61.9 all
+pairs >40 (1v2 42.413, target >=42.40 met, round 12 42.436;
+1v3 48.746, 1v4 47.032, 2v3 43.706, 2v4 54.463, 3v4
+61.930), sim 257/257, playtest 57/57, main.ts from / exit 0,
+shots 224.3-241.7KiB (<=245), full + 768 + thumb25 +
+grayscale + west-slot/seed-head/Warden-tail/sparkle-arch/
+orb-fingers/medallion crops checked, overlap/crop/number
+drift 0. Remaining faults (parent eye): shot1 slot 52 bright
+but its teardrop point still slightly shaft-like above the
+leaf tips, seed fluff dots still visible at crop zoom (no
+longer confetti at thumb25), vendor face small, MAD 1v2
+margin over target only +0.013; shot2 tail strands blunt but
+read slightly finger/wing-like at crop zoom, storm dark
+overall; shot3 pads bigger and separate but still merge a
+little at 768, ledger labels condensed; shot4 glyphs bolder
+but still small in cell (disc-bound), digits condensed (exact
+at 768, glyphs at thumb25). Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, quests 97/248, routes 1296>804, all
+three west gaps now bright slots + blunt cloth tail + clean
+sparkle; grade A81<A89, paid4/6, 2D painterly vs his 3D
+foreground — still NOT_WINNING on grade/art depth, completion
++ banked + focal hierarchy are the gains. NOT submitted.
