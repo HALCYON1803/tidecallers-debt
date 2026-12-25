@@ -267,6 +267,36 @@ ok(maxOpen <= 2, 'never more than 2 of 6 gates open at once (max ' + maxOpen + '
   ok(audit.ok && audit.repaid === 1 && audit.thefts === 1 && audit.forks === 1 && audit.totals.dawn === -56,
     'auditLedger classifies repaid/theft/fork and sums -56 dawn-min');
   ok(!S.auditLedger([{ label:'x', dawn:NaN, oil:0 }]).ok, 'auditLedger rejects a NaN price');
+  // ledgerView: panel rows always add to TOTAL by eye (no silent slice)
+  const staged6 = [
+    { label:'wade the reef now', dawn:-34, oil:-9.4 },
+    { label:'sail the long channel', dawn:-41, oil:-5.1 },
+    { label:'repaid Her Wedding Ring', dawn:30, oil:4 },
+    { label:'wait for the ebb', dawn:-58, oil:-3.2 },
+    { label:'offered Brine Cake', dawn:-17, oil:-5 },
+    { label:'repaid The Captain’s Log', dawn:30, oil:4 }];
+  const v6 = S.ledgerView(staged6, 6);
+  ok(v6.rows.length === 6 && !v6.earlier && v6.rows[0].dawn === -34 &&
+     v6.total.dawn === -90 && v6.total.oil === -14.7 &&
+     v6.rows.reduce((a,e) => a + e.dawn, 0) === -90 &&
+     Math.abs(v6.rows.reduce((a,e) => a + e.oil, 0) + 14.7) < 1e-9,
+    'ledgerView shot3 staging: all 6 entries shown, rows sum to TOTAL -90 dawn-min / -14.7 oil');
+  const long13 = staged6.concat(staged6, [{ label:'wade the reef now', dawn:-34, oil:-9.4 }]);
+  const v13 = S.ledgerView(long13, 6);
+  ok(v13.rows.length === 7 && v13.earlier.count === 7 &&
+     v13.rows[0].label === 'earlier 7 entries' &&
+     v13.rows.reduce((a,e) => a + e.dawn, 0) === v13.total.dawn &&
+     Math.abs(v13.rows.reduce((a,e) => a + e.oil, 0) - v13.total.oil) < 1e-9 &&
+     v13.rows.slice(1).every((e,i) => e === long13[7 + i]),
+    'ledgerView long ledger: earlier-7 sums row + last 6, visible rows add to total (' +
+    v13.earlier.dawn + 'm/' + v13.earlier.oil + ' oil earlier, total ' +
+    v13.total.dawn + 'm/' + v13.total.oil + ' oil)');
+  const v0 = S.ledgerView([], 6), v1 = S.ledgerView(staged6.slice(0, 1), 6);
+  const v7 = S.ledgerView(staged6.concat(staged6[0]), 6);
+  ok(v0.rows.length === 0 && v1.rows.length === 1 && !v1.earlier &&
+     v7.rows.length === 7 && v7.earlier.count === 1 &&
+     v7.rows.reduce((a,e) => a + e.dawn, 0) === v7.total.dawn,
+    'ledgerView edges: 0/1 entries whole, 7 entries = earlier-1 row + last 6 summing to total');
   const endWin = S.endingFor(Object.assign(S.newState(), { returned:6, night:4 }));
   const endLose = S.endingFor(Object.assign(S.newState(), { returned:2, night:7, steals:2 }));
   ok(endWin.win && endWin.epitaph.length > 20 && !endLose.win && endLose.grade.letter !== 'S',

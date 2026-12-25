@@ -271,6 +271,20 @@ const TIDE = (() => {
 
   /* ---- ledger + grade ---- */
   function ledgerTotals(entries){ return entries.reduce((a,e)=>({dawn:a.dawn+e.dawn, oil:Math.round((a.oil+e.oil)*10)/10}),{dawn:0,oil:0}); }
+  /* display rows for a ledger panel: every entry when it fits, else
+     the last `cap` entries plus ONE 'earlier N entries' row carrying
+     the hidden entries' exact sums — the visible rows always add up
+     to ledgerTotals by eye, nothing is silently sliced away */
+  function ledgerView(entries, cap){
+    const max = cap || 6, total = ledgerTotals(entries);
+    if (entries.length <= max)
+      return { rows: entries.slice(), earlier: null, total };
+    const head = entries.slice(0, entries.length - max);
+    const sums = ledgerTotals(head);
+    const earlier = { label: 'earlier ' + head.length + ' entries',
+      dawn: sums.dawn, oil: sums.oil, count: head.length };
+    return { rows: [earlier].concat(entries.slice(-max)), earlier, total };
+  }
   function grade(st){
     const tot=ledgerTotals(st.ledger);
     let score = 100 - (st.night-1)*7 - Math.max(0,-tot.dawn)/90 - st.steals*8 - (st.night>=7?(6-st.returned)*9:0) + Math.min(6, st.codexOwned.size/9);
@@ -838,9 +852,10 @@ const TIDE = (() => {
       shrines.push(Object.assign({ lit:true }, ROAD_SHRINES[T.id]));
       for (let i=0;i<life.walkersPerRoad;i++){
         // lantern walkers per road thicken with repayment (2+paid, max 5),
-        // spaced along the curve, moving with t; phase 0.24 keeps the
-        // shot2 westernmost walker whole inside the left edge
-        const u = Math.round((((0.24 + i*0.13 + t*22/road.length) % 1 + 1) % 1) * 1000) / 1000;
+        // spaced along the curve, moving with t; phase 0.32 + 0.09 spacing
+        // puts the shot2 three (t=7.3: u 0.374/0.464/0.554) whole on the
+        // foreground causeway left of the sign, none behind a hull
+        const u = Math.round((((0.32 + i*0.09 + t*22/road.length) % 1 + 1) % 1) * 1000) / 1000;
         const p = roadPoint(road, u); // point from the rounded u: walker lies exactly on the curve
         walkers.push({ templeId:T.id, u, x:p.x, y:p.y, lantern:true,
           scale:0.86+((T.id*3+i*2)%5)*0.07,      // heights differ walker to walker
@@ -1086,7 +1101,7 @@ const TIDE = (() => {
   return { WORLD,NIGHT_SEC,DAWN_MIN_PER_SEC,TIDE_PERIOD,FOOT_MAX_DEPTH,BOAT_MIN_DEPTH,OIL_MAX,
     OIL_RATE_ON,OIL_RATE_OFF,SPEED,TEMPLES,PLACES,LANDMARKS,CODEX,world,clamp,dist,lerp,mulberry32,
     tidePhase,waterLevel,tideName,gateOpen,secondsToGate,depthAt,canFoot,canBoat,relicExposed,
-    forkOptions,ledgerTotals,grade,claimed,newState,objective,moveActor,stepWarden,wardenState,applyFork,
+    forkOptions,ledgerTotals,ledgerView,grade,claimed,newState,objective,moveActor,stepWarden,wardenState,applyFork,
     tideForecast,nextExtreme,safeWindowAt,gateWindow,planVoyage,
     routePrice,routeMatrix,routeStats,buildTasks,questChain,echoAt,hearEcho,ECHOES,validateCodex,codexEffects,
     gradeBreakdown,auditLedger,endingFor,epitaphWall,templeInterior,permanence,roadPoint,BANKED_PER_ROAD,
@@ -1780,8 +1795,8 @@ function drawHouse(x,y,s,seed,lit,smoke){ const w=54*s,h=38*s; shadow(x,y+3,w*0.
   if(smoke){ // chimney + woodsmoke: somebody lives here again (villageLife tier)
     ctx.fillStyle='#3a2e22'; ctx.fillRect(x+w*0.22,y-h-26*s,8*s,18*s);
     for(let i=0;i<4;i++){ const pu=((animT*0.14+i*0.25+seed)%1);
-      ctx.fillStyle='rgba(214,224,228,'+(0.30*(1-pu))+')'; ctx.beginPath();
-      ctx.ellipse(x+w*0.22+4*s+pu*26*s,y-h-30*s-pu*44*s,(6+pu*15)*s,(4.5+pu*10)*s,0.3,0,7); ctx.fill(); } }
+      ctx.fillStyle='rgba(228,236,240,'+(0.52*(1-pu))+')'; ctx.beginPath();
+      ctx.ellipse(x+w*0.22+4*s+pu*30*s,y-h-30*s-pu*52*s,(8+pu*19)*s,(6+pu*13)*s,0.3,0,7); ctx.fill(); } }
   const g=ctx.createLinearGradient(x,y-h,x,y); g.addColorStop(0,'#6b5a44'); g.addColorStop(1,'#463a2c');
   ctx.fillStyle=g; ctx.fillRect(x-w/2,y-h,w,h);
   ctx.strokeStyle='rgba(30,22,14,0.6)'; ctx.lineWidth=1;
@@ -3309,10 +3324,11 @@ function drawPaidWalkers(){
     ctx.quadraticCurveTo(p[0]+h*0.10+stride*h*0.05,p[1]-h*0.16,p[0]+h*0.02,p[1]-h*0.20); // split hem
     ctx.quadraticCurveTo(p[0]-h*0.12-stride*h*0.05,p[1]-h*0.14,p[0]-h*0.24,hipY+h*0.10);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(255,226,170,0.65)'; ctx.lineWidth=2.2; // rim light, lantern side
+    ctx.strokeStyle='rgba(8,10,8,0.75)'; ctx.lineWidth=2; ctx.stroke(); // inked silhouette edge: reads whole against hull, road and storm
+    ctx.strokeStyle='rgba(255,226,170,0.9)'; ctx.lineWidth=2.6; // rim light, lantern side
     ctx.beginPath(); ctx.moveTo(p[0]+h*0.15,shY+2);
     ctx.quadraticCurveTo(p[0]+h*0.22,hipY,p[0]+h*0.24,hipY+h*0.09); ctx.stroke();
-    ctx.strokeStyle='rgba(216,180,144,0.55)'; ctx.lineWidth=2.4; // sash
+    ctx.strokeStyle='rgba(232,196,152,0.8)'; ctx.lineWidth=2.6; // sash
     ctx.beginPath(); ctx.moveTo(p[0]-h*0.15,shY+h*0.14);
     ctx.lineTo(p[0]+h*0.19,hipY-h*0.02); ctx.stroke();
     // hood + head: hood shell behind, face turned to the lantern
@@ -3380,11 +3396,13 @@ function drawPaidRoadTag(){
      It stands only where a paid road crosses the foreground. */
   const tagPt=paidRoadTagPt, perm=paidPerm;
   if(!tagPt||!perm||perm.paidCount<=0) return;
-  /* sign stands on the road's west shoulder, clear of the Warden's
-     hull: 380x100 at bx<=70 in shot2 staging (sign x70-450, brig
-     hull x590-1088 — bbox overlap 0), poster text still thumb25 */
+  /* sign stands on the causeway shoulder east of the walker lane,
+     clear of the Warden's hull: 380x100 at bx=205 in shot2 staging
+     (sign x205-585, brig hull x590-1088 — bbox overlap 0; the three
+     lantern walkers at x43-197 stay whole left of it), poster text
+     still thumb25 */
   const bw=380, bh=100;
-  const bx=clamp(tagPt[0]-86,14,VW-bw-560), by=clamp(tagPt[1]-2,596,VH-bh-52);
+  const bx=clamp(tagPt[0]-86,205,VW-bw-560), by=clamp(tagPt[1]-2,596,VH-bh-52);
   // posts + stone footing first, so the board hangs in the scene
   for(const px of [bx+44,bx+bw-44]){
     ctx.fillStyle='rgba(6,14,20,0.5)'; ctx.beginPath();
@@ -3892,17 +3910,24 @@ function drawWorld(){
     if(e<w-1.5) continue; ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y); drawColumn(x,y,p.h*(1.15+cam.zoom*0.55),p.seed);}}); }
   { const life=S.villageLife(S.paidCount(st));
     /* houses wake harbour-first as roads light: rank 0-4 outer harbour,
-       5-14 village; lit windows + chimney smoke follow villageLife */
-    S.world.props.houses.forEach((p,i)=>{ const rank=i>=10?i-10:5+i;
+       5-14 village; lit windows + chimney smoke follow villageLife.
+       Harbour wake order puts the two western houses (i11/i14, clear of
+       the brig's sail in shot2) first, so the first chimney smoke
+       rises where it can be seen, not behind black canvas */
+    const harbourOrder=[11,14,12,13,10];
+    S.world.props.houses.forEach((p,i)=>{ const rank=i>=10?harbourOrder.indexOf(i):5+i;
       if(inView(p.x,p.y,120)&&dist(p.x,p.y,st.x,st.y)<2400)
         ents.push({y:p.y,f:()=>{const [x,y]=w2s(p.x,p.y);
           drawHouse(x,y,p.s*(0.52+cam.zoom*0.85),p.seed,
             rank<life.housesLit, rank<life.smoke);}}); });
-    /* market stalls + moored boats on the outer-harbour quay */
-    const stallPts=[[3380,1140],[3560,1240],[3860,1180],[3460,980],[3980,1060],[3660,1320],[3300,1280]];
+    /* market stalls + moored boats on the outer-harbour quay; the
+       first two stalls (paid 1) stand in the quay gap between the
+       captain's sail and the brig's, striped awnings whole in frame
+       (shot2 screen x518-596 / x572-650), not lost behind either sail */
+    const stallPts=[[3350,1020],[3520,960],[3860,1180],[3460,980],[3980,1060],[3660,1320],[3300,1280]];
     for(let i=0;i<life.stalls;i++){ const [px,py]=stallPts[i%stallPts.length];
       if(inView(px,py,110)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
-        drawStall(x,y,0.62+cam.zoom*0.7,hash2(i,31));}}); }
+        drawStall(x,y,0.84+cam.zoom*0.85,hash2(i,31));}}); }
     const boatPts=[[3980,1320],[4060,980],[3520,1420],[3260,920],[4120,1180],[3720,1480],[3180,1080]];
     for(let i=0;i<life.boats;i++){ const [px,py]=boatPts[i%boatPts.length];
       if(inView(px,py,130)) ents.push({y:py,f:()=>{const [x,y]=w2s(px,py);
@@ -3969,8 +3994,9 @@ function drawWorld(){
     }
   }});
   drawGroundRoutes(); // roads lie on the ground: cast and hulls occlude them
-  drawPaidShrines(); drawPaidWalkers(); // road traffic behind hulls/temples: depth, not stickers
+  drawPaidShrines();
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
+  drawPaidWalkers(); // causeway traffic walks the FOREGROUND road: whole silhouettes in front of hulls, never hidden behind one
   drawRoute(); drawPaidRoadTag();
   // landmark name labels (nearest few, never under the right ledger panel)
   const labelled=S.LANDMARKS.map(L=>({L,d:dist(st.x,st.y,L.x,L.y)})).sort((a,b)=>a.d-b.d).slice(0,4);
@@ -4194,60 +4220,66 @@ function nextLegFork(){
 }
 function drawLedgerPanel(x,y,w,h,withFork){
   panel(x,y,w,h,0.94);
-  text('DEBT LEDGER',x+18,y+32,21,'#ffe2a0','left','700');
+  text('DEBT LEDGER',x+18,y+30,21,'#ffe2a0','left','700');
   const audit=S.auditLedger(st.ledger);
   text(st.returned+'/6 repaid · night '+st.night+'/7 · audited '+audit.entries+
-    ' entries '+(audit.ok?'✓':'✗ CORRUPT'),x+18,y+54,13.5,'#a8c8cc','left','600','system-ui,sans-serif');
-  let yy=y+82;
-  const rows=st.ledger.slice(-5);
+    ' entries '+(audit.ok?'✓':'✗ CORRUPT'),x+18,y+50,13.5,'#a8c8cc','left','600','system-ui,sans-serif');
+  /* EVERY staged entry on the panel (6 rows at 18px); a longer real
+     ledger shows the last 6 plus an 'earlier N entries' row with the
+     hidden sums (7 rows at 15.5px, same block height) — visible rows
+     always add to TOTAL by eye: -34-41+30-58-17+30 = -90 dawn-min,
+     -9.4-5.1+4-3.2-5+4 = -14.7 oil in the shot3 staging */
+  const view=S.ledgerView(st.ledger,6), rows=view.rows;
+  const rowH=rows.length>6?15.5:18, labBase=rows.length>6?12.5:13;
+  let yy=y+74;
   if(!rows.length){ text('no decisions yet — the sea is patient',x+20,yy,14,'#8aa4ac','left','500','system-ui,sans-serif'); yy+=26; }
   for(const e of rows){
     /* whole label, shrunk to fit — a ledger that truncates its own
        entries cannot be audited by eye (ellipsis audit = 0) */
-    let labSize=13.5; ctx.font='500 '+labSize+'px system-ui,sans-serif';
+    let labSize=labBase; ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif';
     while(ctx.measureText(e.label).width>w-146&&labSize>9.5){ labSize-=0.5;
-      ctx.font='500 '+labSize+'px system-ui,sans-serif'; }
-    ctx.fillStyle='#e8f2ee'; ctx.textAlign='left';
+      ctx.font=(e.count?'700 ':'500 ')+labSize+'px system-ui,sans-serif'; }
+    ctx.fillStyle=e.count?'#a8c8cc':'#e8f2ee'; ctx.textAlign='left';
     ctx.fillText(e.label,x+18,yy);
-    text(e.dawn+'m',x+w-86,yy,15,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
-    text(e.oil+' oil',x+w-18,yy,13.5,'#ffb84d','right','700','system-ui,sans-serif');
-    yy+=20;
+    text(e.dawn+'m',x+w-86,yy,rows.length>6?13.5:14.5,e.dawn<0?'#ffab8a':'#9fe8df','right','800','system-ui,sans-serif');
+    text(e.oil+' oil',x+w-18,yy,rows.length>6?12.5:13,'#ffb84d','right','700','system-ui,sans-serif');
+    yy+=rowH;
   }
-  const tot=S.ledgerTotals(st.ledger), gr=S.grade(st);
+  const tot=view.total, gr=S.grade(st);
   ctx.strokeStyle='rgba(232,178,90,0.55)'; ctx.lineWidth=1.4;
-  ctx.beginPath(); ctx.moveTo(x+18,yy+2); ctx.lineTo(x+w-18,yy+2); ctx.stroke();
-  text('TOTAL SPENT',x+18,yy+26,14.5,'#ffffff','left','800','system-ui,sans-serif');
-  text(tot.dawn+' dawn-min · '+tot.oil+' oil',x+w-18,yy+26,15.5,'#ffd682','right','800','system-ui,sans-serif');
-  yy+=38;
+  ctx.beginPath(); ctx.moveTo(x+18,yy-2); ctx.lineTo(x+w-18,yy-2); ctx.stroke();
+  text('TOTAL SPENT',x+18,yy+20,14.5,'#ffffff','left','800','system-ui,sans-serif');
+  text(tot.dawn+' dawn-min · '+tot.oil+' oil',x+w-18,yy+20,15.5,'#ffd682','right','800','system-ui,sans-serif');
+  yy+=30;
   /* PERMANENCE POSTER in the ledger: what repayment banked, at the same
      poster scale as the roadside sign and the chart label — one number,
      S.permanence(), three places, never disagreeing */
   const permLed=S.permanence(st,0);
   const bandG=ctx.createLinearGradient(x,yy+4,x,yy+80);
   bandG.addColorStop(0,'rgba(122,84,32,0.92)'); bandG.addColorStop(1,'rgba(66,44,16,0.92)');
-  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,86,10); ctx.fill();
-  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,86,10); ctx.stroke();
+  ctx.fillStyle=bandG; rr(x+14,yy+4,w-28,82,10); ctx.fill();
+  ctx.strokeStyle='#ffd682'; ctx.lineWidth=2.2; rr(x+14,yy+4,w-28,82,10); ctx.stroke();
   /* poster band, formula printed: ROAD BANKED +180 · 3 ROADS x
      6 ROAD-NIGHTS x30 — condensed so both lines stay whole in the
      band and read at thumb25; spent yield is subtracted in print */
-  ctx.save(); ctx.translate(x+w/2,yy+40); ctx.scale(0.82,1);
+  ctx.save(); ctx.translate(x+w/2,yy+38); ctx.scale(0.82,1);
   text('ROAD BANKED +'+permLed.bankedDawnMin,0,0,35,'#ffe9b8','center','800','system-ui,sans-serif');
   ctx.restore();
-  ctx.save(); ctx.translate(x+w/2,yy+74); ctx.scale(0.92,1);
+  ctx.save(); ctx.translate(x+w/2,yy+70); ctx.scale(0.92,1);
   text(permLed.paidCount+' ROADS × '+permLed.roadNights+' ROAD-NIGHTS ×'+permLed.perRoad+
     (permLed.spentDawnMin>0?' − '+permLed.spentDawnMin+' SPENT':''),
     0,0,20,'#ffd682','center','800','system-ui,sans-serif');
   ctx.restore();
-  yy+=96;
+  yy+=90;
   text('GRADE SO FAR',x+18,yy+30,14.5,'#ffffff','left','800','system-ui,sans-serif');
   text(gr.letter+'  '+gr.score+'/100',x+w-18,yy+36,33,gr.score>=80?'#9fe8df':'#ffd682','right','800','system-ui,sans-serif');
-  yy+=46;
+  yy+=44;
   const formulaEnd=wrap('score = 100 − 7/night − dawn-min÷90 − 8/theft − 9/unpaid at dawn 7 + codex · S≥90 A≥80 B≥68 C≥52',
-    x+18,yy+12,w-36,12,'rgba(168,200,204,0.92)',15);
+    x+18,yy+12,w-36,12,'rgba(168,200,204,0.92)',14);
   if(withFork){
     const leg=nextLegFork();
     if(leg){
-      let fy=Math.max(yy+44,formulaEnd+22);   // fork never overprints the formula, any panel width
+      let fy=Math.max(yy+44,formulaEnd+18);   // fork never overprints the formula, any panel width; last row ends y+560, inside the 572 panel
       text('NEXT LEG FORK',x+18,fy,15,'#ffe2a0','left','800','system-ui,sans-serif');
       /* gross prices stay in the rows; the B line says banked yield
          can pay the chosen leg, net appears in the row once armed */
@@ -4653,13 +4685,16 @@ function drawChartScreen(){
   ctx.strokeStyle='rgba(8,24,36,0.85)'; ctx.lineWidth=1.4; ctx.stroke();
   /* from two roads lit the chart warns in plain words: it hunts the
      lit roads and drains faster — multiplier from the same formula */
-  /* hunt warning rides NE of the brig, clear of Returning Arch +
-     Drowned Rock labels; YOU sits west of the ghost, clear of the
-     Tollkeeper Shrine label east of its diamond */
+  /* hunt warning rides NE of the brig in the open sea east of the
+     Bell road: staged bbox x338-570 y252-272 — clear of the BELL
+     TEMPLE label (y207-227) + PAID line (baseline 240) above and
+     the Drowned Rock isle label (x363-455 y283-303) below, overlap
+     0 with every landmark label; YOU sits west of the ghost, clear
+     of the Tollkeeper Shrine label east of its diamond */
   placed.push(chartLabel(S.paidCount(st)>=2
       ? 'WARDEN HUNTS LIT ROADS · drain ×'+(1+0.15*S.paidCount(st)).toFixed(2)
       : 'WARDEN · '+S.wardenState(st).toUpperCase(),
-    X(W.x)+(S.paidCount(st)>=2?40:0),Y(W.y)+(S.paidCount(st)>=2?-88:-40),
+    X(W.x)+(S.paidCount(st)>=2?66:0),Y(W.y)+(S.paidCount(st)>=2?-101:-40),
     '#cdb2ff','rgba(177,140,255,0.7)',bounds));
   drawGhost(X(st.x),Y(st.y)+13,40,{dir:st.dir,lantern:st.lantern,carry:st.carrying>=0}); // chart icon, not a portrait
   placed.push(chartLabel('YOU',X(st.x)-52,Y(st.y)-6,'#ffffff','rgba(255,255,255,0.6)',bounds));
@@ -4716,21 +4751,26 @@ function drawChartScreen(){
     if(owned) text('✓',x+cw-12,y+18,14,'#9fe8df','center','800','system-ui,sans-serif');
     ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+15,y+58,11,3.4,0,0,7); ctx.fill();
     drawCodexIcon(e,x+15,y+48,0.52,owned);
-    /* poster price: dawn-minutes at 25px on a dark band, oil droplet
-       over a 14px number in the right column — both whole inside the
-       cell, never touching. Cell is 110px: price condensed 0.78
-       (25px tall, widest -39m ends by x+84), oil column centred at
-       cw-14: droplet x+93..99, 14px 2-digit number spans x+88..104,
-       4px clear of price and cell border (x+108) in all 54 cells */
-    ctx.fillStyle='rgba(4,12,20,0.72)'; rr(x+29,y+36,cw-33,23,6); ctx.fill();
-    ctx.save(); ctx.translate(x+31,y+56); ctx.scale(0.78,1);
+    /* poster price + oil chip, two dark zones that never touch.
+       Cell is 110px: price band x+27..75, price 25px tall condensed
+       0.72 (widest -39m ends by x+73, thumb25 height kept); oil owns
+       its own chip x+77..106 (2px inside the cell border x+108) —
+       droplet 9x11 over a 16px bright-orange number centred x+91.5,
+       2-digit span x+82..101, clear of chip edges and price band,
+       readable full-size and at 768 in all 54 cells */
+    ctx.fillStyle='rgba(4,12,20,0.72)'; rr(x+27,y+36,48,23,6); ctx.fill();
+    ctx.save(); ctx.translate(x+29,y+56); ctx.scale(0.72,1);
     text('−'+e.dawn+'m',0,0,25,'#ffd682','left','800','system-ui,sans-serif');
     ctx.restore();
-    ctx.fillStyle='#ffb84d'; ctx.beginPath(); // oil droplet above its number, clear of the price
-    ctx.moveTo(x+cw-16,y+37); ctx.quadraticCurveTo(x+cw-11,y+42,x+cw-11,y+44);
-    ctx.quadraticCurveTo(x+cw-11,y+46.6,x+cw-14,y+46.6); ctx.quadraticCurveTo(x+cw-17,y+46.6,x+cw-17,y+44);
-    ctx.quadraticCurveTo(x+cw-17,y+42,x+cw-16,y+37); ctx.fill();
-    text(e.oil+'',x+cw-14,y+59.5,14,'#ffb84d','center','800','system-ui,sans-serif');
+    ctx.fillStyle='rgba(4,12,20,0.85)'; rr(x+77,y+35,29,25,6); ctx.fill();
+    ctx.strokeStyle='rgba(255,184,77,0.55)'; ctx.lineWidth=1.1; rr(x+77,y+35,29,25,6); ctx.stroke();
+    ctx.fillStyle='#ffc266'; ctx.beginPath(); // oil droplet above its number, inside the chip
+    ctx.moveTo(x+91.5,y+36.5); ctx.quadraticCurveTo(x+96,y+42,x+96,y+44.5);
+    ctx.quadraticCurveTo(x+96,y+47.5,x+91.5,y+47.5); ctx.quadraticCurveTo(x+87,y+47.5,x+87,y+44.5);
+    ctx.quadraticCurveTo(x+87,y+42,x+91.5,y+36.5); ctx.fill();
+    ctx.fillStyle='rgba(255,244,214,0.95)'; ctx.beginPath();
+    ctx.arc(x+90,y+44,1.5,0,7); ctx.fill(); // droplet catchlight
+    text(e.oil+'',x+91.5,y+59.5,16,'#ffc266','center','800','system-ui,sans-serif');
   });
   const c=S.claimed(), sy=cy0+9*chh+16;
   panel(26,sy,VW-52,118,0.95);
@@ -4795,7 +4835,7 @@ function drawEnd(win){
     gr.totals.dawn+' dawn-min · '+gr.totals.oil+' oil spent',VW/2,y+288,15.5,'#a8c8cc','center','600','system-ui,sans-serif');
   let yy=y+330;
   text('THE LEDGER, IN FULL',x+54,yy,16,'#ffe2a0','left','800','system-ui,sans-serif'); yy+=12;
-  for(const e of st.ledger.slice(-9)){ yy+=26;
+  for(const e of S.ledgerView(st.ledger,8).rows){ yy+=24; // last 8 + 'earlier N entries' sums row: rows still add to the totals line above
     text(e.label,x+54,yy,14.5,'#d8e8ea','left','500','system-ui,sans-serif');
     text(e.dawn+' dawn-min · '+e.oil+' oil',x+w-54,yy,14.5,'#ffd682','right','700','system-ui,sans-serif'); }
   if(!st.ledger.length) text('an empty ledger — the sea remembers that, too',x+54,yy+26,14.5,'#8aa4ac','left','500','system-ui,sans-serif');
