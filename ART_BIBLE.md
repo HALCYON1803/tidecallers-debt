@@ -379,3 +379,52 @@ fresh Feed checked by parent, nothing newer): banked
 A81<A89, paid4/6, 2D vs 3D — still NOT_WINNING on
 grade/art, fresh seal and completion leads are the gains.
 NOT submitted.
+
+## Round 6 25/12 (this commit)
+SHOT3 HALL restructure, numbers frozen (paid4/6 night3, codex
+18/54, banked +430 = 60 roads + 370 tolls with shot2 +352,
+sighted 148/163 split 10/43/6/24/14/51, quests 97/248, posts
+21/46, sites 9/24, soundings 20/62, confluences 1/6, ledger
+-620/+6, grade A81 at 81.1, fork -15/-23/-42, next-leg fork
+-24/-35/-58; cross-shot drift 0). Anchor quoted in tool result
+before first write; seal mechanism untouched. Panels measured
+before -> after: debt HUD 322 -> 248px, clock 322 -> 248, tide
+262 -> 232, ledger 258 -> 232, region plaques 204 -> 176,
+epitaph tablets 140 -> 168 (wider, type up: name 13.5 -> 14.5,
+line 11 -> 12). No type shrank: banked formula, grade
+arithmetic and region effects reflow to two full-height lines,
+ledger rows keep 13.5/15px at 16px pitch, fork labels stay
+13px condensed whole. Hall window between FG columns
+x259..981 = 722px = 56% of frame (was a 320..980 window
+squeezed by a mid-ground column + banner in front of the
+arch, both removed). Arch outer 382 -> 480px, dawn opening
+320 -> 412, altar 332 -> 396px wide with teal runner, candle
+clusters, offering bowls at +-128, basin 92 -> 112px, light
+column + reflection wedge down the steps + warm wash raking
+both FG column inner faces; cloud strata, dawn rays, headland
+and dome inside the gate so it opens on a coast. Hero
+132 -> 204px = 25.5% of frame height, captain ghost: navy
+double-breasted coat (short tails, boots + keys show), peaked
+captain cap with gold braid, black peak and anchor badge
+(sou'wester gone in the hall, kept on the road), oil lantern,
+half-transparent (alpha 0.93), offering the True Name to the
+basin. Small fixes: shot4 +15m yield pill shifts clear of a
+lit-road shrine diamond with a leader tick (generic: any
+shrine inside the pill box); shot2 Warden hood crown rounded
+blunt, leaf point astern removed, value layers + violet rim
+kept. Shot1 untouched. MAD 41.3-56.5 all pairs >40 (1v2 held
+41.3, 2v3 43.5, 1v3 50.2), sim 257/257, playtest 57/57,
+main.ts from / exit 0, shots 227-243KiB, full + 768 +
+thumb25 + grayscale checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot3 lancet still reads as a
+bright slit surfboard beside the banner column; brazier
+flames candle-like; hero orb + lantern cluster in one hand
+zone; ledger row labels still heavily condensed; shot2 storm
+dark overall; shot4 codex price borderline at thumb25.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89, latest
+05:47Z 25/12, fresh Feed checked by parent): banked 430>231,
+sighted 148/163=57.1% vs 31/144, named 163>144, tasks
+248>216, routes 1296>804, codex 18 pictured owned, hall now
+focal-first at 56% window; grade A81<A89, paid4/6, 2D vs 3D
+and code depth trail — still NOT_WINNING on grade/art depth,
+completion + banked + hall focal are the leads. NOT submitted.
