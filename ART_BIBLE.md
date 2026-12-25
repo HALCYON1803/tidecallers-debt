@@ -1121,3 +1121,82 @@ bolder ledger/codex digits; grade A81<A89, paid4/6, 2D
 painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy are
 the gains. NOT submitted.
+
+## Round 17 25/12 (this commit)
+ART POLISH on candidate d731c4f, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 vendor
+head (cap/face/beard together) +6% about the throat point so
+the beard's lower edge + neckerchief junction stay put, torso/
+stall unscaled; cheek planes one notch deeper (west shade
+0.36 -> 0.44, east dawn 0.37 -> 0.44), jaw shadow 0.62 ->
+0.68, lit jaw plane 0.26 -> 0.33 (still under cheek value);
+round 15 eye/brow contrast + round 16 beard notches grow with
+the head, fork/hero/minimap/signpost uncovered, no clown face;
+shot1 alone MAD 1v2 42.571 -> 42.572. Shot2 halo east of the
+ghost lantern (local -x = screen east, past the lamp toward
+the fray) one notch down: dark radial overlay clipped east of
+the lamp rim (alpha 0.30 -> 0 at r44), plus a thin dark scrim
+between lantern and tail root clipped to the upper-prong
+outline minus the lantern disc (evenodd; alpha 0.26 at the
+root -> 0.02 at the fray) over the glow-lifted cloth; lantern
+position/glass, sail (local x>-92), hull/OIL, sparkle arch,
+storm MG luminance, prong dark gradient, both fold pairs,
+3 strands/prong and wedge all stand; sails still brightest
+grayscale (sail box mean 128.0 vs sea MG 72.1, sky MG 44.3);
+shot2 MAD 1v2 42.572 -> 42.567, still >=42.50 so no east-soak
+compensation spent (soaks52 deep0.70 held). Shot3 orb hand
+same size/place (spacing 9.3u, wedge 2.0u, pads 4.0x4.9u,
+thumb pad below/separate, orb clear of flame, lantern low
+west, face/body uncovered): warm pad rim one notch up
+(alpha 0.85 -> 0.96, width 1.2u -> 1.6u, arc widened) on all
+four finger pads + thumb pad, thin warm rim down each
+finger's east edge inside the dark edge, palm relic light
+0.72 -> 0.80 with a brighter palm core ellipse (5.4x2.3u,
+alpha 0.62) at its centre. Ledger labels shortened keeping
+meaning (Tollwater confluence toll -> confluence toll,
+repaid The Child's Wooden Horse -> repaid Wooden Horse,
+repaid The Captain's Log -> repaid Captain's Log, walker
+tolls, 4 rest sites -> walker tolls, 4 sites, road lamp,
+Ledger Shrine -> Ledger Shrine lamp, price tablets rebate ->
+tablets rebate) and label font one notch up in the same box
+(labBase 13.5 -> 14.5, <=6-row 13 -> 14), so fitted size
+actually rises instead of condensing; pitch 17px, dotted
+leader, weight 600/800 + 0.35px letter-spacing and every
+figure unmoved, no label touches its dawn figure. Shot4
+digit column 1px east (right edge x+52.5 -> x+53.5, m column
+x+53.5 -> x+54.5, still one straight column, m ends clear of
+band x+74.5) and medallion centre 0.5px west (x+10.2 ->
+x+9.7, disc x+0.5..18.9 clear of price band x+19.5 and name
+band) — minus tip clears the disc rim by ~1.5px more; digit
+weight900 34px cap0.78 right-aligned, oil chip 30.5, name
+16px, glyph stroke 4.8 scale 1.10 held, 54 cells no
+overflow/cut. MAD 42.6-62.0 all pairs >40 (1v2 42.567,
+target >=42.50 met, round 16 42.571; 1v3 48.723, 1v4
+47.207, 2v3 43.816, 2v4 54.847, 3v4 61.962), sim 257/257,
+playtest 57/57, main.ts from / exit 0, shots 223.8-242.4KiB
+(<=245), full + 768 + thumb25 + grayscale + vendor/tail-
+behind-lantern/orb-hand/ledger/medallion before-after crops
+checked, overlap/crop/number drift 0. Remaining faults
+(parent eye): shot1 vendor face still tiny under the awning
+(head +6% barely perceptible at full size, beard notches +
+cheek/jaw planes read at crop zoom only, red neckerchief
+still hints a mouth under the beard); shot2 tail strand tips
+east of the lantern still hint fingers at crop zoom (root
+darker, halo east dimmer, lower prong still pale diagonal
+strands), storm still dark overall by design; shot3 hand
+still small at 768 (rim/core carry it, size held), ledger
+labels readable at 768 now but not thumb25; shot4 minus
+clear of the rim, glyphs still small in cell (disc-bound).
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named 163>144,
+quests 97/248, routes 1296>804, bigger vendor head + dimmer
+east halo/scrimmed tail root + rimmed orb hand + readable
+ledger labels + minus clear of medallion; grade A81<A89,
+paid4/6, 2D painterly vs his 3D foreground — still
+NOT_WINNING on grade/art depth, completion + banked + focal
+hierarchy are the gains. NOT submitted.

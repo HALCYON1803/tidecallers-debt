@@ -2673,8 +2673,15 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
   ctx.fillStyle='rgba(20,14,8,0.35)'; ctx.beginPath(); // apron plane down the chest
   ctx.moveTo(vx-5*s,y-42*s); ctx.lineTo(vx+5*s,y-42*s);
   ctx.lineTo(vx+6.5*s,y-26*s); ctx.lineTo(vx-6.5*s,y-26*s); ctx.closePath(); ctx.fill();
+  /* round 17: head (cap/face/beard together) one notch bigger,
+     +6% about the throat point (vx,y-42.5s) so the beard's lower
+     edge and the neckerchief junction stay put, torso/stall size
+     unchanged — the face was still tiny, beard notches crop-only.
+     Eye/brow contrast + notches keep round 15/16 values inside
+     the scale, so they grow with the head, never a clown face */
+  ctx.save(); ctx.translate(vx,y-42.5*s); ctx.scale(1.06,1.06); ctx.translate(-vx,-(y-42.5*s));
   ctx.fillStyle='#f0d2aa'; ctx.beginPath(); ctx.arc(vx,y-48.5*s,6.6*s,0,7); ctx.fill(); // head clear above the board; round 15 skin one notch lighter so the small face separates from awning shade (same stall size, no clown face)
-  ctx.fillStyle='rgba(110,64,38,0.62)'; ctx.beginPath(); // jaw shadow, face modelled not a disc
+  ctx.fillStyle='rgba(110,64,38,0.68)'; ctx.beginPath(); // jaw shadow, face modelled not a disc (round 17 one notch deeper with the cheek planes)
   ctx.arc(vx,y-46.8*s,6.2*s,Math.PI*0.15,Math.PI*0.85); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#3a2a18'; ctx.beginPath();
   ctx.arc(vx,y-51*s,7*s,Math.PI*1.02,Math.PI*1.98); ctx.closePath(); ctx.fill(); // cap
@@ -2686,9 +2693,9 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
      readable in the shot1 crop, never a clown mask */
   ctx.fillStyle='rgba(52,30,16,0.42)'; ctx.beginPath();           // cap shadow band under the brim (round 15 one notch deeper)
   ctx.ellipse(vx,y-49.4*s,6.1*s,1.5*s,0,0,7); ctx.fill();
-  ctx.fillStyle='rgba(148,92,54,0.36)'; ctx.beginPath();         // west cheek shade (kept soft: contrast lives in eyes/brows/beard, not pale cheek patches)
+  ctx.fillStyle='rgba(148,92,54,0.44)'; ctx.beginPath();         // west cheek shade (round 17 one notch deeper: cheek plane was pale at tight zoom; still soft, contrast lives in eyes/brows/beard)
   ctx.ellipse(vx-4.3*s,y-45.9*s,1.9*s,2.5*s,0.15,0,7); ctx.fill();
-  ctx.fillStyle='rgba(255,222,172,0.37)'; ctx.beginPath();        // dawn on the east cheek
+  ctx.fillStyle='rgba(255,222,172,0.44)'; ctx.beginPath();        // dawn on the east cheek (round 17 one notch up with the west shade, plane pair reads at crop)
   ctx.ellipse(vx+4.2*s,y-46*s,1.8*s,2.4*s,-0.15,0,7); ctx.fill();
   ctx.fillStyle='#dfae82'; ctx.beginPath();                       // ear, west side
   ctx.ellipse(vx-6.4*s,y-47.3*s,1.15*s,1.75*s,0,0,7); ctx.fill();
@@ -2719,7 +2726,7 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
   for(const sx2 of [-2.1,2.2]){ ctx.beginPath();
     ctx.moveTo(vx+sx2*s,y-44.6*s);
     ctx.quadraticCurveTo(vx+(sx2*1.15)*s,y-43.2*s,vx+(sx2*1.3)*s,y-42.1*s); ctx.stroke(); }
-  ctx.fillStyle='rgba(255,222,172,0.26)'; ctx.beginPath();        // lit jaw plane, east, over the beard's top edge (kept under cheek value so it never reads as a pale patch)
+  ctx.fillStyle='rgba(255,222,172,0.33)'; ctx.beginPath();        // lit jaw plane, east, over the beard's top edge (round 17 one notch up, still under cheek value so it never reads as a pale patch)
   ctx.ellipse(vx+4.1*s,y-44.9*s,2.0*s,1.2*s,-0.55,0,7); ctx.fill();
   ctx.strokeStyle='rgba(255,226,170,0.48)'; ctx.lineWidth=0.9*s;  // dawn rim on the beard's east edge (round 15)
   ctx.beginPath(); ctx.moveTo(vx+5.9*s,y-46.4*s);
@@ -2747,6 +2754,7 @@ function drawStall(x,y,s,seed){ shadow(x,y+3,40*s,7*s,0.4);
     ctx.ellipse(vx+exs*s,y-47.7*s,0.95*s,1.15*s,0,0,7); ctx.fill(); // round 15: eye one notch larger/darker within the same head
     ctx.fillStyle='rgba(255,240,210,0.44)'; ctx.beginPath();   // catchlight dimmed round 10: at crop the eyes glinted too hard for stall scale
     ctx.arc(vx+(exs+0.32)*s,y-48.0*s,0.22*s,0,7); ctx.fill(); }
+  ctx.restore(); // end round 17 head +6% (torso, arm, awning, counter unscaled)
   if(seed<=0.5){ ctx.fillStyle='#8c3d30'; ctx.beginPath();        // neckerchief at the throat (round 15 deepened so it stops reading as a second mouth under the beard)
     ctx.moveTo(vx-4.6*s,y-42.6*s); ctx.lineTo(vx+4.6*s,y-42.6*s);
     ctx.lineTo(vx+0.6*s,y-38.2*s); ctx.closePath(); ctx.fill();
@@ -3795,6 +3803,17 @@ function drawBoat(x,y,w,dir,opts){
     gg.addColorStop(0,'rgba(230,242,255,0.95)'); gg.addColorStop(0.4,'rgba(170,195,225,0.42)');
     gg.addColorStop(1,'rgba(120,80,220,0)');
     ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(glx,gly,44,0,7); ctx.fill();
+    /* round 17: halo on the tail side (local -x = screen east,
+       past the lamp toward the fray) one notch down — the glow
+       was lifting the strand roots so they hinted fingers/wing
+       at crop zoom. Clipped east of the lamp rim (glx-11.5), so
+       lamp glass, sail (local x>-92) and hull/OIL never darken;
+       gradient/sparkle/storm MG luminance untouched */
+    ctx.save(); ctx.beginPath(); ctx.rect(glx-44,gly-44,32.5,88); ctx.clip();
+    const eg=ctx.createRadialGradient(glx,gly,10,glx,gly,44);
+    eg.addColorStop(0,'rgba(10,18,34,0.30)'); eg.addColorStop(0.55,'rgba(10,18,34,0.16)');
+    eg.addColorStop(1,'rgba(10,18,34,0)');
+    ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(glx,gly,44,0,7); ctx.fill(); ctx.restore();
     /* round ghost lamp: iron rings + spherical glass, never a violet box */
     ctx.fillStyle='rgba(205,218,232,0.92)'; ctx.beginPath();
     ctx.arc(glx,gly,9.5,0,7); ctx.fill();
@@ -3810,6 +3829,32 @@ function drawBoat(x,y,w,dir,opts){
     ctx.fillStyle='#0a0812'; ctx.fillRect(glx-5,gly-16,10,5);   // cap
     ctx.beginPath(); ctx.arc(glx,gly-18,3.4,Math.PI,0); ctx.stroke();
     ctx.restore(); // end lamp counter-scale
+    /* round 17: thin dark scrim between lantern and tail root,
+       over the glow-lifted cloth — clipped to the upper-prong
+       outline minus the lantern disc (evenodd), strongest at the
+       root by the lamp, fading to the fray. Lantern, sail, the
+       round 15/16 fold pairs, 3 strands/prong, wedge and the
+       prong's dark gradient all stand; only the root value drops */
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(-136,-88);
+    ctx.quadraticCurveTo(-143,-85,-148,-84);
+    ctx.quadraticCurveTo(-156,-85,-163,-87);
+    ctx.quadraticCurveTo(-169,-84.5,-172,-88);
+    ctx.quadraticCurveTo(-176,-92,-172,-95);
+    ctx.quadraticCurveTo(-166,-96,-163,-97);
+    ctx.quadraticCurveTo(-169,-96.5,-172,-99);
+    ctx.quadraticCurveTo(-176,-103,-172,-106);
+    ctx.quadraticCurveTo(-166,-107,-163,-107);
+    ctx.quadraticCurveTo(-168,-106.5,-170,-109);
+    ctx.quadraticCurveTo(-172,-113,-166,-113);
+    ctx.quadraticCurveTo(-154,-112,-140,-110);
+    ctx.quadraticCurveTo(-135,-100,-136,-88); ctx.closePath();
+    ctx.ellipse(glx,gly,12.5,14.5,0,0,7); // lantern exclusion: scrim never covers the lamp
+    ctx.clip('evenodd');
+    const scrim=ctx.createLinearGradient(-136,0,-168,0);
+    scrim.addColorStop(0,'rgba(10,18,34,0.26)'); scrim.addColorStop(0.5,'rgba(10,18,34,0.14)');
+    scrim.addColorStop(1,'rgba(10,18,34,0.02)');
+    ctx.fillStyle=scrim; ctx.fillRect(-178,-118,48,38); ctx.restore();
     ctx.restore(); // end elongated Warden figure
   } else {
     ctx.fillStyle='rgba(146,90,60,0.75)'; ctx.fillRect(38,-132,26,22); // patch
@@ -4503,8 +4548,10 @@ function drawGhost(x,y,h,opts){
     ctx.ellipse(oHaX-10*u,oHaY+10*u,8.1*u,5.6*u,0.35,0,7); ctx.fill();
     ctx.fillStyle='rgba(160,108,72,0.55)'; ctx.beginPath();        // palm hollow shade under the orb's weight
     ctx.ellipse(oHaX-3*u,oHaY+10*u,9.2*u,4.5*u,-0.18,0,7); ctx.fill();
-    ctx.fillStyle='rgba(255,230,190,0.72)'; ctx.beginPath();       // relic light on the palm
+    ctx.fillStyle='rgba(255,230,190,0.80)'; ctx.beginPath();       // relic light on the palm (round 17 one notch up: hand still small at 768, value must carry it)
     ctx.ellipse(oHaX+3*u,oHaY+3.6*u,9.5*u,4.1*u,-0.18,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,246,220,0.62)'; ctx.beginPath();       // round 17 bright palm core inside the relic light, same centre — a lit cup under the orb, not a bigger hand
+    ctx.ellipse(oHaX+3*u,oHaY+3.2*u,5.4*u,2.3*u,-0.18,0,7); ctx.fill();
     /* round 12 finger separation at 768: orb light spills through
        the gaps between fingers (warm wedges drawn first), each
        finger is a skin core inside a dark under-stroke so its two
@@ -4530,8 +4577,11 @@ function drawGhost(x,y,h,opts){
         ctx.quadraticCurveTo(fx-2.6*u,oHaY-4*u,fx+1.2*u,ty); ctx.stroke(); }
       ctx.fillStyle='rgba(240,200,154,0.98)'; ctx.beginPath();     // fingertip pad pressed to the orb glass, own oval per finger
       ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,0,7); ctx.fill();
-      ctx.strokeStyle='rgba(255,224,168,0.85)'; ctx.lineWidth=1.2*u; ctx.beginPath(); // orb rim on the pad's upper edge
-      ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,Math.PI*1.05,Math.PI*1.8); ctx.stroke(); }
+      ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.6*u; ctx.beginPath(); // round 17 warm rim round the pad one notch up (alpha+width): pads read at 768, size/spacing/wedge unmoved
+      ctx.ellipse(fx+1.2*u,ty,4.0*u,4.9*u,0.25,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
+      ctx.strokeStyle='rgba(255,214,160,0.50)'; ctx.lineWidth=1.0*u; ctx.beginPath(); // round 17 thin warm rim down the finger's east edge, inside the dark edge so the 2.0u light wedge keeps its width
+      ctx.moveTo(fx+1.9*u,oHaY+4*u);
+      ctx.quadraticCurveTo(fx+0.2*u,oHaY-4*u,fx+2.6*u,ty+2.5*u); ctx.stroke(); }
     /* round 15: thumb pad one notch west+down (16.0,-11.5 ->
        13.6,-6.8) so it drops below the finger row and braces the
        orb's near underside instead of merging with the east
@@ -4546,8 +4596,8 @@ function drawGhost(x,y,h,opts){
     ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,0,7); ctx.fill();
     ctx.strokeStyle='rgba(88,52,34,0.90)'; ctx.lineWidth=1.1*u; ctx.beginPath(); // dark edge round the thumb pad: the crescent that separates it from the east finger pad at 768
     ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,0,7); ctx.stroke();
-    ctx.strokeStyle='rgba(255,224,168,0.85)'; ctx.lineWidth=1.2*u; ctx.beginPath();
-    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,Math.PI*1.05,Math.PI*1.8); ctx.stroke();
+    ctx.strokeStyle='rgba(255,228,176,0.96)'; ctx.lineWidth=1.6*u; ctx.beginPath(); // round 17 thumb pad warm rim up with the finger pads, pad still below/separate from the finger row
+    ctx.ellipse(oHaX+13.6*u,oHaY-6.8*u,4.0*u,5.0*u,-0.45,Math.PI*0.95,Math.PI*1.9); ctx.stroke();
   } else if(opts.carry){
     const rHaX=-30*u, rHaY=-132*u+Math.sin(t*2.1)*2.6*u;
     ctx.strokeStyle=coatMid; ctx.lineWidth=16*u;
@@ -8079,7 +8129,7 @@ function drawLedgerPanel(x,y,w,h,withFork){
      110 -> 114px (less condense) at the SAME font sizes; the 7px
      is reclaimed from the header gap + TOTAL gap below, so every
      block under the rows stands exactly where it stood */
-  const rowH=rows.length>6?17:18, labBase=rows.length>6?13.5:13;
+  const rowH=rows.length>6?17:18, labBase=rows.length>6?14.5:14; // round 17 label font one notch up in the same box; staged labels shortened (confluence toll / repaid Wooden Horse / repaid Captain's Log / walker tolls, 4 sites / Ledger Shrine lamp / tablets rebate) so the fitted size actually rises instead of condensing — pitch 17, leader, weight/letter-spacing and every figure unmoved
   let yy=y+66; // first baseline: 18px under the audit line
   if(!rows.length){ text('no decisions yet — the sea is patient',x+20,yy,14,'#8aa4ac','left','500','system-ui,sans-serif'); yy+=26; }
   for(const e of rows){
@@ -8813,8 +8863,8 @@ function drawChartScreen(){
     if(l2){ ctx.fillText(l1,x+9,y+16.5); ctx.fillText(l2,x+9,y+30.5); }
     else ctx.fillText(l1,x+9,y+24);
     if(owned) text('✓',x+cw-12,y+17,15,'#9fe8df','center','800','system-ui,sans-serif');
-    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+10.2,y+58,9,2.8,0,0,7); ctx.fill();
-    drawCodexIcon(e,x+10.2,y+48,0.40,owned); // round 12: medallion 0.36->0.40, centre nudged west so the disc (x+1.0..19.4, y+38.8..57.2) still clears the price band (x+19.5) and name band (ends y+34)
+    ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(x+9.7,y+58,9,2.8,0,0,7); ctx.fill();
+    drawCodexIcon(e,x+9.7,y+48,0.40,owned); // round 17: medallion centre 0.5px west (disc x+0.5..18.9, y+38.8..57.2) so the minus tip stops riding its rim; still clear of price band (x+19.5) and name band (ends y+34), glyph 4.8/1.10 unmoved
     /* poster price + oil chip, two dark zones that never touch.
        Cell is 110px: price band x+18..74.5 (27px tall, near-black
        with a lit top edge + strong gold rim); oil chip shrinks
@@ -8836,19 +8886,22 @@ function drawChartScreen(){
     const priceStr='−'+e.dawn;
     /* round 16: digits read condensed, so weight one notch up
        (800->900), glyph 33->34px, condense cap 0.74->0.78 and the
-       digit column 34->34.8px wide (right edge still x+52.5, m
-       still starts x+53.5, minus tip over the dark disc rim only);
-       oil chip narrows one notch below to give the band air */
+       digit column 34->34.8px wide; oil chip narrows one notch
+       below to give the band air. Round 17: digit column 1px
+       east (right edge x+52.5 -> x+53.5, m column x+53.5 ->
+       x+54.5, still one straight column) with the medallion
+       0.5px west above — minus tip clears the disc rim by ~1.5px
+       more; weight900/34px/cap0.78/oil chip 30.5/name16px held */
     ctx.font='900 34px "Arial Narrow",system-ui,sans-serif';
     const priceW=ctx.measureText(priceStr).width;
     const priceScale=Math.min(0.78,34.8/priceW);
-    ctx.save(); ctx.translate(x+52.5-priceW*priceScale,y+59.5); ctx.scale(priceScale,1);
+    ctx.save(); ctx.translate(x+53.5-priceW*priceScale,y+59.5); ctx.scale(priceScale,1);
     ctx.textAlign='left'; ctx.fillStyle='#fff3c4';
     ctx.fillText(priceStr,0,0);
     ctx.restore();
     ctx.font='700 20px Georgia,serif';
     const mSize=Math.min(20,20*18.5/ctx.measureText('m').width);
-    text('m',x+53.5,y+59.5,mSize,'#fff3c4','left','700','Georgia,serif'); // m whole inside band to x+74.5, never covered
+    text('m',x+54.5,y+59.5,mSize,'#fff3c4','left','700','Georgia,serif'); // m whole inside band to x+74.5, never covered
     ctx.fillStyle='rgba(2,8,14,0.94)'; rr(x+76.5,y+35,30.5,27,6); ctx.fill(); // round 16: oil chip one notch narrower (32.5->30.5, left edge east) so the price band breathes; droplet+number re-centred inside, nothing cut
     ctx.strokeStyle='rgba(255,184,77,0.9)'; ctx.lineWidth=1.6; rr(x+76.5,y+35,30.5,27,6); ctx.stroke();
     ctx.fillStyle='#ffb84d'; ctx.beginPath(); // oil droplet left of its number, whole inside the narrower chip
@@ -9443,12 +9496,12 @@ function stageLedger(){
     ['village echo, harbour oil',0,10],
     ['dawn took night 2',-360,0],
     ['2 reef-garden harvests',-7,19],
-    ['Tollwater confluence toll',14,0],
-    ['repaid The Child\u2019s Wooden Horse',30,4],
-    ['walker tolls, 4 rest sites',60,0],
-    ['road lamp, Ledger Shrine',0,4],
-    ['repaid The Captain\u2019s Log',30,4],
-    ['price tablets rebate',-3,0]];
+    ['confluence toll',14,0],
+    ['repaid Wooden Horse',30,4],
+    ['walker tolls, 4 sites',60,0],
+    ['Ledger Shrine lamp',0,4],
+    ['repaid Captain\u2019s Log',30,4],
+    ['tablets rebate',-3,0]];
   return rows.map(([label,dawn,oil])=>({label,dawn,oil}));
 }
 function stageShot(n){
