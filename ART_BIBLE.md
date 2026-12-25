@@ -546,3 +546,74 @@ centre shelf + gaunt Warden now layered; grade A81<A89,
 paid4/6, 2D vs 3D — still NOT_WINNING on grade/art depth,
 completion + banked + focal hierarchy are the gains.
 NOT submitted.
+
+## Round 9 25/12 (this commit)
+TEXT + HANDS restructure, numbers frozen (paid4/6 night3,
+codex18/54, banked +430 with shot2 +352, sighted148/163,
+quests97/248, posts21/46, sites9/24, soundings20/62,
+confluences1/6, ledger -620/+6, grade A81, fork -15/-23/-42;
+cross-shot drift 0). Anchor quoted in tool result before first
+write; all file writes via write/edit tool (no exec heredoc);
+seal mechanism untouched. Shot4 codex: name band returns 3px
+of height (16px font unchanged) so the price band grows
+24 -> 27px tall and the price glyph 29 -> 33px near-white gold
+on near-black with lit top edge + strong gold rim; digits
+auto-fit by measureText into x+21.5..52 and the serif m into
+x+53..71.5, so no cell can overflow or lose the m under the
+oil chip on any substituted font (a fixed 0.58 scale did eat
+the m into an n at -39m — measured, fixed); every price ends
+at the same column, m aligned down the grid; oil droplet +
+21px number in a 27px chip; medallion 0.44 -> 0.40 pays the
+band width; chart pill unmoved. Shot3 hero: two hands, two
+diagonals — near arm raised from the right shoulder, palm up
+under the True Name at shoulder height toward the altar
+(cuff + brass rim clear of the palm, fingers curled short
+round the orb, palm modelled with heel shade), far arm
+hanging low west with the lantern at knee height, light pool
+following the lamp; face/chest clear, hands ~140px apart.
+Lancet floor patch feathered: panes + mullion/transom shadows
+filled through same-colour shadowBlur, long edges fall off
+across ~16px of stone, shadows kept soft. Ledger rows: pitch
+16 -> 17px, label box 110 -> 114px at the same font sizes,
+dotted leaders label -> dawn figure, 7px reclaimed from
+header/TOTAL gaps so BANKED band and all below stand unmoved;
+widest -751m still clears its label. Shot1 vendor gets a face
+at stall scale: cap shadow, brows, eyes with soft catchlights,
+nose shadow, cheek planes, beard round the jaw (grey-brown or
+dark by seed), moustache + mouth line, ear, brass earring +
+neckerchief or open collar — a person selling, no clown mask.
+East centre shelf (x800..1010) gets the west shore's layering:
+30 soak/sheen masses, 26 dawn-warm ribs with shadow lips,
+12 algae hollows, east inlet thread + east channel kept open.
+Measured MAD lesson: a strong dawn band there LIFTS the shelf
+toward shot2's bright sails and MAD 1v2 falls (42.099 -> 41.88
+at band 0.41); the sheen stays a faint texture (0.18) and the
+soak carries the value, extent capped out of the far-east
+dark — MAD 1v2 42.034 held. Shot2 Warden: cloak tail is two
+curved prongs streaming astern past the aft sail's edge
+(upper tip -174, lower -158, lit slate cloth plane inside,
+moon rims on both top edges, fold lines flying out), readable
+at 768 against the dark sea; hand bigger with knuckle rim +
+finger separations, twin moonlit bail strands fist -> lamp
+cap, lamp ring rim; hood/face layers kept, sails still the
+brightest grayscale masses, hull/OIL uncovered. MAD
+42.0-61.8 all pairs >40 (1v2 42.034, 1v3 48.946, 1v4 46.700,
+2v3 43.932, 2v4 54.324, 3v4 61.830), sim 257/257, playtest
+57/57, main.ts from / exit 0, shots 223.6-240.9KiB (<=245),
+full + 768 + thumb25 + grayscale + codex-price/hero-hands/
+vendor/Warden-tail/ledger/patch/east-shelf crops checked,
+overlap/crop/number drift 0.
+Remaining faults (parent eye): shot4 price digits narrow by
+fit (tall + bright, thumb25 glyphs visible, exact digits
+still work at 768); shot3 orb's east edge grazes the brazier
+flame glow, forearm sleeve merges with coat at the elbow;
+shot1 vendor face small at full size (reads in crop, subtle
+in frame), east shelf still denser west than east; shot2 tail
+fill wedge faint, bail strands merge with sleeve rim at 768,
+storm dark overall. Verdict vs kiencx WOOLGATHER v4
+(Counting231/A89/144 landmarks): banked 430>231, sighted
+148/163, named 163>144, tasks 248>216, routes 1296>804,
+codex 18 pictured owned, price/hands/face/tail now readable
+at their scales; grade A81<A89, paid4/6, 2D vs 3D — still
+NOT_WINNING on grade/art depth, completion + banked + focal
+hierarchy are the gains. NOT submitted.
