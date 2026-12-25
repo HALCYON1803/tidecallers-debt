@@ -1913,13 +1913,41 @@ function drawSky(){
   // torn cloud shreds across it, dimmer than the dawn-reef moon so
   // the brig's sails stay the brightest masses in the storm
   const mx=storm?390:VW*0.72, my=storm?124:52, mr=storm?16:25;
-  let mg=ctx.createRadialGradient(mx,my,4,mx,my,storm?54:86);
-  mg.addColorStop(0,'rgba(226,238,240,'+(storm?0.34:0.55)+')'); mg.addColorStop(1,'rgba(240,246,230,0)');
-  ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(mx,my,storm?54:86,0,7); ctx.fill();
-  ctx.fillStyle=storm?'#dbe6e4':'#eef2df'; ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.fill();
-  ctx.fillStyle='rgba(168,182,186,0.75)';
-  for(const [dx,dy,r] of [[-8,-4,5],[7,8,4],[10,-9,3],[-2,12,3]]){
-    ctx.beginPath(); ctx.arc(mx+dx*mr/25,my+dy*mr/25,r*mr/25,0,7); ctx.fill(); }
+  /* round 25: painterly moon, same place/size — thin halo melting
+     into the dawn sky (86 -> 64, alpha down), a soft western
+     terminator gradient across the disc (dim sage west limb ->
+     bright east), and craters as faint radial shading with a
+     whisper of lit east rim, never hard cartoon spots. Storm
+     moon keeps its dimmer values so the sails stay brightest. */
+  let mg=ctx.createRadialGradient(mx,my,4,mx,my,storm?46:64);
+  mg.addColorStop(0,'rgba(232,240,236,'+(storm?0.30:0.42)+')');
+  mg.addColorStop(0.5,'rgba(238,242,226,'+(storm?0.13:0.18)+')');
+  mg.addColorStop(1,'rgba(240,246,230,0)');
+  ctx.fillStyle=mg; ctx.beginPath(); ctx.arc(mx,my,storm?46:64,0,7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(mx,my,mr,0,7); ctx.clip();
+  const discG=ctx.createLinearGradient(mx-mr,my,mx+mr,my);
+  if(storm){ discG.addColorStop(0,'#a9bcbf'); discG.addColorStop(0.42,'#d3dfdd');
+    discG.addColorStop(1,'#edf3f1'); }
+  else { discG.addColorStop(0,'#b3bfb0'); discG.addColorStop(0.42,'#e9ecd2');
+    discG.addColorStop(0.78,'#f8f3da'); discG.addColorStop(1,'#fffbe9'); }
+  ctx.fillStyle=discG; ctx.fillRect(mx-mr,my-mr,mr*2,mr*2);
+  const termG=ctx.createLinearGradient(mx-mr,0,mx+mr*0.55,0); // soft terminator: west third in shade, melting east
+  termG.addColorStop(0,'rgba(82,100,106,'+(storm?0.34:0.38)+')');
+  termG.addColorStop(0.55,'rgba(96,112,112,'+(storm?0.14:0.16)+')');
+  termG.addColorStop(1,'rgba(110,124,120,0)');
+  ctx.fillStyle=termG; ctx.fillRect(mx-mr,my-mr,mr*2,mr*2);
+  for(const [dx,dy,r] of [[-8,-4,5],[7,8,4],[10,-9,3],[-2,12,3],[-12,7,3.4],[3,-13,2.6],[13,3,2.2]]){
+    const cx4=mx+dx*mr/25, cy4=my+dy*mr/25, cr=r*2.1*mr/25;
+    const cg4=ctx.createRadialGradient(cx4,cy4,0,cx4,cy4,cr); // crater shading fades out, no hard spot edge
+    cg4.addColorStop(0,'rgba(146,160,154,'+(storm?0.22:0.30)+')');
+    cg4.addColorStop(0.6,'rgba(156,168,160,'+(storm?0.10:0.13)+')');
+    cg4.addColorStop(1,'rgba(164,176,168,0)');
+    ctx.fillStyle=cg4; ctx.beginPath(); ctx.arc(cx4,cy4,cr,0,7); ctx.fill();
+    ctx.strokeStyle='rgba(255,252,238,'+(storm?0.10:0.16)+')'; ctx.lineWidth=1; // lit east rim of the crater bowl
+    ctx.beginPath(); ctx.arc(cx4,cy4,r*1.15*mr/25,-1.1,1.1); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,252,235,'+(storm?0.22:0.38)+')'; ctx.lineWidth=1.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(mx,my,mr-0.7,-1.35,1.35); ctx.stroke(); // bright east limb only; west limb melts into sky
   if(storm){ // torn shreds raking across the disc, lit under-edge
     ctx.fillStyle='rgba(9,20,34,0.86)';
     for(const [cx3,cy3,rx3,ry3] of [[mx-14,my+13,25,6],[mx+15,my+16,21,5],[mx+4,my-15,20,4.5],[mx-24,my-2,15,4]]){
@@ -3937,7 +3965,7 @@ function drawBoat(x,y,w,dir,opts){
       ctx.quadraticCurveTo(-141.6+i*3.6,-112,-140.4+i*3.6,-108.8); ctx.stroke(); }
     ctx.fillStyle='#0a0812';
     ctx.beginPath(); ctx.arc(-97,-150,11.5,0,7); ctx.fill();   // head in shadow
-    ctx.fillStyle='rgba(222,212,238,0.5)'; ctx.beginPath();    // under-plane only; the soft crescent over the hood is the face
+    ctx.fillStyle='rgba(150,158,184,0.22)'; ctx.beginPath();   // round 25: under-plane sunk with the face, no pale mask left
     ctx.ellipse(-103.5,-149,5.6,9.6,0.18,0,7); ctx.fill();
     ctx.fillStyle='rgba(16,10,26,0.95)'; ctx.beginPath();      // hollow eye socket in the crescent
     ctx.ellipse(-105,-153,2.3,3.1,0.2,0,7); ctx.fill();
@@ -3963,21 +3991,36 @@ function drawBoat(x,y,w,dir,opts){
     ctx.moveTo(-112,-148); ctx.quadraticCurveTo(-97,-154,-82,-149);
     ctx.quadraticCurveTo(-90,-143,-97,-143);
     ctx.quadraticCurveTo(-105,-143,-112,-148); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(206,190,248,0.9)'; ctx.lineWidth=3.2; // ghost-violet hood rim, reads at 768
+    /* round 25: east hood rim (local -x, screen east toward the
+       lantern) thinned to a cold hairline; the west rim against
+       the sail keeps its violet weight so the hood still
+       separates from the canvas. Figure size/place untouched. */
+    ctx.strokeStyle='rgba(214,232,250,0.92)'; ctx.lineWidth=1.7; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(-111,-136);
     ctx.quadraticCurveTo(-114,-156,-107,-166);
-    ctx.quadraticCurveTo(-99,-173,-92,-171); ctx.stroke(); // violet rim follows the tall crown
+    ctx.quadraticCurveTo(-99,-173,-92,-171); ctx.stroke(); // thin cold rim: east side + crown
+    ctx.strokeStyle='rgba(206,190,248,0.9)'; ctx.lineWidth=3.2;
     ctx.beginPath(); ctx.moveTo(-92,-171);
-    ctx.quadraticCurveTo(-82,-167,-85,-141); ctx.stroke();
-    /* face crescent OVER the hood shadow, lantern side (local -x,
-       toward the ghost lamp): a soft gradient plane with an
-       irregular inner edge melting into hood dark — never a hard
-       pale ellipse mask. Eye socket sits offset toward the lamp,
-       brow shadow above it, cheek plane a step dimmer. */
+    ctx.quadraticCurveTo(-82,-167,-85,-141); ctx.stroke(); // west rim held
+    /* round 25: the face sinks INTO the hood — a deep interior
+       shadow fills the hood opening first, then a dim slate
+       crescent (a full value range below the old pale oval)
+       melts into it, and the only bright thing left is one cold
+       eye slit. No white mask; sails stay brightest grayscale. */
+    for(const [shA,shS] of [[0.34,1.14],[0.62,1.0]]){      // hood interior shadow, feathered in two passes, deepest at the opening
+      ctx.save(); ctx.translate(-104,-148.5); ctx.scale(shS,shS); ctx.translate(104,148.5);
+      ctx.fillStyle='rgba(5,8,18,'+shA+')'; ctx.beginPath();
+      ctx.moveTo(-110,-161);
+      ctx.quadraticCurveTo(-112.5,-148,-109,-137.5);
+      ctx.quadraticCurveTo(-103,-134,-98.5,-138);
+      ctx.quadraticCurveTo(-96.5,-148,-98.5,-157);
+      ctx.quadraticCurveTo(-101,-162.5,-105.5,-163);
+      ctx.quadraticCurveTo(-108.5,-163,-110,-161);
+      ctx.closePath(); ctx.fill(); ctx.restore(); }
     const faceG=ctx.createLinearGradient(-110,-148,-96,-148);
-    faceG.addColorStop(0,'rgba(238,231,250,0.96)');
-    faceG.addColorStop(0.55,'rgba(205,196,228,0.78)');
-    faceG.addColorStop(1,'rgba(150,142,186,0)');
+    faceG.addColorStop(0,'rgba(126,136,162,0.66)');
+    faceG.addColorStop(0.55,'rgba(78,86,112,0.52)');
+    faceG.addColorStop(1,'rgba(44,50,72,0)');
     ctx.fillStyle=faceG; ctx.beginPath();
     ctx.moveTo(-108.5,-157);
     ctx.quadraticCurveTo(-111,-148,-108,-139.5);        // outer edge follows the skull
@@ -3986,16 +4029,21 @@ function drawBoat(x,y,w,dir,opts){
     ctx.quadraticCurveTo(-101.5,-156,-104,-158.5);
     ctx.quadraticCurveTo(-106.5,-159.5,-108.5,-157);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(24,16,40,0.55)'; ctx.beginPath(); // brow shadow shelf over the socket
-    ctx.ellipse(-105.5,-154.5,3.6,1.9,0.22,0,7); ctx.fill();
-    ctx.fillStyle='rgba(8,4,16,0.96)'; ctx.beginPath();   // hollow eye socket, offset toward the lamp
-    ctx.ellipse(-106.3,-152.2,2.2,2.9,0.18,0,7); ctx.fill();
-    ctx.fillStyle='rgba(190,214,246,0.85)'; ctx.beginPath(); // dead glint low in the socket, lamp side
-    ctx.arc(-107.2,-150.8,0.85,0,7); ctx.fill();
-    ctx.strokeStyle='rgba(30,20,48,0.6)'; ctx.lineWidth=1.5; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(-108,-142.5);              // mouth: soft broken line, not a slit stamp
+    ctx.fillStyle='rgba(10,8,20,0.72)'; ctx.beginPath();  // brow shadow shelf, deeper over the slit
+    ctx.ellipse(-105.5,-154.8,3.8,2.0,0.22,0,7); ctx.fill();
+    ctx.fillStyle='rgba(8,6,16,0.55)'; ctx.beginPath();   // socket hollow behind the slit, no black stamp
+    ctx.ellipse(-106.2,-152.3,2.5,2.6,0.18,0,7); ctx.fill();
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(150,200,240,0.28)'; ctx.lineWidth=3.6; // cold halo of the eye slit
+    ctx.beginPath(); ctx.moveTo(-108.6,-152.9);
+    ctx.quadraticCurveTo(-106,-152.1,-103.6,-152.5); ctx.stroke();
+    ctx.strokeStyle='rgba(205,238,255,0.97)'; ctx.lineWidth=1.6; // ONE cold bright eye slit, lamp side
+    ctx.beginPath(); ctx.moveTo(-108.6,-152.9);
+    ctx.quadraticCurveTo(-106,-152.1,-103.6,-152.5); ctx.stroke();
+    ctx.strokeStyle='rgba(16,14,28,0.5)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(-108,-142.5);              // mouth: barely-there broken line in the shadow
     ctx.quadraticCurveTo(-104.5,-141.6,-101.5,-142.4); ctx.stroke();
-    ctx.fillStyle='rgba(160,150,198,0.35)'; ctx.beginPath(); // cheek plane, dimmer than the crescent crest
+    ctx.fillStyle='rgba(110,120,150,0.16)'; ctx.beginPath(); // cheek plane, sunk with the rest of the face
     ctx.ellipse(-102.5,-146,2.6,4.6,0.15,0,7); ctx.fill();
     ctx.strokeStyle='rgba(235,245,255,0.95)'; ctx.lineWidth=3.2; // moon rim down the hood flap into the waist pinch
     ctx.beginPath(); ctx.moveTo(-84,-134); ctx.quadraticCurveTo(-79,-118,-82,-104); ctx.stroke();
@@ -4276,6 +4324,76 @@ function drawGhost(x,y,h,opts){
   ctx.fillStyle='rgba(10,28,42,0.55)'; ctx.beginPath();   // skirt split, mist between the tails
   ctx.moveTo(-7*u,-104*u); ctx.lineTo(9*u,-104*u); ctx.lineTo(20*u,-18*u);
   ctx.quadraticCurveTo(2*u,-6*u,-16*u,-16*u); ctx.closePath(); ctx.fill();
+  if(opts.captain){ /* round 25: the hall captain's coat front was a
+       flat blue slab either side of the button row. Two long
+       vertical fold planes now model it — lantern-lit plane west
+       of the buttons, deep shade plane east, each with its own
+       crease edge — plus the shadow the belt casts on the skirt
+       below it and a dark wet hem band with a pale catch-light
+       down its west edge. Clipped to the coat silhouette and
+       drawn before waistcoat/belt/lapels/arms, so buttons, orb
+       hand, lantern and face are untouched; size/pose held. */
+    ctx.save(); ctx.beginPath();                          // coat silhouette clip (same outline as the body)
+    ctx.moveTo(-27*u,-194*u);
+    ctx.quadraticCurveTo(-46*u,-182*u,-43*u,-140*u);
+    ctx.quadraticCurveTo(-43*u,-112*u,-38*u,-96*u);
+    ctx.quadraticCurveTo(-44*u,-76*u,-45*u,-64*u);
+    for(let i=0;i<=6;i++){ const hx=(-45+i*15)*u;          // hem edge: same scallop formula as the body, band never spills onto legs
+      const hy=(-58+((i%2)?8:-3)+Math.sin(t*2.7+i*1.6)*3)*u;
+      ctx.quadraticCurveTo(hx-7*u,-44*u,hx,hy); }
+    ctx.quadraticCurveTo(44*u,-80*u,38*u,-98*u);
+    ctx.quadraticCurveTo(42*u,-140*u,40*u,-168*u);
+    ctx.quadraticCurveTo(36*u,-188*u,25*u,-192*u);
+    ctx.quadraticCurveTo(0,-202*u,-27*u,-194*u); ctx.closePath(); ctx.clip();
+    const westFold=ctx.createLinearGradient(-42*u,0,-13*u,0); // lit fold plane, lantern side
+    westFold.addColorStop(0,'rgba(150,186,224,0.06)');
+    westFold.addColorStop(0.55,'rgba(158,194,232,0.40)');
+    westFold.addColorStop(1,'rgba(120,160,205,0.12)');
+    ctx.fillStyle=westFold; ctx.beginPath();
+    ctx.moveTo(-40*u,-168*u); ctx.quadraticCurveTo(-30*u,-150*u,-27*u,-118*u);
+    ctx.quadraticCurveTo(-25*u,-88*u,-28*u,-52*u); ctx.lineTo(-14*u,-50*u);
+    ctx.quadraticCurveTo(-13*u,-96*u,-14*u,-140*u);
+    ctx.quadraticCurveTo(-15*u,-162*u,-22*u,-172*u);
+    ctx.quadraticCurveTo(-33*u,-176*u,-40*u,-168*u); ctx.closePath(); ctx.fill();
+    const eastFold=ctx.createLinearGradient(13*u,0,42*u,0);   // shade fold plane, altar side falls dark
+    eastFold.addColorStop(0,'rgba(3,9,22,0.14)');
+    eastFold.addColorStop(0.5,'rgba(3,9,22,0.52)');
+    eastFold.addColorStop(1,'rgba(3,9,22,0.24)');
+    ctx.fillStyle=eastFold; ctx.beginPath();
+    ctx.moveTo(40*u,-168*u); ctx.quadraticCurveTo(30*u,-150*u,27*u,-118*u);
+    ctx.quadraticCurveTo(25*u,-88*u,28*u,-52*u); ctx.lineTo(14*u,-50*u);
+    ctx.quadraticCurveTo(13*u,-96*u,14*u,-140*u);
+    ctx.quadraticCurveTo(15*u,-162*u,22*u,-172*u);
+    ctx.quadraticCurveTo(33*u,-176*u,40*u,-168*u); ctx.closePath(); ctx.fill();
+    ctx.lineCap='round';
+    ctx.strokeStyle='rgba(4,12,26,0.66)'; ctx.lineWidth=2.6*u; // crease valleys flanking the button row
+    ctx.beginPath(); ctx.moveTo(-14.5*u,-166*u);
+    ctx.quadraticCurveTo(-13.5*u,-112*u,-15*u,-56*u); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14.5*u,-166*u);
+    ctx.quadraticCurveTo(13.5*u,-112*u,15*u,-56*u); ctx.stroke();
+    ctx.strokeStyle='rgba(196,224,248,0.42)'; ctx.lineWidth=1.7*u; // lit ridge just west of the west crease
+    ctx.beginPath(); ctx.moveTo(-19*u,-164*u);
+    ctx.quadraticCurveTo(-18*u,-112*u,-20*u,-58*u); ctx.stroke();
+    ctx.strokeStyle='rgba(140,175,215,0.20)'; ctx.lineWidth=1.5*u; // faint ridge on the shade plane, never a stripe
+    ctx.beginPath(); ctx.moveTo(20*u,-162*u);
+    ctx.quadraticCurveTo(19*u,-112*u,21*u,-60*u); ctx.stroke();
+    const beltSh=ctx.createLinearGradient(0,-95*u,0,-78*u);   // shadow under the belt, cast on the skirt
+    beltSh.addColorStop(0,'rgba(2,7,18,0.52)');
+    beltSh.addColorStop(1,'rgba(2,7,18,0)');
+    ctx.fillStyle=beltSh; ctx.fillRect(-46*u,-95*u,92*u,17*u);
+    const hemG=ctx.createLinearGradient(0,-76*u,0,-48*u);     // wet hem band: soaked dark, heavier at the edge
+    hemG.addColorStop(0,'rgba(5,13,28,0)');
+    hemG.addColorStop(0.55,'rgba(5,13,28,0.34)');
+    hemG.addColorStop(1,'rgba(4,10,24,0.62)');
+    ctx.fillStyle=hemG; ctx.fillRect(-46*u,-76*u,92*u,30*u);
+    ctx.strokeStyle='rgba(205,232,250,0.55)'; ctx.lineWidth=2.4*u; // catch-light down the wet west hem edge
+    ctx.beginPath(); ctx.moveTo(-43.5*u,-84*u);
+    ctx.quadraticCurveTo(-45*u,-70*u,-43*u,-57*u); ctx.stroke();
+    ctx.strokeStyle='rgba(170,205,235,0.28)'; ctx.lineWidth=1.6*u; // thinner second glint inside it
+    ctx.beginPath(); ctx.moveTo(-39*u,-80*u);
+    ctx.quadraticCurveTo(-40*u,-68*u,-38.5*u,-58*u); ctx.stroke();
+    ctx.restore();
+  }
   /* waistcoat panel, brass buttons, belt with buckle and the ship's keys:
      saturated amber-brown brocade, the warm vertical the eye follows
      from lantern up to the face */
@@ -9229,17 +9347,47 @@ function drawChartScreen(){
     '#cdb2ff','rgba(177,140,255,0.7)',bounds,11.5));
   drawGhost(X(st.x),Y(st.y)+13,40,{dir:st.dir,lantern:st.lantern,carry:st.carrying>=0}); // chart icon, not a portrait
   placed.push(chartLabel('YOU',X(st.x)-58,Y(st.y)-6,'#ffffff','rgba(255,255,255,0.6)',bounds,11.5,true)); // round 24: 6px west off the route + dark halo plate; gate 2s / DAWN SPIRE pills and every number stand
-  ctx.save(); ctx.translate(mx+ms-52,my+ms-52);   // compass rose
-  ctx.strokeStyle='rgba(255,226,160,0.9)'; ctx.lineWidth=1.6;
-  ctx.beginPath(); ctx.arc(0,0,31,0,7); ctx.stroke();
-  for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?17:30;
-    ctx.fillStyle=i%2?'rgba(255,226,160,0.5)':'#ffe2a0';
+  /* round 25: compass rose ~+35% (ring r31 -> 42, cardinal points
+     30 -> 40, intercardinal 17 -> 23, N 15 -> 20px) with tick
+     marks round the ring — long gold cardinal ticks, short
+     intercardinal ticks — on a faint dark disc so it reads over
+     isle and sea alike. Centre eased 6px west / 2px north inside
+     the empty south-east chart: ring x474..558 y538..622, clear
+     of the banked poster, every route, label, SOUL ROCK, YOU and
+     the codex; no number moves. */
+  ctx.save(); ctx.translate(mx+ms-58,my+ms-54);   // compass rose
+  ctx.fillStyle='rgba(9,38,50,0.42)';
+  ctx.beginPath(); ctx.arc(0,0,43,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(255,226,160,0.95)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(0,0,42,0,7); ctx.stroke();
+  ctx.strokeStyle='rgba(255,226,160,0.4)'; ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.arc(0,0,35.5,0,7); ctx.stroke();
+  for(let i=0;i<16;i++){ const a=i*Math.PI/8, card=i%4===0, inter=i%2===0;
+    const r0=card?33.5:inter?36.5:38.5;
+    ctx.strokeStyle=card?'#ffe2a0':'rgba(255,226,160,'+(inter?0.75:0.45)+')';
+    ctx.lineWidth=card?2.6:inter?1.7:1.1; ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);
+    ctx.lineTo(Math.cos(a)*41,Math.sin(a)*41); ctx.stroke(); }
+  for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?23:40;
+    ctx.fillStyle=i%2?'rgba(255,226,160,0.55)':'#ffe2a0';
     ctx.beginPath(); ctx.moveTo(0,0);
-    ctx.lineTo(Math.cos(a-0.10)*r*0.42,Math.sin(a-0.10)*r*0.42);
+    ctx.lineTo(Math.cos(a-0.15)*r*0.42,Math.sin(a-0.15)*r*0.42);
     ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
-    ctx.lineTo(Math.cos(a+0.10)*r*0.42,Math.sin(a+0.10)*r*0.42);
+    ctx.lineTo(Math.cos(a+0.15)*r*0.42,Math.sin(a+0.15)*r*0.42);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(120,84,30,0.55)'; ctx.beginPath(); // shaded half of each point: printed rose, not flat star
+    ctx.moveTo(0,0);
+    ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+    ctx.lineTo(Math.cos(a+0.15)*r*0.42,Math.sin(a+0.15)*r*0.42);
     ctx.closePath(); ctx.fill(); }
-  text('N',0,-38,15,'#ffe2a0','center','800','system-ui,sans-serif'); ctx.restore();
+  ctx.fillStyle='#ffe2a0'; ctx.beginPath(); ctx.arc(0,0,3.4,0,7); ctx.fill();
+  ctx.strokeStyle='rgba(9,38,50,0.85)'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.arc(0,0,3.4,0,7); ctx.stroke();
+  ctx.font='800 20px system-ui,sans-serif'; ctx.textAlign='center';
+  ctx.lineWidth=4; ctx.strokeStyle='rgba(9,38,50,0.88)'; ctx.lineJoin='round';
+  ctx.strokeText('N',0,-50);                              // dark halo: N reads over isle green
+  text('N',0,-50,20,'#ffe9b8','center','800','system-ui,sans-serif'); ctx.restore();
   if(permChart.paidCount>0){ // banked poster on the chart itself, bottom band clear of compass + spire label
     const label='+'+permChart.bankedDawnMin+' BANKED '+bankedFormula(permChart)+
       ' · SITES '+(st.regionDone?st.regionDone.size:0)+'/24';

@@ -1673,3 +1673,78 @@ clusters + route-clear YOU plate; grade A81<A89, paid4/6, 2D
 painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy are
 the gains. NOT submitted.
+
+## Round 25 25/12 (this commit)
+ART POLISH on candidate 6ebf3f6, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot1 moon:
+the flat spotted disc is now painterly at the same place/size
+(x921.6 y52 r25, clear of LOW TIDE panel and banner) — soft
+western terminator gradient (dim sage west limb #b3bfb0 ->
+bright east #fffbe9, shade overlay 0.38 melting to 0 by
+mx+0.55mr), 7 craters as faint radial shading (centre alpha
+0.30 fading out, lit east rim whisper 0.16, no hard cartoon
+spots), thin halo melting into the dawn sky (radius 86 -> 64,
+alpha 0.55 -> 0.42 with a mid stop), bright east limb stroke
+only; storm moon keeps dimmer values under its cloud shreds;
+shot1 alone MAD 1v2 42.745 -> 42.649. Shot2 Warden face: the
+white oval mask is gone — feathered deep hood-interior shadow
+(two passes 0.34/0.62) fills the opening, the face crescent
+sinks a full value range (238,231,250@0.96 -> 126,136,162@0.66
+melting to 44,50,72@0), brow shelf deeper, socket hollow
+behind ONE cold bright eye slit (205,238,255, halo 0.28),
+mouth barely-there, cheek sunk; east hood rim thinned to a
+cold hairline (3.2 violet -> 1.7 pale), west rim against the
+sail held; Warden size/place, lantern hand, captain, hull/OIL,
+banked +352 and storm MG held, sails brightest grayscale
+(sail gray max 211 vs face region 165); shot2 MAD 1v2
+42.649 -> 42.629, no east-soak compensation spent (soaks52
+deep0.70 held). Shot3 captain coat front: two long vertical
+fold planes flank the button row (lantern-lit west plane peak
+alpha 0.40, deep shade east plane 0.52, crease valleys 0.66
+either side of the buttons, lit ridge west), belt shadow cast
+on the skirt below the belt (0.52 -> 0 over 17u), dark wet
+hem band (0 -> 0.62 at the edge) with a pale catch-light down
+the west hem edge plus a thinner inner glint; clipped to the
+coat silhouette with the body's own hem-scallop formula and
+drawn before waistcoat/belt/lapels/arms, so size, pose, orb
+hand, lantern, face, ledger, panels, runner and braziers are
+untouched. Shot4 compass rose ~+35%: ring r31 -> 42, cardinal
+points 30 -> 40, intercardinal 17 -> 23, points widened
+(0.10 -> 0.15 rad) with shaded halves, 16 tick marks round
+the ring (long gold cardinal, short intercardinal/minor),
+inner ring, centre stud, N 15 -> 20px with dark halo over the
+isle, faint dark disc under the rose; centre eased 6px west /
+2px north, ring x474..558 y538..622 inside the south-east
+chart, clear of banked poster, every route, label, SOUL ROCK,
+YOU and codex; codex untouched (glyph scale1.12, digit34px,
+m x+54.5, oil30.5, name16px, 54 cells), no number moves.
+MAD exact RGB 64x36 BICUBIC 42.6-61.9 all pairs >40 (1v2
+42.630, target >=42.50 met; 1v3 48.568, 1v4 47.204, 2v3
+43.843, 2v4 54.875, 3v4 61.945), sim 257/257, playtest
+57/57, main.ts from / exit 0, shots 225.2-242.7KiB (<=245),
+full + 768 + thumb25 + grayscale + moon/warden/coat/compass
+before-after crops checked, overlap/crop/number drift 0.
+Remaining faults (parent eye): shot1 moon west limb reads a
+touch grey-blue against the warm sky and crater mottling is
+near-invisible at 768/thumb25 (faint by design); shot2 face
+now very dark — eye slit is the only feature, hood-interior
+shadow still hints an oval edge at extreme crop, west hood
+rim thick lavender against the east hairline; shot3 coat
+fold planes read at crop but stay subtle at full/768, west
+hem glint partly behind the lantern arm, coat still slab-like
+at thumb25; shot4 compass north/west points cross the isle
+chain (dark disc carries them), N sits over isle green with
+halo, ticks vanish at thumb25.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named 163>144,
+quests 97/248, routes 1296>804, painterly terminator moon +
+shadow-sunk Warden eye slit + fold-modelled captain coat +
+ticked compass rose; grade A81<A89, paid4/6, 2D painterly vs
+his 3D foreground — still NOT_WINNING on grade/art depth,
+completion + banked + focal hierarchy are the gains.
+NOT submitted.
