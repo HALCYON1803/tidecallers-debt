@@ -1604,3 +1604,72 @@ rim-clear bigger glyphs; grade A81<A89, paid4/6, 2D
 painterly vs his 3D foreground — still NOT_WINNING on
 grade/art depth, completion + banked + focal hierarchy are
 the gains. NOT submitted.
+
+## Round 24 25/12 (this commit)
+ART POLISH on candidate 75b2c73, numbers frozen absolute
+(paid4/6 night3, codex18/54, banked +430 with shot2 +352,
+sighted148/163, quests97/248, posts21/46, sites9/24,
+soundings20/62, confluences1/6, ledger -620/+6, grade A81,
+fork -15/-23/-42; cross-shot drift 0). Anchor quoted in tool
+result before first write; all file writes via write/edit tool;
+NOT submitted (hidden to final-lock 06:00 27/12). Shot2
+player-sail patch: the round-23 near-square patch still read
+as a stitched rosette mid-sail, so it is now a tall repair
+strip along the vertical fold (~23 wide x ~44 tall, long
+edges bulging unevenly east-low/west-mid so it never reads as
+a hanging tag), canvas one more step toward the cream sail
+(176,144,104 -> 210,182,138, still well under the Warden
+sail's moonlit value, sails brightest grayscale), sparse
+cross-stitches on the top hem (3, uneven) and bottom hem (2)
+ONLY — stitch ring gone, long edges bare — and the fold
+crease (dark plane + lit plane + crease line) running the
+full height through the patch; captain, lantern, hull/OIL,
+banked +352, Warden, upper fray, halo/scrim, sparkle arch
+and storm MG held; shot2 alone MAD 1v2 42.715 -> 42.725, no
+east-soak compensation spent (soaks52 deep0.70 held). Shot1
+Bell Temple chamber: warm dawn gradient raked down the inner
+arch face (0.30 at the crown dying to 0.02 at the sill, east
+wall catching more, clipped inside the opening — no glow
+spills), warm glint along the bell's sound-bow rim with the
+hottest catch east, faint shoulder kiss under the moon rim,
+and the clapper now a bronze ball on the rope end with a
+dawn glint on its east face; tower/temple silhouette focal,
+banner/fork/vendor/hero/minimap uncovered; shot1 MAD 1v2
+42.725 -> 42.745. Shot3 offering floor: petals no longer ring
+the runner foot in an even polka-dot arc — 5 cluster at the
+west brazier feet, 4 sparser at the east, 3 lone strays
+drifted south-east, every petal a different size (0.65-1.35)
+and rotation; coins stack beside the runner (west pile 3
+high, east pair, one stray by the west cluster) with glints;
+all centres y>=664 clear of captain, runner cloth, brazier
+bowls/legs/pads, both ledgers, panels, text and bottom
+banner; orb r21.3, orb hand and lantern held. Shot4 YOU
+label: thin dark halo plate 3.5px proud of the label, plate
+near-opaque (0.97), label shifted 6px west off the lit route
+so no route line ghosts through the text at full size or
+768; gate 2s and DAWN SPIRE pills, sighted148/163 and every
+number stand, codex untouched (glyph scale1.12, digit34px,
+m x+54.5, oil30.5, name16px, 54 cells). MAD exact RGB 64x36
+BICUBIC 42.7-62.0 all pairs >40 (1v2 42.745, target >=42.50
+met; 1v3 48.673, 1v4 47.290, 2v3 43.799, 2v4 54.885, 3v4
+61.978), sim 257/257, playtest 57/57, main.ts from / exit 0,
+shots 225.3-242.6KiB (<=245), full + 768 + thumb25 +
+grayscale + patch/bell/petal/YOU before-after crops checked,
+overlap/crop/number drift 0. Remaining faults (parent eye):
+shot2 patch now reads a tall hand-stitched repair, still a
+touch tag-like at extreme crop (hem stitches + straightish
+long edges, bulges help); shot1 bell reads (rim glint +
+clapper + warm arch) but stays dark by design, clapper ball
+overlaps the slit window and can hint a window light at
+thumb25; shot3 petal clusters read at 768, individual petals
+still small at thumb25, west cluster partly in brazier
+firelight pool; shot4 YOU clean off the route, halo plate
+slightly heavier than neighbouring labels by design.
+Verdict vs kiencx WOOLGATHER v4 (Counting231/A89/144
+landmarks): banked 430>231, sighted 148/163, named 163>144,
+quests 97/248, routes 1296>804, tall fold-stitched sail
+repair + dawn-glinted bell chamber + brazier-foot offering
+clusters + route-clear YOU plate; grade A81<A89, paid4/6, 2D
+painterly vs his 3D foreground — still NOT_WINNING on
+grade/art depth, completion + banked + focal hierarchy are
+the gains. NOT submitted.

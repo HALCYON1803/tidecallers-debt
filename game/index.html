@@ -2992,10 +2992,30 @@ function drawTemple(T,x,y,scale){
       ctx.moveTo(-5.5,wy-2); ctx.lineTo(-5.5,wy-28); ctx.quadraticCurveTo(0,wy-37,5.5,wy-28);
       ctx.lineTo(5.5,wy-2); ctx.closePath(); ctx.fill(); }
     /* bell chamber: arched opening, twin columns, the bell hung in shadow
-       with verdigris bands and a clapper — bronze, not a green blob */
+       with verdigris bands and a clapper — bronze, not a green blob.
+       Round 24: the chamber read as a dark blob with the bell nearly
+       invisible, so dawn now rakes the arch interior (warm gradient
+       strongest at the crown, dying down the walls, clipped inside
+       the opening — no glow spills onto tower or sky) and catches
+       the bell's sound-bow rim + clapper below. Tower/temple
+       silhouette and focal hierarchy stand. */
     ctx.fillStyle='#0a1016'; ctx.beginPath();
     ctx.moveTo(-40,-158); ctx.lineTo(-40,-222); ctx.quadraticCurveTo(0,-258,40,-222);
     ctx.lineTo(40,-158); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(-40,-158); ctx.lineTo(-40,-222); ctx.quadraticCurveTo(0,-258,40,-222);
+    ctx.lineTo(40,-158); ctx.closePath(); ctx.clip();
+    const archG=ctx.createLinearGradient(0,-256,0,-158);          // dawn wash on the inner arch face
+    archG.addColorStop(0,'rgba(255,196,128,0.30)');
+    archG.addColorStop(0.45,'rgba(255,180,110,0.13)');
+    archG.addColorStop(1,'rgba(255,170,100,0.02)');
+    ctx.fillStyle=archG; ctx.fillRect(-40,-258,80,100);
+    const archSide=ctx.createLinearGradient(-40,0,40,0);          // east wall catches more, west stays in shade
+    archSide.addColorStop(0,'rgba(6,12,16,0.30)');
+    archSide.addColorStop(0.6,'rgba(6,12,16,0)');
+    archSide.addColorStop(1,'rgba(255,205,145,0.16)');
+    ctx.fillStyle=archSide; ctx.fillRect(-40,-258,80,100);
+    ctx.restore();
     const swing=Math.sin(animT*0.9)*0.05; ctx.save(); ctx.translate(0,-240); ctx.rotate(swing);
     ctx.fillStyle='#3a2c1c'; ctx.fillRect(-30,-4,60,9);            // headstock beam
     const bg=ctx.createLinearGradient(-32,0,32,0);
@@ -3024,8 +3044,20 @@ function drawTemple(T,x,y,scale){
     ctx.strokeStyle='rgba(232,250,240,0.7)'; ctx.lineWidth=2.6;    // moon rim down the shoulder
     ctx.beginPath(); ctx.moveTo(14,8); ctx.quadraticCurveTo(26,30,32,58); ctx.stroke();
     ctx.fillStyle='#16241f'; ctx.fillRect(-40,68,80,8);            // sound bow
+    ctx.strokeStyle='rgba(255,205,140,0.82)'; ctx.lineWidth=2.5; ctx.lineCap='round'; // round 24: warm dawn glint along the sound-bow rim
+    ctx.beginPath(); ctx.moveTo(-35,73.5); ctx.quadraticCurveTo(0,79.5,35,73.5); ctx.stroke();
+    ctx.strokeStyle='rgba(255,232,185,0.95)'; ctx.lineWidth=2.0;   // hottest catch on the east rim, toward the dawn
+    ctx.beginPath(); ctx.moveTo(13,76.8); ctx.quadraticCurveTo(25,76.2,34,73.8); ctx.stroke();
+    ctx.strokeStyle='rgba(255,214,155,0.55)'; ctx.lineWidth=2.2;   // faint warm kiss on the east shoulder, under the moon rim
+    ctx.beginPath(); ctx.moveTo(20,16); ctx.quadraticCurveTo(29,36,33,56); ctx.stroke();
     ctx.strokeStyle='#0e1a16'; ctx.lineWidth=3.4;                  // clapper rope
-    ctx.beginPath(); ctx.moveTo(0,76); ctx.lineTo(Math.sin(animT*0.9)*7,104); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,76); ctx.lineTo(Math.sin(animT*0.9)*7,100); ctx.stroke();
+    const clx=Math.sin(animT*0.9)*7;                               // round 24: the clapper itself, bronze ball on the rope end
+    const clg=ctx.createRadialGradient(clx-1.6,101.4,0.6,clx,103,6);
+    clg.addColorStop(0,'#8a6c42'); clg.addColorStop(0.55,'#4c3c26'); clg.addColorStop(1,'#211a10');
+    ctx.fillStyle=clg; ctx.beginPath(); ctx.ellipse(clx,103,5.4,6.2,0,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,226,175,0.95)'; ctx.beginPath();       // dawn glint on the clapper's east face
+    ctx.ellipse(clx+2.6,100.8,1.7,2.4,0.5,0,7); ctx.fill();
     ctx.restore();
     for(const cx2 of [-40,40]){                                    // chamber columns + capitals
       const cg=ctx.createLinearGradient(cx2-8,0,cx2+8,0);
@@ -4035,51 +4067,47 @@ function drawBoat(x,y,w,dir,opts){
     ctx.fillStyle=scrim; ctx.fillRect(-178,-118,48,38); ctx.restore();
     ctx.restore(); // end elongated Warden figure
   } else {
-    /* round 23: the square brown patch becomes a hand-cut repair —
-       irregular polygon with uneven edges, canvas one step closer
-       to the cream sail (tan gradient, still well under the
-       Warden sail's moonlit value, sails stay brightest in
-       grayscale), cross-stitches worked round the whole edge and
-       the sail's fold planes carried THROUGH the patch so it sits
-       in the cloth, not on it. Captain, lantern, hull/OIL,
-       banked tag, Warden, upper fray, halo/scrim, sparkle arch
-       and storm MG all stand. */
-    const patchPts=[[40,-131],[52,-133],[63,-130],[65,-120],[62,-111],[50,-109],[39,-112],[37,-121]];
+    /* round 24: the round-23 patch still read as a stitched
+       rosette mid-sail (near-square 28x24, stitch ring round the
+       whole edge). It is now a tall repair strip following the
+       sail's vertical fold: ~20 wide x ~44 tall, uneven hand-cut
+       long edges, canvas one more step toward the cream sail
+       (still well under the Warden sail's moonlit value, sails
+       stay brightest in grayscale), sparse cross-stitches on the
+       top and bottom hems ONLY (no ring), and the fold crease
+       (dark plane + lit plane) running the full height through
+       the patch centre. Captain, lantern, hull/OIL, banked tag,
+       Warden, upper fray, halo/scrim, sparkle arch and storm MG
+       all stand. */
+    const patchPts=[[44,-141],[53,-143],[61,-140],[60,-124],[63.5,-115],[61,-106],[55,-99],[46,-101],[40.8,-117],[43,-128]]; // long edges bulge unevenly (east low, west mid) so the strip never reads as a hanging tag
     const patchPath=()=>{ ctx.beginPath();
       patchPts.forEach((p,i)=>{ i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]); });
       ctx.closePath(); };
-    ctx.fillStyle='rgba(60,44,26,0.30)'; ctx.save(); ctx.translate(1.8,2.2); // cast shadow under the SE edge
+    ctx.fillStyle='rgba(60,44,26,0.26)'; ctx.save(); ctx.translate(1.6,2.0); // cast shadow under the SE edge
     patchPath(); ctx.fill(); ctx.restore();
-    const patchG=ctx.createLinearGradient(37,0,65,0);
-    patchG.addColorStop(0,'rgba(160,126,88,0.94)');
-    patchG.addColorStop(0.55,'rgba(185,150,104,0.94)');
-    patchG.addColorStop(1,'rgba(198,164,116,0.94)'); // one step toward the sail, never past it, centre stays cloth not a pale hole
+    const patchG=ctx.createLinearGradient(42,0,62,0);
+    patchG.addColorStop(0,'rgba(176,144,104,0.94)');
+    patchG.addColorStop(0.55,'rgba(198,168,124,0.94)');
+    patchG.addColorStop(1,'rgba(210,182,138,0.94)'); // one step nearer the cream sail, never past it, still under Warden value
     ctx.fillStyle=patchG; patchPath(); ctx.fill();
-    ctx.save(); patchPath(); ctx.clip(); // fold planes continue through the patch
-    ctx.strokeStyle='rgba(96,72,40,0.30)'; ctx.lineWidth=7; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(49,-134); ctx.quadraticCurveTo(45,-121,44,-108); ctx.stroke();
-    ctx.strokeStyle='rgba(255,244,214,0.20)'; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.moveTo(58,-134); ctx.quadraticCurveTo(59,-121,61,-108); ctx.stroke();
-    ctx.strokeStyle='rgba(96,72,40,0.18)'; ctx.lineWidth=3.4; // horizontal crease
-    ctx.beginPath(); ctx.moveTo(36,-119); ctx.quadraticCurveTo(51,-116,66,-121); ctx.stroke();
+    ctx.save(); patchPath(); ctx.clip(); // fold crease runs the full height through the patch
+    ctx.strokeStyle='rgba(96,72,40,0.30)'; ctx.lineWidth=6.4; ctx.lineCap='round'; // dark fold plane west of the crease
+    ctx.beginPath(); ctx.moveTo(50,-145); ctx.quadraticCurveTo(47,-121,46,-97); ctx.stroke();
+    ctx.strokeStyle='rgba(255,244,214,0.22)'; ctx.lineWidth=4.6; // lit fold plane east of the crease
+    ctx.beginPath(); ctx.moveTo(56,-145); ctx.quadraticCurveTo(55,-121,57,-97); ctx.stroke();
+    ctx.strokeStyle='rgba(90,66,38,0.34)'; ctx.lineWidth=1.5; // the crease line itself, top hem to bottom hem
+    ctx.beginPath(); ctx.moveTo(52.6,-144); ctx.quadraticCurveTo(51,-121,52,-98); ctx.stroke();
+    ctx.strokeStyle='rgba(96,72,40,0.15)'; ctx.lineWidth=3.0; // one faint horizontal cloth wrinkle, off-centre
+    ctx.beginPath(); ctx.moveTo(41,-116); ctx.quadraticCurveTo(52,-113,63,-118); ctx.stroke();
     ctx.restore();
-    ctx.strokeStyle='rgba(90,64,38,0.75)'; ctx.lineWidth=1.6; patchPath(); ctx.stroke(); // cut edge
-    ctx.strokeStyle='rgba(84,58,34,0.78)'; ctx.lineWidth=1.45; ctx.lineCap='round'; // cross-stitches round the edge, spaced so they read as thread not a wreath
-    for(let i=0;i<patchPts.length;i++){
-      const A=patchPts[i], B=patchPts[(i+1)%patchPts.length];
-      const segLen=Math.hypot(B[0]-A[0],B[1]-A[1]), nSt=Math.max(1,Math.round(segLen/9));
-      for(let j=0;j<nSt;j++){ const t=(j+0.5)/nSt;
-        const px=A[0]+(B[0]-A[0])*t, py=A[1]+(B[1]-A[1])*t;
-        const dx=51-px, dy=-121-py, dl=Math.hypot(dx,dy)||1; // inset toward the patch centre
-        const cx2=px+dx/dl*3.2, cy2=py+dy/dl*3.2;
-        const ex=(B[0]-A[0])/segLen, ey=(B[1]-A[1])/segLen; // along-edge unit
-        const nx=-ey, ny=ex;                                  // across-edge unit
-        ctx.beginPath(); // one X: two diagonal threads crossing
-        ctx.moveTo(cx2-ex*1.8-nx*1.8,cy2-ey*1.8-ny*1.8);
-        ctx.lineTo(cx2+ex*1.8+nx*1.8,cy2+ey*1.8+ny*1.8);
-        ctx.moveTo(cx2-ex*1.8+nx*1.8,cy2-ey*1.8+ny*1.8);
-        ctx.lineTo(cx2+ex*1.8-nx*1.8,cy2+ey*1.8-ny*1.8);
-        ctx.stroke(); } }
+    ctx.strokeStyle='rgba(96,72,44,0.62)'; ctx.lineWidth=1.4; patchPath(); ctx.stroke(); // cut edge, quieter than the stitch ring was
+    ctx.strokeStyle='rgba(84,58,34,0.80)'; ctx.lineWidth=1.45; ctx.lineCap='round'; // sparse cross-stitches: top + bottom hems only, long edges bare
+    for(const [hx2,hy2] of [[47,-139.6],[53.5,-140.6],[58.6,-138.8],   // top hem, uneven spacing
+                            [48,-102.4],[54.6,-101.2]]){               // bottom hem, two only
+      ctx.beginPath(); // one X: two diagonal threads crossing
+      ctx.moveTo(hx2-1.9,hy2-1.9); ctx.lineTo(hx2+1.9,hy2+1.9);
+      ctx.moveTo(hx2-1.9,hy2+1.9); ctx.lineTo(hx2+1.9,hy2-1.9);
+      ctx.stroke(); }
     ctx.fillStyle='#7c4a3a'; ctx.beginPath(); // pennant
     ctx.moveTo(2,-238); ctx.quadraticCurveTo(-30,-232+Math.sin(animT*5)*4,-52,-224); ctx.lineTo(2,-220); ctx.closePath(); ctx.fill();
   }
@@ -7284,18 +7312,32 @@ function drawTempleInterior(){
     ctx.strokeStyle='rgba(255,226,170,'+ga4+')'; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.moveTo(gx4-gw4/2,gy4);
     ctx.quadraticCurveTo(gx4,gy4-2,gx4+gw4/2,gy4+1); ctx.stroke(); }
-  for(const [px4,py4,pr4,pc4] of [ // offering petals beside + before the runner foot
-      [568,664,0.5,'rgba(232,150,140,0.92)'],[588,680,-0.4,'rgba(246,205,170,0.92)'],
-      [560,692,0.9,'rgba(220,120,120,0.90)'],[596,700,0.2,'rgba(232,150,140,0.90)'],
-      [706,666,-0.6,'rgba(246,205,170,0.92)'],[728,682,0.4,'rgba(232,150,140,0.92)'],
-      [700,698,-0.9,'rgba(220,120,120,0.90)'],[620,712,0.6,'rgba(232,150,140,0.88)'],
-      [668,720,-0.3,'rgba(246,205,170,0.88)'],[646,704,1.1,'rgba(220,120,120,0.86)']]){
+  /* round 24: petals no longer ring the runner foot in an even
+     arc of polka dots — they cluster where offerings actually
+     land, at the feet of the two braziers (west bx434, east
+     bx862, pads y650, petals south of the pads), denser west
+     than east, sizes/rotations all different, plus three lone
+     strays drifted south-east. Coins stack in two small piles
+     beside the runner (west pile 3 high, east pair) with one
+     stray by the west cluster. All centres y>=664, clear of
+     captain (x<=410), runner cloth, brazier bowls/legs/pads,
+     both ledgers, panels, text and the bottom banner (y>=738). */
+  for(const [px4,py4,pr4,pc4,ps4] of [ // [x,y,rotation,colour,scale]
+      [462,666,0.4,'rgba(232,150,140,0.92)',1.15],[484,674,-0.7,'rgba(246,205,170,0.92)',0.8],
+      [454,684,1.2,'rgba(220,120,120,0.90)',0.95],[492,692,0.15,'rgba(232,150,140,0.90)',1.3],
+      [472,702,-1.1,'rgba(246,205,170,0.88)',0.7],              // west brazier-foot cluster, 5
+      [818,668,-0.5,'rgba(246,205,170,0.92)',1.05],[842,680,0.8,'rgba(232,150,140,0.90)',0.75],
+      [806,692,-1.3,'rgba(220,120,120,0.90)',1.2],[834,704,0.3,'rgba(232,150,140,0.86)',0.65], // east cluster, 4, sparser
+      [556,726,0.9,'rgba(232,150,140,0.86)',1.35],[724,718,-0.35,'rgba(246,205,170,0.88)',0.9],
+      [664,730,1.5,'rgba(220,120,120,0.84)',0.72]]){           // lone strays, asymmetric
     ctx.fillStyle=pc4; ctx.beginPath();
-    ctx.ellipse(px4,py4,6.4,3.1,pr4,0,7); ctx.fill();
+    ctx.ellipse(px4,py4,6.4*ps4,3.1*ps4,pr4,0,7); ctx.fill();
     ctx.strokeStyle='rgba(150,70,60,0.55)'; ctx.lineWidth=1.1; ctx.beginPath();
-    ctx.moveTo(px4-Math.cos(pr4)*5,py4-Math.sin(pr4)*5);
-    ctx.lineTo(px4+Math.cos(pr4)*5,py4+Math.sin(pr4)*5); ctx.stroke(); }
-  for(const [cx5,cy5] of [[580,672],[716,674],[604,716],[690,712],[640,724],[736,700]]){ // offering coins, gold rim + glint
+    ctx.moveTo(px4-Math.cos(pr4)*5*ps4,py4-Math.sin(pr4)*5*ps4);
+    ctx.lineTo(px4+Math.cos(pr4)*5*ps4,py4+Math.sin(pr4)*5*ps4); ctx.stroke(); }
+  for(const [cx5,cy5] of [[594,684],[597,679],[593,674],        // west stack beside the runner, 3 high
+                          [702,694],[705,689],                  // east pair
+                          [518,680]]){                          // stray by the west petal cluster
     ctx.fillStyle='#c9a45c'; ctx.beginPath();
     ctx.ellipse(cx5,cy5,5.6,3.4,0,0,7); ctx.fill();
     ctx.strokeStyle='rgba(90,60,20,0.85)'; ctx.lineWidth=1.2; ctx.stroke();
@@ -8826,10 +8868,14 @@ function islePath(cx,cy,rx,ry,rot,seed,scale){
   }
   ctx.closePath();
 }
-function chartLabel(str,cx,cy,fg,border,bounds,size){
+function chartLabel(str,cx,cy,fg,border,bounds,size,halo){
   /* label hierarchy: temple/region majors at 13.5px, places 12px,
      shrine/site minors at 10px with a leader to the marker — every
-     label clamped inside the chart, collision-placed by the caller */
+     label clamped inside the chart, collision-placed by the caller.
+     Round 24: halo=true (the YOU label only) lays a thin dark
+     plate 3.5px proud of the label and takes the plate near-
+     opaque, so the lit route line passing under it no longer
+     ghosts through the text at full size or 768. */
   const fs=size||11.5, lh=fs+9;
   ctx.font='800 '+fs+'px system-ui,sans-serif';
   const tw=ctx.measureText(str).width+16;
@@ -8837,7 +8883,8 @@ function chartLabel(str,cx,cy,fg,border,bounds,size){
   const ty=clamp(cy,bounds[1]+4,bounds[1]+bounds[3]-lh-2);
   ctx.strokeStyle='rgba(232,217,176,0.55)'; ctx.lineWidth=1.2;   // leader line to the place itself
   ctx.beginPath(); ctx.moveTo(cx,cy-6); ctx.lineTo(tx+tw/2,ty+(cy<ty?0:lh)); ctx.stroke();
-  ctx.fillStyle='rgba(8,24,36,0.88)'; rr(tx,ty,tw,lh,6); ctx.fill();
+  if(halo){ ctx.fillStyle='rgba(4,14,22,0.62)'; rr(tx-3.5,ty-3.5,tw+7,lh+7,8); ctx.fill(); }
+  ctx.fillStyle=halo?'rgba(6,20,30,0.97)':'rgba(8,24,36,0.88)'; rr(tx,ty,tw,lh,6); ctx.fill();
   ctx.strokeStyle=border; ctx.lineWidth=fs>=13?1.6:1.1; rr(tx,ty,tw,lh,6); ctx.stroke();
   text(str,tx+tw/2,ty+lh-6,fs,fg,'center','800','system-ui,sans-serif');
   return [tx,ty,tw,lh];
@@ -9181,7 +9228,7 @@ function drawChartScreen(){
     X(W.x)+(S.paidCount(st)>=2?66:0),Y(W.y)+(S.paidCount(st)>=2?-72:-40),
     '#cdb2ff','rgba(177,140,255,0.7)',bounds,11.5));
   drawGhost(X(st.x),Y(st.y)+13,40,{dir:st.dir,lantern:st.lantern,carry:st.carrying>=0}); // chart icon, not a portrait
-  placed.push(chartLabel('YOU',X(st.x)-52,Y(st.y)-6,'#ffffff','rgba(255,255,255,0.6)',bounds,11.5));
+  placed.push(chartLabel('YOU',X(st.x)-58,Y(st.y)-6,'#ffffff','rgba(255,255,255,0.6)',bounds,11.5,true)); // round 24: 6px west off the route + dark halo plate; gate 2s / DAWN SPIRE pills and every number stand
   ctx.save(); ctx.translate(mx+ms-52,my+ms-52);   // compass rose
   ctx.strokeStyle='rgba(255,226,160,0.9)'; ctx.lineWidth=1.6;
   ctx.beginPath(); ctx.arc(0,0,31,0,7); ctx.stroke();
